@@ -31,6 +31,8 @@ All notable changes to this project. The format follows [Keep a Changelog](https
   judges said, so a new check is tried on a hundred judged plates before any agent runs.
 
 ### Changed
+- The SVG snaps box edges to whole pixels, as Chromium paints them. A theme with a strong outline on a dark header
+  showed the old half-pixel offset as a parity band.
 - Guidance for three defects no check can see, each found on several plates of the last eval: a hedge ("by our estimate") is
   not an open question; a thing stays in the group the sources give it (an event bus listed under Data is not a panel of its
   own); and on a `before-after`, work done by hand is a panel of people, who stay on the after side when they still do it.
