@@ -15,6 +15,9 @@ All notable changes to this project. The format follows [Keep a Changelog](https
   runs. The rail's spacing reads as alignment instead of holes between its cards.
 - An external panel carries an external-link mark in its header and in the legend, so external and platform differ in
   shape as well as tint.
+- `references/corrections.md` holds the correction procedure; `SKILL.md` points to it, checks the claim and layout with
+  the user before the spec when the user is there, says what to tell them when setup fails, and delivers the plate,
+  message and open questions before the file paths.
 - `<name>.build.json` records the warnings a plate was delivered with, and `evals/run_all.py` counts them per model. A check
   only helps when agents act on it, and the last round could not say how many warnings its plates still had.
 - A `hierarchy` marks a line of its tree as assumed: `layout.assumed: {<panel>: <why>}` draws the line to that panel's parent
@@ -49,6 +52,7 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 - Nested zones deepen in steps of about 4% instead of 2%, and external panels are a step lighter than platform ones.
 - The SVG snaps box edges to whole pixels, as Chromium paints them. A theme with a strong outline on a dark header
   showed the old half-pixel offset as a parity band.
+- The README opens on an English plate and on what to ask for and what comes back; the CLI comes after the gallery.
 - Examples: every plate has a topic line, and the sequence's refused token says when it happens.
 - Guidance for three defects no check can see, each found on several plates of the last eval: a hedge ("by our estimate") is
   not an open question; a thing stays in the group the sources give it (an event bus listed under Data is not a panel of its

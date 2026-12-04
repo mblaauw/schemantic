@@ -20,7 +20,8 @@ python3 "$SKILL/scripts/doctor.py"
 
 It prints JSON. Use its `python` value as `$PY` in every command below. It picks a Python that already has the
 dependencies, or creates a venv in `~/.cache/schemantic` (or `$SCHEMANTIC_HOME`), and proves Chromium starts. If
-`ok` is false, tell the user its `problem` and stop. On a machine without network access, the user installs an
+`ok` is false, stop and tell the user in two lines: what could not be set up, in their words (its `problem`), and the
+one thing they can do about it (its `steps` name what was tried; a missing Chromium or no network is the common case). On a machine without network access, the user installs an
 offline kit first (`docs/offline.md`); the doctor then finds its venv and Chromium.
 
 ## 1. Inventory the sources
@@ -58,6 +59,10 @@ its tree. On those, the arrow rules below apply only to the arrows you do draw. 
 holds `fields` instead of cards, and its arrows end on panels. On a `state-machine` and a `decision-tree`, a panel is a state,
 or a question or outcome, and needs no cards; each arrow ends on a panel and must say in its label what causes it, or
 which answer it is.
+
+When the user is in the conversation, check the plan with them before you write the spec, in one line they can
+answer with a word: "Claim: <title>. For <reader>, as a <archetype>. Go ahead?" Skip it when they said to go ahead,
+gave the claim themselves, or are not there to answer.
 
 Settle the reader's language (`nl` or `en`, following the user; in `nl` technical terms stay English). More than 6 panels (on a `hierarchy` or `decision-tree`, more than 8 at the ends of the tree) or 30 cards is two plates, each with its own message: a series (`series`, `part`, `of`); once every part
 builds, run `"$PY" "$SKILL/scripts/plate.py" series plates/*.yaml` so the parts agree (language, what arrows mean or a subtitle that says so, one colour
@@ -158,28 +163,15 @@ a hand edit. Stop after three review rounds; tell the user what is still imperfe
 
 ## 7. Deliver
 
-Give the user the PNG, SVG, spec and outline (`.md`) paths; the one message; the open questions; and the `assumptions`
-in the report. If they ask for changes, go to step 8. For print, build with
+Lead with the plate, not the paths: show the PNG where the conversation can show an image, then say the one message
+and the open questions, so the user sees what is still undecided before anything else. Then the `assumptions` in the
+report, and last the PNG, SVG, spec and outline (`.md`) paths. If they ask for changes, go to step 8. For print, build with
 `canvas.size: a3-landscape` and `--dpi 300`; for a meeting, `landscape-16x9` with `canvas.profile: slide`; for hand-off to a design tool, add `--outline-text`.
 
 ## 8. Corrections
 
-A correction is an edit to the spec you have, never a new plate. "Rename this, that arrow is wrong, drop that card."
-
-```bash
-"$PY" "$SKILL/scripts/plate.py" baseline plates/<name>.yaml --out plates/out
-```
-
-1. Run this first, once per request. It keeps the plate as delivered; each build after it reports `since_baseline`.
-2. Find the elements the sentence is about and change only those. Leave every other word, id, order and panel alone, even
-   what you would now write better; a defect you notice goes in your reply, not in the edit.
-3. What the user tells you is a source. If the spec declares `sources`, add `{id: user, kind: conversation, ref: "Correction,
-   <date>"}` once and cite their words: `refs: ["user: <their words>"]`. When they confirm an assumption, its `assumed` gives
-   way to that ref. A spec without `sources` stays without: declaring one asks a source of everything already on the plate.
-4. Build with `--review`, as in step 5. Read `since_baseline`: every line in `removed` and `added` must come from what they
-   asked, and `parts_changed` and `parts_moved` must be parts you expected. Put back anything else. A renumbered question
-   (Q2 becoming Q1) follows from a question removed.
-5. Answer the review questions for the crops listed, then reply in a few lines: what changed, and anything that moved.
+A correction is an edit to the spec you have, never a new plate. Follow `references/corrections.md`: keep a baseline
+first, change only what the sentence is about, and check `since_baseline` before you reply.
 
 ## Rules
 
