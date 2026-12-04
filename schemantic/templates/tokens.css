@@ -17,7 +17,7 @@
      a legend label per language (--<role>-label-en: "..."; --<role>-label-nl: "..."). */
   --platform-head: #0B4F8F; --platform-sub: #D6E7F7; --platform-body: #EEF5FC; --platform-line: #BCD5EC;
   --data-head:     #0D6457; --data-sub:     #D3F0E9; --data-body:     #ECF7F4; --data-line:     #A9D6CB;
-  --external-head: #44546A; --external-sub: #E3E9F0; --external-body: #F3F6F9; --external-line: #CBD5E1;
+  --external-head: #44546A; --external-sub: #E8ECF1; --external-body: #F7F8FA; --external-line: #CBD5E1;
   --actor-head:    #5B3F8C; --actor-sub:    #E9E2F5; --actor-body:    #F6F3FB; --actor-line:    #D5C9EA;
   --frame-head:    #2B3A4F; --frame-sub:    #E3E9F0; --frame-body:    #F8FAFC; --frame-line:    #CBD5E1;
 
@@ -50,7 +50,7 @@
   --lane-head: 170px; --step-gap: 40px;
   --axis-width: 96px; --lifeline-head: 62px; --lifeline-card: 76%;
   /* Nested zones: frame colour and the faint tint that deepens with each level */
-  --zone-line: #94A3B8; --zone-1: #F8FAFC; --zone-2: #F1F5F9; --zone-3: #E9EEF4;
+  --zone-line: #94A3B8; --zone-1: #F6F8FB; --zone-2: #ECF1F6; --zone-3: #E0E7EF;
   --step: #3B4A5E;       /* step badges: darker than --arrow, so white numbers reach 4.5:1 */
 
   /* Change status tags and the focus outline */
@@ -62,6 +62,8 @@
   --tag-assumed-bg: #FBF0D9; --tag-assumed-text: #6B4600;
   --tag-mark-bg: #FFFFFF;    --tag-mark-text: #0F2547;
   --arrow-assumed: #A86A00;
+  /* Comparison verdicts: good, mixed, bad (the icon's shape carries it too) */
+  --verdict-good: #1B6B3A; --verdict-mixed: #B45309; --verdict-bad: #B42318;
 
   /* Spacing on a 4 px scale */
   --r-panel: 8px; --r-card: 6px;

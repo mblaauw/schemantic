@@ -20,19 +20,19 @@
   ],
   "clients.card0": [
    54,
-   222,
+   226,
    348,
-   288
+   292
   ],
   "clients.card1": [
    54,
-   296,
+   300,
    348,
-   362
+   364
   ],
   "clients.card2": [
    54,
-   370,
+   372,
    348,
    436
   ],
@@ -40,11 +40,11 @@
    54,
    444,
    348,
-   508
+   510
   ],
   "clients.card4": [
    54,
-   516,
+   518,
    348,
    582
   ],
@@ -293,37 +293,37 @@
   ],
   [
    52,
-   196,
+   200,
    "Wie het platform aanroept"
   ],
   [
    96,
-   246,
+   250,
    "Webshop frontend"
   ],
   [
    96,
-   264,
+   268,
    "leest de product catalog"
   ],
   [
    96,
-   320,
+   324,
    "Mobile app"
   ],
   [
    96,
-   338,
+   340,
    "iOS en Android, zelfde API"
   ],
   [
    96,
-   394,
+   396,
    "Partner integraties"
   ],
   [
    96,
-   412,
+   414,
    "B2B order API voor leveranciers"
   ],
   [
@@ -333,12 +333,12 @@
   ],
   [
    96,
-   484,
+   486,
    "bouwen pipelines per domein"
   ],
   [
    96,
-   540,
+   542,
    "Analisten"
   ],
   [
@@ -812,47 +812,47 @@
    "Legenda"
   ],
   [
-   142,
+   172,
    1088,
    "Clients en externe systemen"
   ],
   [
-   364,
+   394,
    1088,
    "Platformcomponent"
   ],
   [
-   534,
+   564,
    1088,
    "Data en opslag"
   ],
   [
-   674,
+   704,
    1088,
    "Richting van requests"
   ],
   [
-   858,
+   888,
    1088,
    "Asynchroon: event of bericht"
   ],
   [
-   1060,
+   1090,
    1088,
    "nieuw"
   ],
   [
-   1110,
+   1140,
    1088,
    "Nieuw in deze fase"
   ],
   [
-   1250,
+   1280,
    1088,
    "gepland"
   ],
   [
-   1312,
+   1342,
    1088,
    "Gepland, nog niet gebouwd"
   ],

@@ -115,8 +115,8 @@
 {%- endmacro -%}
 
 {%- macro panel(p) -%}
-<section class="panel role-{{ p.role }}{% if p.lane %} lane{% endif %}{% if p.lifeline %} lifeline{% endif %}{% if p.cell %} cell{% endif %}{% if p.hub %} panel-hub{% endif %}{% if p.status %} status-{{ p.status }}{% endif %}{% if p.focus %} focus{% endif %}{% if p.quiet %} quiet{% endif %}{% if p.spread %} spread{% endif %}" data-kind="panel" data-id="{{ p.id }}"{% if not p.nested %} style="grid-area: {{ p.id }}"{% endif %}{% if p.status == 'planned' %} data-dash{% endif %}>
-<div class="ph"><div class="ph-row"><div class="ph-title">{{ p.title }}</div>{{ tag(p.mark) }}{{ tag(p.status) }}{% if p.assumed %}{{ tag('assumed') }}{% endif %}</div>{% if p.subtitle %}<div class="ph-sub">{{ p.subtitle }}</div>{% endif %}</div>
+<section class="panel role-{{ p.role }}{% if p.lane %} lane{% endif %}{% if p.lifeline %} lifeline{% endif %}{% if p.cell %} cell{% endif %}{% if p.hub %} panel-hub{% endif %}{% if p.status %} status-{{ p.status }}{% endif %}{% if p.focus %} focus{% endif %}{% if p.quiet %} quiet{% endif %}{% if p.spread %} spread{% endif %}{% if p.verdicts %} verdicts{% endif %}" data-kind="panel" data-id="{{ p.id }}"{% if not p.nested %} style="grid-area: {{ p.id }}"{% endif %}{% if p.status == 'planned' %} data-dash{% endif %}>
+<div class="ph"><div class="ph-row"><div class="ph-title">{{ p.title }}</div>{% if p.role == 'external' %}{{ icon('external-link', 'ic ph-ext') }}{% endif %}{{ tag(p.mark) }}{{ tag(p.status) }}{% if p.assumed %}{{ tag('assumed') }}{% endif %}</div>{% if p.subtitle %}<div class="ph-sub">{{ p.subtitle }}</div>{% endif %}</div>
 <div class="pb">
 <div class="blocks arrange-{{ p.arrange or 'column' }}">
 {#- In a row, blocks share the width by `weights` (patterns first, then cards). -#}
@@ -183,14 +183,14 @@
 <section class="panel role-frame" data-kind="panel" data-id="footer.legend"><div class="ph"><div class="ph-title">{{ L.footer.legend }}</div></div>
 <div class="pb">
 {%- for e in legend -%}
-{%- if e.kind == 'role' %}<div class="lg"><span class="sw" style="background: var(--{{ e.key }}-sub); border: 1.5px solid var(--{{ e.key }}-head)"></span><span>{{ e.label }}</span></div>
+{%- if e.kind == 'role' %}<div class="lg"><span class="sw" style="background: var(--{{ e.key }}-sub); border: 1.5px solid var(--{{ e.key }}-head)"></span>{% if e.key == 'external' %}{{ icon('external-link', 'ic lg-ext') }}{% endif %}<span>{{ e.label }}</span></div>
 {%- elif e.kind == 'arrow' %}<div class="lg">{{ icon('arrow-right', 'ic', ' lg-arrow') }}<span>{{ e.label }}</span></div>
 {%- elif e.kind == 'line' %}<div class="lg"><span class="ls" data-line="{{ e.key }}"></span><span>{{ e.label }}</span></div>
 {%- elif e.kind == 'step' %}<div class="lg"><span class="flag flag-step{% if e.mark != '1' %} flag-step-second{% endif %}">{{ e.mark }}</span><span>{{ e.label }}</span></div>
 {%- elif e.kind == 'status' %}<div class="lg">{{ tag(e.key) }}<span>{{ e.label }}</span></div>
 {%- elif e.kind == 'field-key' %}<div class="lg"><span class="fd-key fd-{{ e.key }}">{{ L.fields[e.key] }}</span><span>{{ e.label }}</span></div>
 {%- elif e.kind == 'rating' %}<div class="lg"><span class="rating"><span class="pip on"></span><span class="pip on"></span><span class="pip"></span></span><span>{{ e.label }}</span></div>
-{%- elif e.kind == 'verdict' %}<div class="lg"><span class="lg-verdict">{% for i in e.icons %}{{ icon(i, 'ic') }}{% endfor %}</span><span>{{ e.label }}</span></div>
+{%- elif e.kind == 'verdict' %}<div class="lg"><span class="lg-verdict verdicts">{% for i in e.icons %}{{ icon(i, 'ic') }}{% endfor %}</span><span>{{ e.label }}</span></div>
 {%- elif e.kind == 'focus' %}<div class="lg"><span class="sw focus-sw"></span><span>{{ e.label }}</span></div>
 {%- elif e.key == 'warning' and open_questions %}<div class="lg"><span class="flag flag-warning">{{ open_questions[0].label }}</span><span>{{ e.label }}</span></div>
 {%- else %}<div class="lg">{{ icon('alert-triangle' if e.key == 'warning' else 'info-circle', 'ic', ' lg-' ~ e.key) }}<span>{{ e.label }}</span></div>{% endif -%}

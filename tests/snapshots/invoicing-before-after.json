@@ -10,7 +10,7 @@
    40,
    152,
    1560,
-   750
+   754
   ],
   "erp": [
    40,
@@ -34,37 +34,37 @@
    40,
    380,
    776,
-   520
+   524
   ],
   "batch.card0": [
    54,
    452,
    404,
-   508
+   510
   ],
   "batch.card1": [
    412,
    452,
    764,
-   508
+   510
   ],
   "matching": [
    40,
-   564,
+   568,
    776,
-   704
+   708
   ],
   "matching.card0": [
    54,
-   636,
+   640,
    404,
-   692
+   696
   ],
   "matching.card1": [
    412,
-   636,
+   640,
    764,
-   692
+   696
   ],
   "invoicing": [
    824,
@@ -88,43 +88,43 @@
    824,
    380,
    1560,
-   520
+   524
   ],
   "bankapi.card0": [
    838,
-   452,
+   454,
    1188,
-   508
+   510
   ],
   "bankapi.card1": [
    1196,
-   452,
+   454,
    1548,
-   508
+   510
   ],
   "recon": [
    824,
-   564,
+   568,
    1560,
-   750
+   754
   ],
   "recon.card0": [
    838,
-   636,
+   640,
    1188,
-   692
+   696
   ],
   "recon.card1": [
    1196,
-   636,
+   640,
    1548,
-   692
+   696
   ],
   "recon.chip0": [
    838,
-   702,
+   706,
    1548,
-   738
+   740
   ],
   "band.before": [
    40,
@@ -140,27 +140,27 @@
   ],
   "footer": [
    40,
-   768,
+   772,
    1560,
-   876
+   880
   ],
   "footer.principles": [
    40,
-   768,
+   772,
    876,
-   832
+   836
   ],
   "footer.open_questions": [
    904,
-   768,
+   772,
    1560,
-   812
+   816
   ],
   "footer.legend": [
    40,
-   842,
+   846,
    1560,
-   876
+   880
   ]
  },
  "text": [
@@ -241,32 +241,32 @@
   ],
   [
    52,
-   590,
+   594,
    "Matching"
   ],
   [
    52,
-   610,
+   614,
    "Finance, every morning"
   ],
   [
    96,
-   660,
+   664,
    "Finance clerks"
   ],
   [
    96,
-   676,
+   680,
    "open the bank statement in a spreadsheet"
   ],
   [
    456,
-   660,
+   664,
    "Match by hand"
   ],
   [
    456,
-   676,
+   680,
    "payment to invoice, line by line"
   ],
   [
@@ -316,77 +316,77 @@
   ],
   [
    836,
-   426,
+   428,
    "Per invoice, during the day"
   ],
   [
    880,
-   476,
+   478,
    "Payments API"
   ],
   [
    880,
-   492,
+   496,
    "replaces the SFTP file"
   ],
   [
    1240,
-   476,
+   478,
    "Batch job"
   ],
   [
    1316,
-   474,
+   478,
    "removed"
   ],
   [
    1240,
-   492,
+   496,
    "switched off"
   ],
   [
    836,
-   590,
+   594,
    "Reconciliation"
   ],
   [
    1516,
-   588,
+   590,
    "new"
   ],
   [
    836,
-   610,
+   614,
    "Automatic, with exceptions to finance"
   ],
   [
    880,
-   660,
+   664,
    "Matcher"
   ],
   [
    880,
-   676,
+   680,
    "pairs payments and invoices by reference"
   ],
   [
    1240,
-   660,
+   664,
    "Exceptions list"
   ],
   [
    1240,
-   676,
+   680,
    "only the payments that do not match"
   ],
   [
    852,
-   724,
+   728,
    "Q1"
   ],
   [
    878,
-   724,
+   728,
    "Who owns a payment that matches two invoices?"
   ],
   [
@@ -401,97 +401,97 @@
   ],
   [
    40,
-   782,
+   784,
    "Key principles"
   ],
   [
    50,
-   808,
+   812,
    "An invoice goes to the bank when the order ships, not in tomorrow's file."
   ],
   [
    50,
-   828,
+   832,
    "People handle only the payments the matcher cannot pair."
   ],
   [
    904,
-   782,
+   784,
    "Open questions"
   ],
   [
    908,
-   808,
+   812,
    "Q1"
   ],
   [
    932,
-   808,
+   812,
    "Who owns a payment that matches two invoices?"
   ],
   [
    40,
-   854,
+   858,
    "Legend"
   ],
   [
    134,
-   854,
+   858,
    "Platform component"
   ],
   [
    308,
-   854,
+   858,
    "People and teams"
   ],
   [
-   466,
-   854,
+   496,
+   858,
    "Clients and external systems"
   ],
   [
-   690,
-   854,
+   720,
+   858,
    "Direction of data"
   ],
   [
-   816,
-   856,
+   846,
+   858,
    "new"
   ],
   [
-   854,
-   854,
+   884,
+   858,
    "New in this phase"
   ],
   [
-   986,
-   856,
+   1016,
+   858,
    "changed"
   ],
   [
-   1052,
-   854,
+   1082,
+   858,
    "Changed in this phase"
   ],
   [
-   1212,
-   856,
+   1242,
+   858,
    "removed"
   ],
   [
-   1278,
-   854,
+   1308,
+   858,
    "Removed in this phase"
   ],
   [
    108,
-   872,
+   876,
    "Q1"
   ],
   [
    136,
-   872,
+   876,
    "Open choice or friction"
   ]
  ],
@@ -519,11 +519,11 @@
    "points": [
     [
      408,
-     528
+     530
     ],
     [
      408,
-     558
+     560
     ]
    ],
    "label": null
@@ -551,11 +551,11 @@
    "points": [
     [
      1192,
-     528
+     530
     ],
     [
      1192,
-     558
+     560
     ]
    ],
    "label": null

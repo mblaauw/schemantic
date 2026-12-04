@@ -10,7 +10,7 @@
    40,
    152,
    1560,
-   352
+   354
   ],
   "requested": [
    40,
@@ -34,37 +34,37 @@
    40,
    290,
    450,
-   352
+   354
   ],
   "cancelled": [
    594,
    290,
    1006,
-   352
+   354
   ],
   "boarded": [
    1150,
    290,
    1560,
-   352
+   354
   ],
   "footer": [
    40,
-   370,
+   372,
    1560,
-   440
+   444
   ],
   "footer.principles": [
    40,
-   370,
+   372,
    1560,
-   412
+   416
   ],
   "footer.legend": [
    40,
-   422,
+   426,
    1560,
-   440
+   444
   ]
  },
  "text": [
@@ -130,7 +130,7 @@
   ],
   [
    52,
-   336,
+   340,
    "The seat is released; nothing was paid"
   ],
   [
@@ -145,7 +145,7 @@
   ],
   [
    608,
-   336,
+   340,
    "Money returned, minus the cancellation fee"
   ],
   [
@@ -160,32 +160,32 @@
   ],
   [
    1162,
-   336,
+   340,
    "The ticket was used at the gate"
   ],
   [
    40,
-   382,
+   386,
    "Key principles"
   ],
   [
    50,
-   408,
+   412,
    "A seat is either held for one booking or free, never both."
   ],
   [
    40,
-   436,
+   440,
    "Legend"
   ],
   [
    134,
-   436,
+   440,
    "What moves one state to the next"
   ],
   [
    388,
-   436,
+   440,
    "The point of this plate"
   ],
   [

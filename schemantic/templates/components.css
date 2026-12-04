@@ -39,6 +39,10 @@ body { background: var(--paper); }
 .ph-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .ph-title { font-size: var(--t-head); font-weight: 700; color: var(--on-head); line-height: 1.2; }
 .ph-sub { font-size: var(--t-body); color: var(--sub); margin-top: 2px; line-height: 1.3; }
+/* An external panel says so in shape as well as colour: a mark in its header, and the same mark in the legend */
+.ph-ext { flex: 0 0 auto; width: 16px; height: 16px; margin: 2px 0 0 auto; color: var(--on-head); }
+.panel.quiet .ph-ext { color: var(--head); }
+.lg .lg-ext { width: 14px; height: 14px; margin: 0 -2px 0 -4px; color: var(--external-head); }
 .pb { flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; padding: 12px; min-height: 0; }
 #body .pb:not(:has(.blk, [data-kind="chip"])) { display: none; }  /* a panel that is only its header */
 #body .panel:not(:has(.blk, [data-kind="chip"])) > .ph { border-radius: 7px; }
@@ -181,6 +185,10 @@ body { background: var(--paper); }
 .lg .ic { width: 18px; height: 18px; margin: 0 2px; }
 .lg-arrow { color: var(--arrow); }
 .lg-verdict { display: inline-flex; color: var(--head); }
+/* Verdicts: the icon's shape says the judgement, its colour says it again, so a column scans at a glance */
+.verdicts .ic[data-icon="circle-check"] { color: var(--verdict-good); }
+.verdicts .ic[data-icon="alert-triangle"] { color: var(--verdict-mixed); }
+.verdicts .ic[data-icon="circle-x"] { color: var(--verdict-bad); }
 .lg .lg-verdict .ic { margin: 0 1px; }
 .lg-warning { color: var(--warn-icon); }
 .lg-info { color: var(--info-icon); }

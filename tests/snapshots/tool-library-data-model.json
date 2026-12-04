@@ -86,7 +86,7 @@
   ],
   "repair.fields0": [
    1146,
-   464,
+   466,
    1546,
    614
   ],
@@ -428,47 +428,47 @@
   ],
   [
    1146,
-   438,
+   440,
    "Done by the workshop's own system"
   ],
   [
    1162,
-   488,
+   492,
    "PK"
   ],
   [
    1192,
-   488,
+   492,
    "repair_id"
   ],
   [
    1508,
-   488,
+   492,
    "uuid"
   ],
   [
    1162,
-   514,
+   516,
    "FK"
   ],
   [
    1192,
-   514,
+   516,
    "tool_id"
   ],
   [
    1508,
-   514,
+   516,
    "uuid"
   ],
   [
    1192,
-   534,
+   538,
    "finished_on"
   ],
   [
    1508,
-   534,
+   538,
    "date"
   ],
   [
@@ -507,47 +507,47 @@
    "Data and storage"
   ],
   [
-   288,
+   318,
    712,
    "Clients and external systems"
   ],
   [
-   512,
+   542,
    712,
    "Related; 1:n says how many on each side"
   ],
   [
-   784,
+   814,
    712,
    "PK"
   ],
   [
-   814,
+   844,
    712,
    "Primary key"
   ],
   [
-   910,
+   940,
    712,
    "FK"
   ],
   [
-   938,
+   968,
    712,
    "Foreign key: points at another entity"
   ],
   [
-   1182,
+   1212,
    712,
    "UQ"
   ],
   [
-   1212,
+   1242,
    712,
    "Unique"
   ],
   [
-   1304,
+   1334,
    712,
    "The point of this plate"
   ],

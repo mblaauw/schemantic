@@ -10,7 +10,7 @@
    40,
    152,
    1560,
-   604
+   606
   ],
   "web": [
    40,
@@ -88,43 +88,43 @@
    40,
    462,
    1560,
-   604
+   606
   ],
   "clinics": [
    54,
-   534,
+   538,
    796,
-   590
+   594
   ],
   "messaging": [
    804,
-   534,
+   538,
    1548,
-   590
+   594
   ],
   "footer": [
    40,
-   622,
+   624,
    1560,
-   750
+   754
   ],
   "footer.principles": [
    40,
-   622,
+   624,
    876,
-   684
+   688
   ],
   "footer.open_questions": [
    904,
-   622,
+   624,
    1560,
-   706
+   708
   ],
   "footer.legend": [
    40,
-   716,
+   718,
    1560,
-   750
+   754
   ]
  },
  "text": [
@@ -300,132 +300,132 @@
   ],
   [
    52,
-   508,
+   512,
    "External APIs we call"
   ],
   [
    96,
-   558,
+   562,
    "Clinic scheduling"
   ],
   [
    216,
-   558,
+   562,
    "(v2 API)"
   ],
   [
    96,
-   576,
+   580,
    "source of the clinics' calendars"
   ],
   [
    848,
-   558,
+   562,
    "Messaging provider"
   ],
   [
    848,
-   576,
+   580,
    "delivers the e-mail and SMS"
   ],
   [
    40,
-   634,
+   638,
    "Key principles"
   ],
   [
    50,
-   662,
+   664,
    "The notifier sends confirmations; the API only queues them."
   ],
   [
    50,
-   680,
+   684,
    "Sync reads clinic calendars on a timer, not on request."
   ],
   [
    904,
-   634,
+   638,
    "Open questions"
   ],
   [
    908,
-   662,
+   664,
    "Q1"
   ],
   [
    932,
-   662,
+   664,
    "Is the web app served from its own container or from S3 and CloudFront?"
   ],
   [
    908,
-   682,
+   684,
    "Q2"
   ],
   [
    934,
-   682,
+   684,
    "Move sync from polling to the clinics' webhooks?"
   ],
   [
    908,
-   702,
+   704,
    "Q3"
   ],
   [
    934,
-   702,
+   704,
    "Does the API publish and the notifier consume? Compose shows a shared queue only."
   ],
   [
    40,
-   728,
+   732,
    "Legend"
   ],
   [
    134,
-   728,
+   732,
    "Platform component"
   ],
   [
    308,
-   728,
+   732,
    "Data and storage"
   ],
   [
-   460,
-   728,
+   490,
+   732,
    "Clients and external systems"
   ],
   [
-   684,
-   728,
+   714,
+   732,
    "Direction of data"
   ],
   [
-   838,
-   728,
+   868,
+   732,
    "Asynchronous: event or message"
   ],
   [
-   1068,
-   728,
+   1098,
+   732,
    "1"
   ],
   [
-   1088,
-   728,
+   1118,
+   732,
    "A confirmation, from the web app to the provider"
   ],
   [
    108,
-   746,
+   750,
    "Q1"
   ],
   [
    136,
-   746,
+   750,
    "Open choice or friction"
   ],
   [
@@ -445,7 +445,7 @@
   ],
   [
    1388,
-   428,
+   430,
    "4"
   ],
   [
@@ -514,7 +514,7 @@
     ],
     [
      1388,
-     528
+     530
     ]
    ],
    "label": null
@@ -566,7 +566,7 @@
    "points": [
     [
      418,
-     528
+     530
     ],
     [
      418,
