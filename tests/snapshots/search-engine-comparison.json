@@ -10,13 +10,13 @@
    40,
    128,
    1560,
-   630
+   632
   ],
   "quality": [
    40,
    172,
    1560,
-   252
+   254
   ],
   "quality.card0": [
    224,
@@ -38,9 +38,9 @@
   ],
   "effort": [
    40,
-   296,
+   298,
    1560,
-   378
+   380
   ],
   "effort.card0": [
    224,
@@ -62,51 +62,51 @@
   ],
   "cost": [
    40,
-   422,
+   424,
    1560,
-   504
+   506
   ],
   "cost.card0": [
    224,
    436,
    638,
-   490
+   492
   ],
   "cost.card1": [
    678,
    436,
    1092,
-   490
+   492
   ],
   "price": [
    1132,
    436,
    1546,
-   490
+   492
   ],
   "risk": [
    40,
-   548,
+   550,
    1560,
-   630
+   632
   ],
   "risk.card0": [
    224,
-   560,
+   562,
    638,
-   616
+   618
   ],
   "risk.card1": [
    678,
-   560,
+   562,
    1092,
-   616
+   618
   ],
   "risk.card2": [
    1132,
-   560,
+   562,
    1546,
-   616
+   618
   ],
   "band.options": [
    40,
@@ -116,27 +116,27 @@
   ],
   "footer": [
    40,
-   648,
+   650,
    1560,
-   720
+   722
   ],
   "footer.principles": [
    40,
-   648,
+   650,
    876,
-   690
+   694
   ],
   "footer.open_questions": [
    904,
-   648,
+   650,
    1560,
-   690
+   694
   ],
   "footer.legend": [
    40,
-   700,
+   704,
    1560,
-   720
+   722
   ]
  },
  "text": [
@@ -162,7 +162,7 @@
   ],
   [
    266,
-   224,
+   226,
    "no typo tolerance, no synonyms"
   ],
   [
@@ -172,7 +172,7 @@
   ],
   [
    720,
-   224,
+   226,
    "needs tuning by us"
   ],
   [
@@ -182,12 +182,12 @@
   ],
   [
    1176,
-   224,
+   226,
    "tuned by the supplier"
   ],
   [
    52,
-   342,
+   344,
    "Effort to run"
   ],
   [
@@ -197,7 +197,7 @@
   ],
   [
    266,
-   350,
+   352,
    "already runs"
   ],
   [
@@ -207,7 +207,7 @@
   ],
   [
    720,
-   350,
+   352,
    "one engineer, on call"
   ],
   [
@@ -217,12 +217,12 @@
   ],
   [
    1176,
-   350,
+   352,
    "an integration, then upgrades"
   ],
   [
    52,
-   468,
+   470,
    "Yearly cost"
   ],
   [
@@ -232,7 +232,7 @@
   ],
   [
    266,
-   476,
+   478,
    "no new licence"
   ],
   [
@@ -242,7 +242,7 @@
   ],
   [
    720,
-   476,
+   478,
    "servers and the engineer"
   ],
   [
@@ -252,47 +252,47 @@
   ],
   [
    1238,
-   458,
+   460,
    "Q1"
   ],
   [
    1176,
-   476,
+   478,
    "priced per query"
   ],
   [
    52,
-   594,
+   596,
    "Biggest risk"
   ],
   [
    266,
-   584,
+   586,
    "Slow pages"
   ],
   [
    266,
-   602,
+   604,
    "search loads the order database"
   ],
   [
    720,
-   584,
+   586,
    "Key person"
   ],
   [
    720,
-   602,
+   604,
    "one engineer knows it"
   ],
   [
    1176,
-   584,
+   586,
    "Lock-in"
   ],
   [
    1176,
-   602,
+   604,
    "export is possible, a rewrite is not"
   ],
   [
@@ -317,47 +317,47 @@
   ],
   [
    40,
-   660,
+   662,
    "Key principles"
   ],
   [
    50,
-   686,
+   690,
    "Search runs on its own copy of the catalogue, whichever option wins."
   ],
   [
    904,
-   660,
+   662,
    "Open questions"
   ],
   [
    908,
-   686,
+   690,
    "Q1"
   ],
   [
-   930,
-   686,
+   932,
+   690,
    "Does the board accept a price per query?"
   ],
   [
    40,
-   714,
+   716,
    "Legend"
   ],
   [
    172,
-   714,
+   716,
    "Verdict: our reading of the sources"
   ],
   [
-   400,
-   714,
+   408,
+   716,
    "Q1"
   ],
   [
-   424,
-   714,
+   434,
+   716,
    "Open choice or friction"
   ]
  ],

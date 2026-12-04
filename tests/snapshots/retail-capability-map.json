@@ -148,11 +148,11 @@
    40,
    552,
    1560,
-   594
+   596
   ],
   "footer.legend": [
    40,
-   604,
+   606,
    1560,
    622
   ]
@@ -310,7 +310,7 @@
   ],
   [
    50,
-   590,
+   592,
    "A capability has one owning domain; another domain calls it."
   ],
   [
@@ -320,46 +320,46 @@
   ],
   [
    110,
-   616,
+   618,
    "new"
   ],
   [
-   146,
+   148,
    618,
    "New"
   ],
   [
-   198,
-   616,
+   200,
+   618,
    "changed"
   ],
   [
-   258,
+   266,
    618,
    "Changed"
   ],
   [
-   336,
-   616,
+   344,
+   618,
    "planned"
   ],
   [
-   392,
+   406,
    618,
    "Planned, not built yet"
   ],
   [
-   540,
-   616,
+   560,
+   618,
    "phasing out"
   ],
   [
-   618,
+   642,
    618,
    "Being phased out"
   ],
   [
-   768,
+   796,
    618,
    "The point of this plate"
   ]

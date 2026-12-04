@@ -10,13 +10,13 @@
    40,
    152,
    1560,
-   746
+   750
   ],
   "erp": [
    40,
    196,
    776,
-   334
+   336
   ],
   "erp.card0": [
    54,
@@ -32,45 +32,45 @@
   ],
   "batch": [
    40,
-   378,
+   380,
    776,
-   518
+   520
   ],
   "batch.card0": [
    54,
-   450,
+   452,
    404,
-   504
+   508
   ],
   "batch.card1": [
    412,
-   450,
+   452,
    764,
-   504
+   508
   ],
   "matching": [
    40,
-   562,
+   564,
    776,
-   700
+   704
   ],
   "matching.card0": [
    54,
-   632,
+   636,
    404,
-   688
+   692
   ],
   "matching.card1": [
    412,
-   632,
+   636,
    764,
-   688
+   692
   ],
   "invoicing": [
    824,
    196,
    1560,
-   334
+   336
   ],
   "invoicing.card0": [
    838,
@@ -86,45 +86,45 @@
   ],
   "bankapi": [
    824,
-   378,
+   380,
    1560,
-   518
+   520
   ],
   "bankapi.card0": [
    838,
-   450,
+   452,
    1188,
-   504
+   508
   ],
   "bankapi.card1": [
    1196,
-   450,
+   452,
    1548,
-   504
+   508
   ],
   "recon": [
    824,
-   562,
+   564,
    1560,
-   746
+   750
   ],
   "recon.card0": [
    838,
-   632,
+   636,
    1188,
-   688
+   692
   ],
   "recon.card1": [
    1196,
-   632,
+   636,
    1548,
-   688
+   692
   ],
   "recon.chip0": [
    838,
-   698,
+   702,
    1548,
-   732
+   738
   ],
   "band.before": [
    40,
@@ -140,27 +140,27 @@
   ],
   "footer": [
    40,
-   764,
+   768,
    1560,
-   856
+   876
   ],
   "footer.principles": [
    40,
-   764,
+   768,
    876,
-   826
+   832
   ],
   "footer.open_questions": [
    904,
-   764,
+   768,
    1560,
-   808
+   812
   ],
   "footer.legend": [
    40,
-   836,
+   842,
    1560,
-   856
+   876
   ]
  },
  "text": [
@@ -196,7 +196,7 @@
   ],
   [
    96,
-   306,
+   308,
    "invoices for all customers"
   ],
   [
@@ -206,67 +206,67 @@
   ],
   [
    456,
-   306,
+   308,
    "the book of record"
   ],
   [
    52,
-   404,
+   406,
    "Nightly export"
   ],
   [
    52,
-   422,
+   426,
    "One file a day"
   ],
   [
    96,
-   474,
+   476,
    "Batch job"
   ],
   [
    96,
-   490,
+   492,
    "runs at 02:00, files all invoices of the day"
   ],
   [
    456,
-   474,
+   476,
    "SFTP upload"
   ],
   [
    456,
-   490,
+   492,
    "the file goes to the bank"
   ],
   [
    52,
-   588,
+   590,
    "Matching"
   ],
   [
    52,
-   606,
+   610,
    "Finance, every morning"
   ],
   [
    96,
-   656,
+   660,
    "Finance clerks"
   ],
   [
    96,
-   672,
+   676,
    "open the bank statement in a spreadsheet"
   ],
   [
    456,
-   656,
+   660,
    "Match by hand"
   ],
   [
    456,
-   672,
+   676,
    "payment to invoice, line by line"
   ],
   [
@@ -275,8 +275,8 @@
    "Invoicing service"
   ],
   [
-   1518,
-   216,
+   1516,
+   218,
    "new"
   ],
   [
@@ -291,7 +291,7 @@
   ],
   [
    880,
-   306,
+   308,
    "one invoice at a time, when the order ships"
   ],
   [
@@ -301,92 +301,92 @@
   ],
   [
    1240,
-   306,
+   308,
    "stays in the ERP"
   ],
   [
    836,
-   404,
+   406,
    "Bank connection"
   ],
   [
-   1494,
-   400,
+   1490,
+   402,
    "changed"
   ],
   [
    836,
-   422,
+   426,
    "Per invoice, during the day"
   ],
   [
    880,
-   474,
+   476,
    "Payments API"
   ],
   [
    880,
-   490,
+   492,
    "replaces the SFTP file"
   ],
   [
    1240,
-   474,
+   476,
    "Batch job"
   ],
   [
    1316,
-   472,
+   474,
    "removed"
   ],
   [
    1240,
-   490,
+   492,
    "switched off"
   ],
   [
    836,
-   588,
+   590,
    "Reconciliation"
   ],
   [
-   1518,
-   582,
+   1516,
+   588,
    "new"
   ],
   [
    836,
-   606,
+   610,
    "Automatic, with exceptions to finance"
   ],
   [
    880,
-   656,
+   660,
    "Matcher"
   ],
   [
    880,
-   672,
+   676,
    "pairs payments and invoices by reference"
   ],
   [
    1240,
-   656,
+   660,
    "Exceptions list"
   ],
   [
    1240,
-   672,
-   "only the payments that do not match, for Finance"
+   676,
+   "only the payments that do not match"
   ],
   [
    852,
-   720,
+   724,
    "Q1"
   ],
   [
    878,
-   718,
+   724,
    "Who owns a payment that matches two invoices?"
   ],
   [
@@ -401,97 +401,97 @@
   ],
   [
    40,
-   776,
+   782,
    "Key principles"
   ],
   [
    50,
-   802,
+   808,
    "An invoice goes to the bank when the order ships, not in tomorrow's file."
   ],
   [
    50,
-   822,
+   828,
    "People handle only the payments the matcher cannot pair."
   ],
   [
    904,
-   776,
+   782,
    "Open questions"
   ],
   [
    908,
-   804,
+   808,
    "Q1"
   ],
   [
-   930,
-   802,
+   932,
+   808,
    "Who owns a payment that matches two invoices?"
   ],
   [
    40,
-   850,
+   854,
    "Legend"
   ],
   [
    134,
-   850,
+   854,
    "Platform component"
   ],
   [
-   302,
-   850,
+   308,
+   854,
    "People and teams"
   ],
   [
-   456,
-   850,
+   466,
+   854,
    "Clients and external systems"
   ],
   [
-   674,
-   850,
+   690,
+   854,
    "Direction of data"
   ],
   [
-   796,
-   850,
+   816,
+   856,
    "new"
   ],
   [
-   832,
-   850,
+   854,
+   854,
    "New in this phase"
   ],
   [
-   960,
-   850,
+   986,
+   856,
    "changed"
   ],
   [
-   1022,
-   850,
+   1052,
+   854,
    "Changed in this phase"
   ],
   [
-   1176,
-   850,
+   1212,
+   856,
    "removed"
   ],
   [
-   1238,
-   850,
+   1278,
+   854,
    "Removed in this phase"
   ],
   [
-   1392,
-   850,
+   108,
+   872,
    "Q1"
   ],
   [
-   1418,
-   850,
+   136,
+   872,
    "Open choice or friction"
   ]
  ],
@@ -519,11 +519,11 @@
    "points": [
     [
      408,
-     524
+     528
     ],
     [
      408,
-     554
+     558
     ]
    ],
    "label": null
@@ -551,11 +551,11 @@
    "points": [
     [
      1192,
-     524
+     528
     ],
     [
      1192,
-     554
+     558
     ]
    ],
    "label": null

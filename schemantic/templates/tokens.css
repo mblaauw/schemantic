@@ -30,9 +30,9 @@
   --silver-bg: #EEF1F5; --silver-line: #B3BECA; --silver-icon: #526273;
   --gold-bg:   #FBF2D0; --gold-line:   #DDBB4F; --gold-icon:   #8A6D0B;
 
-  /* Type ramp (px). 11 is the floor. */
+  /* Type ramp (px). 12 is the floor: tags, field types and legend entries stay legible on a projected slide or an A3 print. */
   --t-title: 40px; --t-sub: 22px; --t-badge: 18px; --t-topic: 15px; --t-head: 17px;
-  --t-name: 14px; --t-body: 12.5px; --t-small: 11px; --t-mono: 12px;
+  --t-name: 14px; --t-body: 13px; --t-small: 12px; --t-mono: 12.5px;
 
   /* Gutters hold the connectors: 48 px fits an arrow with clearance on both sides; a row gutter also holds a
      one-line label at --label-size. The template, the router and Python all read these. */
@@ -41,7 +41,7 @@
   /* Connectors: stroke, gap to the boxes they join, arrowhead length and half-width, corner radius, the offset
      of a second lane in one gutter, and labels. */
   --arrow-width: 2.5px; --arrow-gap: 7px; --arrow-head: 10px; --arrow-wing: 6px; --arrow-radius: 8px; --arrow-lane: 10px;
-  --label-size: 11.5px; --label-weight: 500;
+  --label-size: 12.5px; --label-weight: 500;
   /* Dash patterns (SVG stroke-dasharray): async connectors, optional connectors, planned boxes */
   --dash-async: 7 5; --dash-optional: 0.5 5; --dash-planned: 5 4;
   /* Swimlanes: width of a lane's name column, and the gap between steps (room for an arrow) */

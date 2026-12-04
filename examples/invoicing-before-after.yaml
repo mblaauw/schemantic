@@ -57,7 +57,7 @@ panels:
     status: new
     cards:
       - {icon: checks, name: "Matcher", note: "pairs payments and invoices by reference"}
-      - {icon: list-check, name: "Exceptions list", note: "only the payments that do not match, for Finance"}
+      - {icon: list-check, name: "Exceptions list", note: "only the payments that do not match"}
     chips:
       - {kind: warning, text: "Who owns a payment that matches two invoices?"}
 

@@ -31,6 +31,8 @@ All notable changes to this project. The format follows [Keep a Changelog](https
   judges said, so a new check is tried on a hundred judged plates before any agent runs.
 
 ### Changed
+- The type floor is 12 px (was 11): tags, field types, arrow labels and legend entries were about 10 px on a projected
+  slide. Body text is 13 px, connector labels 12.5 px; lint's `type-floor` follows.
 - The SVG snaps box edges to whole pixels, as Chromium paints them. A theme with a strong outline on a dark header
   showed the old half-pixel offset as a parity band.
 - Guidance for three defects no check can see, each found on several plates of the last eval: a hedge ("by our estimate") is

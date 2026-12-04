@@ -10,121 +10,121 @@
    40,
    128,
    1560,
-   928
+   940
   ],
   "clients": [
    40,
    128,
    360,
-   628
+   634
   ],
   "clients.card0": [
    54,
    198,
    348,
-   266
+   264
   ],
   "clients.card1": [
    54,
-   274,
+   272,
    348,
-   342
+   338
   ],
   "clients.card2": [
    54,
-   350,
+   346,
    348,
-   418
+   412
   ],
   "clients.card3": [
    54,
-   426,
+   420,
    348,
-   494
+   484
   ],
   "clients.card4": [
    54,
-   502,
+   492,
    348,
-   570
+   558
   ],
   "clients.chip0": [
    54,
-   580,
+   568,
    348,
-   616
+   622
   ],
   "identity": [
    408,
    128,
    760,
-   628
+   634
   ],
   "identity.card0": [
    422,
    198,
    748,
-   256
+   254
   ],
   "identity.card1": [
    422,
-   264,
+   262,
    748,
-   320
+   318
   ],
   "identity.card2": [
    422,
-   328,
+   326,
    748,
-   386
+   382
   ],
   "identity.matrix0": [
    422,
-   396,
+   392,
    748,
-   554
+   558
   ],
   "identity.chip0": [
    422,
-   564,
+   568,
    748,
-   616
+   622
   ],
   "gateway": [
    808,
    128,
    1128,
-   628
+   634
   ],
   "gateway.card0": [
    822,
    200,
    1114,
-   328
+   330
   ],
   "gateway.card1": [
    822,
-   336,
+   338,
    1114,
-   412
+   414
   ],
   "gateway.card2": [
    822,
-   420,
+   422,
    1114,
-   530
+   536
   ],
   "gateway.card3": [
    822,
-   538,
+   544,
    1114,
-   614
+   620
   ],
   "services": [
    1176,
    128,
    1560,
-   628
+   634
   ],
   "services.card0": [
    1190,
@@ -136,145 +136,145 @@
    1190,
    262,
    1548,
-   316
+   320
   ],
   "services.card2": [
    1190,
-   324,
+   328,
    1548,
-   380
+   384
   ],
   "services.card3": [
    1190,
-   388,
+   392,
    1548,
-   444
+   448
   ],
   "services.card4": [
    1190,
-   452,
+   456,
    1548,
-   508
+   512
   ],
   "services.card5": [
    1190,
-   516,
+   520,
    1548,
-   570
+   576
   ],
   "services.chip0": [
    1190,
-   580,
+   586,
    1548,
-   616
+   622
   ],
   "data": [
    40,
-   672,
+   678,
    1560,
-   928
+   940
   ],
   "data.tier-strip0": [
    54,
-   744,
+   750,
    674,
-   870
+   880
   ],
   "data.tier-strip0.0": [
    54,
-   744,
+   750,
    244,
-   870
+   880
   ],
   "data.tier-strip0.1": [
    268,
-   744,
+   750,
    458,
-   870
+   880
   ],
   "data.tier-strip0.2": [
    482,
-   744,
+   750,
    674,
-   870
+   880
   ],
   "data.tree1": [
    686,
-   744,
+   750,
    1076,
-   870
+   880
   ],
   "data.card0": [
    1088,
-   744,
+   750,
    1548,
-   802
+   810
   ],
   "data.card1": [
    1088,
-   810,
+   818,
    1548,
-   870
+   880
   ],
   "data.chip0": [
    54,
-   880,
+   890,
    1548,
-   916
+   926
   ],
   "footer": [
    40,
-   946,
+   958,
    1560,
-   1096
+   1108
   ],
   "footer.context": [
    40,
-   946,
+   958,
    590,
-   1050
+   1062
   ],
   "footer.context.card0": [
    40,
-   974,
+   984,
    308,
-   1010
+   1022
   ],
   "footer.context.card1": [
    322,
-   974,
+   984,
    590,
-   1010
+   1022
   ],
   "footer.context.card2": [
    40,
-   1012,
+   1024,
    308,
-   1050
+   1062
   ],
   "footer.context.card3": [
    322,
-   1012,
+   1024,
    590,
-   1050
+   1062
   ],
   "footer.principles": [
    618,
-   946,
+   958,
    1130,
-   1028
+   1040
   ],
   "footer.open_questions": [
    1158,
-   946,
+   958,
    1560,
-   1030
+   1040
   ],
   "footer.legend": [
    40,
-   1060,
+   1072,
    1560,
-   1096
+   1108
   ]
  },
  "text": [
@@ -310,12 +310,12 @@
   ],
   [
    96,
-   238,
+   240,
    "leest de product catalog"
   ],
   [
    96,
-   298,
+   296,
    "Mobile app"
   ],
   [
@@ -325,38 +325,43 @@
   ],
   [
    96,
-   374,
+   370,
    "Partner integraties"
   ],
   [
    96,
-   390,
+   388,
    "B2B order API voor leveranciers"
   ],
   [
    96,
-   450,
+   444,
    "Data engineers"
   ],
   [
    96,
-   466,
+   460,
    "bouwen pipelines per domein"
   ],
   [
    96,
-   526,
+   516,
    "Analisten"
   ],
   [
    96,
-   542,
+   534,
    "rapporteren via de BI tool"
   ],
   [
    90,
-   600,
-   "Partners krijgen eigen client credentials"
+   590,
+   "Partners krijgen eigen client"
+  ],
+  [
+   90,
+   608,
+   "credentials"
   ],
   [
    420,
@@ -375,12 +380,12 @@
   ],
   [
    464,
-   238,
+   240,
    "SSO voor klanten en medewerkers"
   ],
   [
    464,
-   288,
+   286,
    "Service accounts"
   ],
   [
@@ -390,32 +395,32 @@
   ],
   [
    464,
-   352,
+   350,
    "Audit log"
   ],
   [
    464,
-   370,
+   368,
    "elke token-uitgifte wordt gelogd"
   ],
   [
    434,
-   416,
+   414,
    "Wie mag wat"
   ],
   [
-   510,
-   436,
+   506,
+   434,
    "Orders API"
   ],
   [
-   594,
-   436,
+   590,
+   434,
    "Data (Gold)"
   ],
   [
-   690,
-   436,
+   686,
+   434,
    "Beheer"
   ],
   [
@@ -430,37 +435,37 @@
   ],
   [
    434,
-   498,
+   500,
    "Engineer"
   ],
   [
    434,
-   520,
+   522,
    "Analist"
   ],
   [
    448,
-   542,
+   546,
    "volledig"
   ],
   [
-   518,
-   542,
+   522,
+   546,
    "beperkt"
   ],
   [
-   588,
-   542,
+   596,
+   546,
    "geen toegang"
   ],
   [
    458,
-   584,
+   590,
    "Klanten en medewerkers in aparte realms;"
   ],
   [
    458,
-   602,
+   608,
    "audit log een jaar bewaard"
   ],
   [
@@ -470,7 +475,7 @@
   ],
   [
    822,
-   172,
+   174,
    "Authenticatie, rate limiting en routing"
   ],
   [
@@ -480,72 +485,72 @@
   ],
   [
    864,
-   240,
+   242,
    "JWT check bij elke request"
   ],
   [
    876,
-   258,
+   260,
    "signing keys via JWKS, elk kwartier"
   ],
   [
    876,
-   276,
+   278,
    "ververst"
   ],
   [
    876,
-   292,
+   296,
    "verlopen tokens krijgen een 401"
   ],
   [
    864,
-   360,
+   362,
    "Rate limiting"
   ],
   [
    958,
-   358,
+   362,
    "V1"
   ],
   [
-   988,
-   358,
+   990,
+   362,
    "nieuw"
   ],
   [
    864,
-   376,
+   380,
    "beschermt services tegen pieken"
   ],
   [
    864,
-   444,
+   446,
    "Routing"
   ],
   [
    864,
-   460,
+   464,
    "per domein naar de juiste service"
   ],
   [
    876,
-   478,
+   484,
    "versie in het pad: /v1, /v2"
   ],
   [
    876,
-   496,
+   502,
    "canary releases per service"
   ],
   [
    864,
-   562,
+   568,
    "Observability"
   ],
   [
    864,
-   580,
+   586,
    "logs en traces per request"
   ],
   [
@@ -565,7 +570,7 @@
   ],
   [
    1232,
-   238,
+   240,
    "producten en prijzen"
   ],
   [
@@ -575,342 +580,342 @@
   ],
   [
    1232,
-   302,
+   304,
    "bestellingen en status"
   ],
   [
    1232,
-   348,
+   352,
    "Payments"
   ],
   [
    1232,
-   366,
+   368,
    "betalingen via de PSP"
   ],
   [
    1232,
-   412,
+   416,
    "Shipping"
   ],
   [
    1232,
-   428,
+   432,
    "verzending en tracking"
   ],
   [
    1232,
-   476,
+   480,
    "Customers"
   ],
   [
    1232,
-   492,
+   496,
    "profielen en adressen"
   ],
   [
    1232,
-   540,
+   544,
    "Notifications"
   ],
   [
    1332,
-   538,
+   542,
    "gepland"
   ],
   [
    1232,
-   556,
+   560,
    "e-mail en push"
   ],
   [
    1204,
-   602,
+   608,
    "V2"
   ],
   [
    1232,
-   602,
+   608,
    "Payments als eigen service of bij de PSP laten?"
   ],
   [
    52,
-   698,
+   704,
    "Data platform"
   ],
   [
    52,
-   718,
+   724,
    "Lakehouse met drie lagen, gevuld door pipelines per domein"
   ],
   [
    94,
-   804,
+   812,
    "Bronze"
   ],
   [
    94,
-   818,
+   828,
    "raw events en CDC"
   ],
   [
    308,
-   804,
+   812,
    "Silver"
   ],
   [
    308,
-   818,
+   828,
    "gestandaardiseerd"
   ],
   [
    524,
-   804,
+   812,
    "Gold"
   ],
   [
    524,
-   818,
+   828,
    "curated per domein"
   ],
   [
    696,
-   764,
+   770,
    "Opslag (object storage)"
   ],
   [
    696,
-   784,
+   790,
    "s3://orderplatform-prod/"
   ],
   [
    710,
-   802,
+   810,
    "orders/"
   ],
   [
    724,
-   820,
+   828,
    "bronze/  silver/  gold/"
   ],
   [
    710,
-   838,
+   846,
    "payments/"
   ],
   [
    724,
-   856,
+   866,
    "bronze/  silver/  gold/"
   ],
   [
    1130,
-   768,
+   774,
    "Lakehouse catalog"
   ],
   [
    1130,
-   784,
+   790,
    "Iceberg tabellen per domein"
   ],
   [
    1130,
-   834,
+   842,
    "Pipelines"
   ],
   [
    1130,
-   850,
+   860,
    "jobs per domein, gedeployed via CI/CD"
   ],
   [
    90,
-   900,
+   912,
    "Analisten en de BI tool lezen alleen Gold"
   ],
   [
    40,
-   960,
+   970,
    "Rollen en samenwerking"
   ],
   [
    66,
-   988,
+   998,
    "Data engineer"
   ],
   [
    66,
-   1004,
+   1016,
    "bouwt en onderhoudt pipelines"
   ],
   [
    348,
-   988,
+   998,
    "Analist"
   ],
   [
    348,
-   1004,
+   1016,
    "rapporteert op Gold"
   ],
   [
    66,
-   1028,
+   1040,
    "Domeinteam"
   ],
   [
    66,
-   1044,
+   1056,
    "eigenaar van service en data"
   ],
   [
    348,
-   1028,
+   1040,
    "Platformteam"
   ],
   [
    348,
-   1044,
+   1056,
    "beheert gateway en lakehouse"
   ],
   [
    616,
-   960,
+   970,
    "Belangrijke uitgangspunten"
   ],
   [
    628,
-   986,
+   996,
    "Alleen pipelines schrijven naar productie; handmatige writes zijn niet toegestaan."
   ],
   [
    628,
-   1004,
+   1016,
    "Elke request draagt een token; zonder token weigert de gateway."
   ],
   [
    628,
-   1024,
+   1036,
    "Services delen geen database; data delen loopt via het lakehouse."
   ],
   [
    1158,
-   960,
+   970,
    "Open vragen"
   ],
   [
    1162,
-   986,
+   996,
    "V1"
   ],
   [
-   1184,
-   986,
+   1186,
+   996,
    "Rate limits per tenant of per client?"
   ],
   [
    1162,
-   1006,
+   1016,
    "V2"
   ],
   [
-   1186,
-   1006,
+   1188,
+   1016,
    "Payments als eigen service of bij de PSP laten?"
   ],
   [
    1162,
-   1026,
+   1036,
    "V3"
   ],
   [
-   1186,
-   1026,
+   1188,
+   1036,
    "Event bus nu of pas in fase 3?"
   ],
   [
    40,
-   1072,
+   1084,
    "Legenda"
   ],
   [
    142,
-   1072,
+   1084,
    "Clients en externe systemen"
   ],
   [
-   358,
-   1072,
+   364,
+   1084,
    "Platformcomponent"
   ],
   [
-   522,
-   1072,
+   534,
+   1084,
    "Data en opslag"
   ],
   [
-   658,
-   1072,
+   674,
+   1084,
    "Richting van requests"
   ],
   [
-   838,
-   1072,
+   858,
+   1084,
    "Asynchroon: event of bericht"
   ],
   [
-   1034,
-   1072,
+   1060,
+   1086,
    "nieuw"
   ],
   [
-   1080,
-   1072,
+   1110,
+   1084,
    "Nieuw in deze fase"
   ],
   [
-   1216,
-   1072,
+   1250,
+   1086,
    "gepland"
   ],
   [
-   1274,
-   1072,
+   1312,
+   1084,
    "Gepland, nog niet gebouwd"
   ],
   [
    142,
-   1090,
+   1102,
    "Waar deze plaat om draait"
   ],
   [
-   318,
-   1092,
+   324,
+   1102,
    "V1"
   ],
   [
-   344,
-   1090,
+   350,
+   1102,
    "Open keuze of frictie"
   ],
   [
-   516,
-   1090,
+   528,
+   1102,
    "Toelichting"
   ],
   [
    208,
-   654,
+   660,
    "BI en notebooks"
   ],
   [
    592,
-   648,
+   654,
    "scoped credentials"
   ],
   [
    1376,
-   654,
+   660,
    "events en CDC"
   ]
  ],
@@ -922,11 +927,11 @@
    "points": [
     [
      368,
-     378
+     380
     ],
     [
      400,
-     378
+     380
     ]
    ],
    "label": null
@@ -938,11 +943,11 @@
    "points": [
     [
      768,
-     378
+     380
     ],
     [
      800,
-     378
+     380
     ]
    ],
    "label": null
@@ -954,11 +959,11 @@
    "points": [
     [
      1136,
-     378
+     380
     ],
     [
      1168,
-     378
+     380
     ]
    ],
    "label": null
@@ -970,11 +975,11 @@
    "points": [
     [
      200,
-     636
+     642
     ],
     [
      200,
-     666
+     672
     ]
    ],
    "label": "BI en notebooks"
@@ -986,11 +991,11 @@
    "points": [
     [
      584,
-     636
+     642
     ],
     [
      584,
-     666
+     672
     ]
    ],
    "label": "scoped credentials"
@@ -1002,11 +1007,11 @@
    "points": [
     [
      1368,
-     636
+     642
     ],
     [
      1368,
-     666
+     672
     ]
    ],
    "label": "events en CDC"
@@ -1018,19 +1023,19 @@
    "points": [
     [
      344,
-     636
+     642
     ],
     [
      344,
-     660
+     666
     ],
     [
      1192,
-     660
+     666
     ],
     [
      1192,
-     636
+     642
     ]
    ],
    "label": null

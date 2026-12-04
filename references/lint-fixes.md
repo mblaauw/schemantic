@@ -44,7 +44,7 @@ Every finding names an element id (`gateway`, `services.card2`, `flows/3`, `foot
 | `containment` | a block is taller or wider than its panel | fewer cards or bullets; move a card to another panel; split the plate |
 | `canvas-fit` | something extends past the canvas margin | cut content; a shorter footer (fewer principles); `landscape-4x3` instead of 16x9 |
 | `overlap` | two boxes overlap | usually follows from containment; fix that first |
-| `type-floor` | text below 11 px | only from theme overrides; restore the type ramp in `tokens.css` |
+| `type-floor` | text below 12 px | only from theme overrides; restore the type ramp in `tokens.css` |
 | `contrast` | text colour too close to its background | only from theme overrides; fix the token pair |
 | `arrow-routing` | no clear route, or a route crosses a panel or card | move the card to the side of its panel nearest the other end; place the two panels next to each other; only then join the panels, and say in your reply which cards the route means |
 | `arrow-label` | no room for a label, or it touches a box | shorten the label, drop it, or explain the flow in a card note |

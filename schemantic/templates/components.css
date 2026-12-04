@@ -141,7 +141,7 @@ body { background: var(--paper); }
 /* A matrix is as wide as its content, left-aligned: columns of at least 72 px, never stretched across the panel */
 .matrix { background: var(--card-bg); border: 1px solid var(--card-line); border-radius: var(--r-card); padding: 8px 12px;
   width: fit-content; max-width: 100%; align-self: flex-start; }
-.mx-grid { display: grid; row-gap: 6px; column-gap: 14px; align-items: center; }
+.mx-grid { display: grid; row-gap: 6px; column-gap: 12px; align-items: center; }
 .mx-col { font-size: var(--t-small); font-weight: 600; color: var(--muted); text-align: center; line-height: 1.25; }
 .mx-row { font-size: var(--t-body); font-weight: 600; color: var(--ink); }
 .mx-cell { display: flex; justify-content: center; }
