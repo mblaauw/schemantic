@@ -157,6 +157,17 @@ def test_theme_recolours_and_adds_a_role(tmp_path):
     assert "#8a1538" in svg and "#7a3412" in svg and "Beveiligingsmaatregelen" in (tmp_path / "warm.svg").read_text(encoding="utf-8")
 
 
+@pytest.mark.parametrize("name", ["drafting", "candid"])
+def test_shipped_themes_build_clean(name, tmp_path):
+    """Every theme in examples/themes passes lint (contrast, parity) on the gallery's densest plate; drafting's
+    display face is bundled, so the SVG embeds it."""
+    report = pipeline.build(write(tmp_path, copy.deepcopy(BASE), name), tmp_path, theme=ROOT / "examples" / "themes" / f"{name}.css")
+    assert report["errors"] == [] and report["warnings"] == [], report["errors"] + report["warnings"]
+    assert report["parity"]["pixels"] == 0
+    if name == "drafting":
+        assert any(f.startswith("IBM Plex Sans Condensed") for f in report["fonts"])
+
+
 def test_theme_path_in_the_spec_is_relative_to_it(tmp_path):
     spec = mutate(lambda s: s["canvas"].update(theme="missing.css"))
     report = pipeline.build(write(tmp_path, spec, "t"), tmp_path, deliver=False)

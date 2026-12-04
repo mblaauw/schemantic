@@ -3,6 +3,8 @@
 :root {
   --font: Inter, "Segoe UI", system-ui, sans-serif;
   --mono: "DejaVu Sans Mono", "JetBrains Mono", Consolas, monospace;
+  /* Titles and panel headers. The default keeps them in --font; a theme may set the bundled "IBM Plex Sans Condensed" */
+  --font-display: var(--font);
 
   --paper: #FFFFFF;
   --ink: #0F2547;        /* titles, card names */

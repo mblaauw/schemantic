@@ -1,0 +1,23 @@
+/* Drafting: a plate with the voice of an engineering drawing. Titles and headers in the bundled IBM Plex Sans
+   Condensed, steel roles on white, graphite arrows, and the focus marked as a reviewer would mark a drawing: in red
+   pencil. Only tokens change, so every check still applies. Use: canvas.theme or --theme examples/themes/drafting.css */
+:root {
+  --font-display: "IBM Plex Sans Condensed", Inter, sans-serif;
+
+  --ink: #0E1E30;
+  --text: #1C2836;
+  --muted: #4A5868;
+  --accent: #C2361A;     /* red pencil: the focus outline, its arrow, the current period */
+  --now-bg: #F8E4DD;
+  --arrow: #3E4C5C;
+
+  --platform-head: #16406B; --platform-sub: #DCE5EF; --platform-body: #F3F6F9; --platform-line: #AFC1D3;
+  --data-head:     #24524A; --data-sub:     #DAE8E4; --data-body:     #F2F7F5; --data-line:     #A8C6BE;
+  --external-head: #4A5361; --external-sub: #ECEEF1; --external-body: #FAFAFB; --external-line: #C4CAD2;
+  --actor-head:    #4F3D6E; --actor-sub:    #E6E1EF; --actor-body:    #F7F5FA; --actor-line:    #C9BFDB;
+  --frame-head:    #1F2D3D; --frame-sub:    #E4E8ED; --frame-body:    #F8F9FB; --frame-line:    #C4CCD6;
+
+  --card-line: #C3CFDB;
+  --guide: #9AA8B8;
+  --zone-line: #7D8B9C;
+}

@@ -5,6 +5,9 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- Two themes with a point of view, in `examples/themes/`: `drafting.css` sets titles and headers in the bundled IBM Plex
+  Sans Condensed (`--font-display`, a new token) with steel roles and the focus in red pencil; `candid.css` turns up the
+  assumed tags, assumed arrows and open questions, for a review plate where the gaps are the point.
 - A quieter footer when the readers know the conventions: `footer.legend: none` leaves the legend out, and
   `open_questions: {list: false}` keeps each question's label in the body without listing it again. Lint refuses
   `legend: none` on a plate that marks assumptions (`legend-off`): without the legend, a reader cannot tell them from facts.

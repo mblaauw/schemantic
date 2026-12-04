@@ -10,6 +10,7 @@ body { background: var(--paper); }
 
 /* Title block */
 .titleblock { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex: 0 0 auto; }
+.topic, .title, .ph-title, .band-label, .zone-label { font-family: var(--font-display); }
 .topic { font-size: var(--t-topic); font-weight: 700; color: var(--muted); line-height: 1.2; margin-bottom: 6px; }
 .title { font-size: var(--t-title); font-weight: 800; color: var(--ink); line-height: 1.1; }
 .subtitle { font-size: var(--t-sub); font-weight: 400; color: var(--text); margin-top: 6px; line-height: 1.25; }
