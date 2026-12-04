@@ -5,6 +5,8 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- A rail card placed level with its layer draws a faint dotted guide across the gutter to that layer, where no connector
+  runs. The rail's spacing reads as alignment instead of holes between its cards.
 - `<name>.build.json` records the warnings a plate was delivered with, and `evals/run_all.py` counts them per model. A check
   only helps when agents act on it, and the last round could not say how many warnings its plates still had.
 - A `hierarchy` marks a line of its tree as assumed: `layout.assumed: {<panel>: <why>}` draws the line to that panel's parent
@@ -33,6 +35,8 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 ### Changed
 - The type floor is 12 px (was 11): tags, field types, arrow labels and legend entries were about 10 px on a projected
   slide. Body text is 13 px, connector labels 12.5 px; lint's `type-floor` follows.
+- Quadrant cards that share out a tall cell keep their content in the middle, instead of a name over an empty half.
+  The hierarchy example's group panels are headers with a subtitle instead of stub cards.
 - The SVG snaps box edges to whole pixels, as Chromium paints them. A theme with a strong outline on a dark header
   showed the old half-pixel offset as a parity band.
 - Guidance for three defects no check can see, each found on several plates of the last eval: a hedge ("by our estimate") is

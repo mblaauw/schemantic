@@ -10,7 +10,7 @@
    40,
    128,
    1560,
-   616
+   554
   ],
   "head": [
    40,
@@ -28,115 +28,103 @@
    40,
    292,
    776,
-   414
-  ],
-  "commerce.card0": [
-   54,
-   346,
-   764,
-   402
+   354
   ],
   "foundation": [
    824,
    292,
    1560,
-   414
-  ],
-  "foundation.card0": [
-   838,
-   346,
-   1548,
-   402
+   354
   ],
   "shopfront": [
    40,
-   458,
+   398,
    384,
-   616
+   554
   ],
   "shopfront.card0": [
    54,
-   510,
+   450,
    372,
-   552
+   492
   ],
   "shopfront.card1": [
    54,
-   560,
+   500,
    372,
-   602
+   542
   ],
   "checkout": [
    432,
-   458,
+   398,
    776,
-   616
+   554
   ],
   "checkout.card0": [
    446,
-   510,
+   450,
    764,
-   552
+   492
   ],
   "checkout.card1": [
    446,
-   560,
+   500,
    764,
-   602
+   542
   ],
   "data": [
    824,
-   458,
+   398,
    1168,
-   616
+   554
   ],
   "data.card0": [
    838,
-   510,
+   450,
    1156,
-   552
+   492
   ],
   "data.card1": [
    838,
-   560,
+   500,
    1156,
-   602
+   542
   ],
   "runtime": [
    1216,
-   458,
+   398,
    1560,
-   616
+   554
   ],
   "runtime.card0": [
    1230,
-   510,
+   450,
    1548,
-   552
+   492
   ],
   "runtime.card1": [
    1230,
-   560,
+   500,
    1548,
-   602
+   542
   ],
   "footer": [
    40,
-   634,
+   572,
    1560,
-   706
+   644
   ],
   "footer.principles": [
    40,
-   634,
+   572,
    1560,
-   678
+   616
   ],
   "footer.legend": [
    40,
-   688,
+   626,
    1560,
-   706
+   644
   ]
  },
  "text": [
@@ -171,14 +159,9 @@
    "Commerce group"
   ],
   [
-   96,
-   370,
-   "Two teams"
-  ],
-  [
-   96,
-   386,
-   "what a customer sees"
+   52,
+   338,
+   "Two teams: what a customer sees"
   ],
   [
    836,
@@ -186,108 +169,103 @@
    "Foundation group"
   ],
   [
-   880,
-   370,
-   "Two teams"
-  ],
-  [
-   880,
-   386,
-   "what the other teams build on"
+   836,
+   338,
+   "Two teams: what the other teams build on"
   ],
   [
    52,
-   484,
+   424,
    "Shopfront team"
   ],
   [
    96,
-   534,
+   474,
    "Web shop"
   ],
   [
    96,
-   584,
+   524,
    "Search"
   ],
   [
    444,
-   484,
+   424,
    "Checkout team"
   ],
   [
    488,
-   534,
+   474,
    "Order service"
   ],
   [
    488,
-   584,
+   524,
    "Payment service"
   ],
   [
    836,
-   484,
+   424,
    "Data team"
   ],
   [
    880,
-   534,
+   474,
    "Lakehouse"
   ],
   [
    880,
-   584,
+   524,
    "Dashboards"
   ],
   [
    1228,
-   484,
+   424,
    "Runtime team"
   ],
   [
    1272,
-   534,
+   474,
    "Kubernetes"
   ],
   [
    1272,
-   584,
+   524,
    "API gateway"
   ],
   [
    40,
-   646,
+   586,
    "Key principles"
   ],
   [
    50,
-   674,
+   612,
    "A service with no team is a defect, raised at the group lead."
   ],
   [
    40,
-   700,
+   640,
    "Legend"
   ],
   [
    134,
-   700,
+   640,
    "People and teams"
   ],
   [
    292,
-   700,
+   640,
    "Platform component"
   ],
   [
    466,
-   700,
+   640,
    "Data and storage"
   ],
   [
    618,
-   700,
+   640,
    "Leads"
   ]
  ],
@@ -331,11 +309,11 @@
    "points": [
     [
      212,
-     422
+     360
     ],
     [
      212,
-     452
+     390
     ]
    ],
    "label": null
@@ -347,11 +325,11 @@
    "points": [
     [
      604,
-     422
+     360
     ],
     [
      604,
-     452
+     390
     ]
    ],
    "label": null
@@ -363,11 +341,11 @@
    "points": [
     [
      996,
-     422
+     360
     ],
     [
      996,
-     452
+     390
     ]
    ],
    "label": null
@@ -379,11 +357,11 @@
    "points": [
     [
      1388,
-     422
+     360
     ],
     [
      1388,
-     452
+     390
     ]
    ],
    "label": null

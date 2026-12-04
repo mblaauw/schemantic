@@ -25,14 +25,12 @@ panels:
       - {icon: user, name: "Engineering lead", note: "sets priorities each quarter", refs: ["org: top"]}
   - id: commerce
     title: "Commerce group"
+    subtitle: "Two teams: what a customer sees"
     role: actor
-    cards:
-      - {icon: users, name: "Two teams", note: "what a customer sees", refs: ["org: commerce"]}
   - id: foundation
     title: "Foundation group"
+    subtitle: "Two teams: what the other teams build on"
     role: actor
-    cards:
-      - {icon: users, name: "Two teams", note: "what the other teams build on", refs: ["org: foundation"]}
   - id: shopfront
     title: "Shopfront team"
     role: platform

@@ -15,7 +15,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 from . import __version__, archetypes, outline
-from .browser import launch, on_sheet, open_plate, rasterise_svg
+from .browser import call, launch, on_sheet, open_plate, rasterise_svg
 from .config import FONTS_DIR, paper_fit
 from .export import export_svg, measure, on_paper
 from .findings import finding, grouped
@@ -70,6 +70,7 @@ def open_routed(browser, html: str, spec: dict, refused: list[str]) -> tuple:
         page.close()
         page = open_plate(browser, html, spec, refused=refused, even=False)
         flows = draw_flows(page, spec)
+    call(page, "guides", flows["segs"])
     return page, flows
 
 

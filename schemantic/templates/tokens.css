@@ -42,6 +42,8 @@
      of a second lane in one gutter, and labels. */
   --arrow-width: 2.5px; --arrow-gap: 7px; --arrow-head: 10px; --arrow-wing: 6px; --arrow-radius: 8px; --arrow-lane: 10px;
   --label-size: 12.5px; --label-weight: 500;
+  /* A rail card's guide to the layer it sits level with: dotted, fainter than any connector */
+  --guide: #A3B1C2; --guide-width: 1.5px; --dash-guide: 0.5 5;
   /* Dash patterns (SVG stroke-dasharray): async connectors, optional connectors, planned boxes */
   --dash-async: 7 5; --dash-optional: 0.5 5; --dash-planned: 5 4;
   /* Swimlanes: width of a lane's name column, and the gap between steps (room for an arrow) */

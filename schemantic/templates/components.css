@@ -248,6 +248,9 @@ body { background: var(--paper); }
 
 /* Quadrant and hierarchy: panels of a row as tall as each other, so the plate reads as one grid */
 .body > .panel.cell { align-self: stretch !important; }
+/* A quadrant's cards share out the height of the tallest cell; their content sits in the middle, so a tall card reads as
+   a tile, not as a card missing its lower half */
+.panel.cell:not(.lifeline) .card { align-items: center; }
 .band-x { padding: 0; column-gap: var(--gutter-x); margin-bottom: calc(10px - var(--gutter-y)); }
 .band-high, .band-low { padding: 0; margin: 0; align-items: center; }
 .band-high .band-label, .band-low .band-label { padding: 0; border: 0; text-align: right; }
