@@ -79,6 +79,9 @@ CHECKS: dict[str, Check] = {
     "canvas": Check("spec", "`part` without `of` (or the reverse), `part` larger than `of`, or a theme file that does not exist",
                     "give both, with `1 ≤ part ≤ of`; check the theme path (relative to the spec)",
                     "Give both canvas.part and canvas.of, with part no larger than of."),
+    "legend-off": Check("spec", "`footer.legend: none` on a plate that marks something as assumed",
+                        "keep the legend (`legend: auto`), or find a source for the assumption",
+                        "Keep the legend, or source what is marked as assumed."),
     "role": Check("spec", "a panel role is neither built in nor defined by the theme, or the theme gives it no legend label in "
                   "the plate's language", "use platform, data, external or actor, or define the role and its label in the theme",
                   "Use a built-in role (platform, data, external, actor), or define it with a legend label in the theme."),

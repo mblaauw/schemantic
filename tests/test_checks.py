@@ -39,6 +39,7 @@ SPEC_TRIGGERS = {
     "pattern": lambda s: panel(s, "identity")["patterns"][0]["rows"][0]["cells"].append("full"),
     "flow": lambda s: s["flows"].append({"from": "gateway", "to": "billing"}),
     "canvas": lambda s: s["canvas"].update(part=4),
+    "legend-off": lambda s: (s["footer"].update(legend="none"), panel(s, "data").update(assumed="the notes do not name it")),
     "chip-mirror": lambda s: s["footer"].update(open_questions={"extra": ["Event bus nu of pas in fase 3?"]}),
     "brief-only": lambda s: s.update(brief={"assumptions": ["De klanten staan als extern getekend; de notulen zeggen niet wie ze beheert"]}),
     "icon": lambda s: s["panels"][0]["cards"][0].update(icon="unicorn"),

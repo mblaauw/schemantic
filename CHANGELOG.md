@@ -5,6 +5,9 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- A quieter footer when the readers know the conventions: `footer.legend: none` leaves the legend out, and
+  `open_questions: {list: false}` keeps each question's label in the body without listing it again. Lint refuses
+  `legend: none` on a plate that marks assumptions (`legend-off`): without the legend, a reader cannot tell them from facts.
 - A rail card placed level with its layer draws a faint dotted guide across the gutter to that layer, where no connector
   runs. The rail's spacing reads as alignment instead of holes between its cards.
 - An external panel carries an external-link mark in its header and in the legend, so external and platform differ in

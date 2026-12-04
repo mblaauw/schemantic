@@ -202,7 +202,7 @@
 {%- for col in footer_layout if col != ['legend'] -%}
 <div class="fcol">{% for name in col %}{{ footer_section(name) }}{% endfor %}</div>
 {%- endfor -%}
-{%- if legend %}<div class="fcol legend-strip">{{ footer_section('legend') }}</div>{% endif -%}
+{%- if legend and ['legend'] in footer_layout %}<div class="fcol legend-strip">{{ footer_section('legend') }}</div>{% endif -%}
 </footer>
 </div>
 </body></html>

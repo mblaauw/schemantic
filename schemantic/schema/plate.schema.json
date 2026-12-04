@@ -577,6 +577,10 @@
             "from_chips": {
               "type": "boolean"
             },
+            "list": {
+              "type": "boolean",
+              "description": "false: the questions keep their labels (Q1) in the body but are not listed again in the footer. Default true."
+            },
             "extra": {
               "type": "array",
               "items": {
@@ -586,8 +590,8 @@
           }
         },
         "legend": {
-          "const": "auto",
-          "description": "The legend is generated from what the plate uses."
+          "enum": ["auto", "none"],
+          "description": "auto: generated from what the plate uses (the default). none: no legend, for readers who know the conventions; lint refuses it on a plate that marks assumptions."
         }
       }
     }
