@@ -4,268 +4,273 @@
    40,
    32,
    1560,
-   110
+   134
   ],
   "body": [
    40,
-   128,
+   152,
    1560,
-   554
+   578
   ],
   "head": [
    40,
-   128,
+   152,
    1560,
-   248
+   272
   ],
   "head.card0": [
    54,
-   180,
+   204,
    1548,
-   236
+   260
   ],
   "commerce": [
    40,
-   292,
+   316,
    776,
-   354
+   378
   ],
   "foundation": [
    824,
-   292,
+   316,
    1560,
-   354
+   378
   ],
   "shopfront": [
    40,
-   398,
+   422,
    384,
-   554
+   578
   ],
   "shopfront.card0": [
    54,
-   450,
+   474,
    372,
-   492
+   516
   ],
   "shopfront.card1": [
    54,
-   500,
+   524,
    372,
-   542
+   566
   ],
   "checkout": [
    432,
-   398,
+   422,
    776,
-   554
+   578
   ],
   "checkout.card0": [
    446,
-   450,
+   474,
    764,
-   492
+   516
   ],
   "checkout.card1": [
    446,
-   500,
+   524,
    764,
-   542
+   566
   ],
   "data": [
    824,
-   398,
+   422,
    1168,
-   554
+   578
   ],
   "data.card0": [
    838,
-   450,
+   474,
    1156,
-   492
+   516
   ],
   "data.card1": [
    838,
-   500,
+   524,
    1156,
-   542
+   566
   ],
   "runtime": [
    1216,
-   398,
+   422,
    1560,
-   554
+   578
   ],
   "runtime.card0": [
    1230,
-   450,
+   474,
    1548,
-   492
+   516
   ],
   "runtime.card1": [
    1230,
-   500,
+   524,
    1548,
-   542
+   566
   ],
   "footer": [
    40,
-   572,
+   596,
    1560,
-   644
+   668
   ],
   "footer.principles": [
    40,
-   572,
+   596,
    1560,
-   616
+   640
   ],
   "footer.legend": [
    40,
-   626,
+   650,
    1560,
-   644
+   668
   ]
  },
  "text": [
   [
    40,
-   68,
+   46,
+   "Order platform, ownership"
+  ],
+  [
+   40,
+   92,
    "Every service belongs to one team, and every team to one group"
   ],
   [
    40,
-   104,
+   128,
    "Who owns what in the order platform, from the head of engineering down"
   ],
   [
    52,
-   154,
+   178,
    "Head of engineering"
   ],
   [
    96,
-   204,
+   228,
    "Engineering lead"
   ],
   [
    96,
-   222,
+   246,
    "sets priorities each quarter"
   ],
   [
    52,
-   318,
+   342,
    "Commerce group"
   ],
   [
    52,
-   338,
+   362,
    "Two teams: what a customer sees"
   ],
   [
    836,
-   318,
+   342,
    "Foundation group"
   ],
   [
    836,
-   338,
+   362,
    "Two teams: what the other teams build on"
   ],
   [
    52,
-   424,
+   448,
    "Shopfront team"
   ],
   [
    96,
-   474,
+   498,
    "Web shop"
   ],
   [
    96,
-   524,
+   548,
    "Search"
   ],
   [
    444,
-   424,
+   448,
    "Checkout team"
   ],
   [
    488,
-   474,
+   498,
    "Order service"
   ],
   [
    488,
-   524,
+   548,
    "Payment service"
   ],
   [
    836,
-   424,
+   448,
    "Data team"
   ],
   [
    880,
-   474,
+   498,
    "Lakehouse"
   ],
   [
    880,
-   524,
+   548,
    "Dashboards"
   ],
   [
    1228,
-   424,
+   448,
    "Runtime team"
   ],
   [
    1272,
-   474,
+   498,
    "Kubernetes"
   ],
   [
    1272,
-   524,
+   548,
    "API gateway"
   ],
   [
    40,
-   586,
+   610,
    "Key principles"
   ],
   [
    50,
-   612,
+   636,
    "A service with no team is a defect, raised at the group lead."
   ],
   [
    40,
-   640,
+   664,
    "Legend"
   ],
   [
    134,
-   640,
+   664,
    "People and teams"
   ],
   [
    292,
-   640,
+   664,
    "Platform component"
   ],
   [
    466,
-   640,
+   664,
    "Data and storage"
   ],
   [
    618,
-   640,
+   664,
    "Leads"
   ]
  ],
@@ -277,11 +282,11 @@
    "points": [
     [
      408,
-     256
+     280
     ],
     [
      408,
-     286
+     310
     ]
    ],
    "label": null
@@ -293,11 +298,11 @@
    "points": [
     [
      1192,
-     256
+     280
     ],
     [
      1192,
-     286
+     310
     ]
    ],
    "label": null
@@ -309,11 +314,11 @@
    "points": [
     [
      212,
-     360
+     384
     ],
     [
      212,
-     390
+     414
     ]
    ],
    "label": null
@@ -325,11 +330,11 @@
    "points": [
     [
      604,
-     360
+     384
     ],
     [
      604,
-     390
+     414
     ]
    ],
    "label": null
@@ -341,11 +346,11 @@
    "points": [
     [
      996,
-     360
+     384
     ],
     [
      996,
-     390
+     414
     ]
    ],
    "label": null
@@ -357,11 +362,11 @@
    "points": [
     [
      1388,
-     360
+     384
     ],
     [
      1388,
-     390
+     414
     ]
    ],
    "label": null

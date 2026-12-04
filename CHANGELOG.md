@@ -49,6 +49,7 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 - Nested zones deepen in steps of about 4% instead of 2%, and external panels are a step lighter than platform ones.
 - The SVG snaps box edges to whole pixels, as Chromium paints them. A theme with a strong outline on a dark header
   showed the old half-pixel offset as a parity band.
+- Examples: every plate has a topic line, and the sequence's refused token says when it happens.
 - Guidance for three defects no check can see, each found on several plates of the last eval: a hedge ("by our estimate") is
   not an open question; a thing stays in the group the sources give it (an event bus listed under Data is not a panel of its
   own); and on a `before-after`, work done by hand is a panel of people, who stay on the after side when they still do it.

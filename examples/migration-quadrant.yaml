@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=../schemantic/schema/plate.schema.json
 # Fictional example: a two-by-two, where the position is the message.
 canvas: {size: landscape-4x3, lang: en}
+topic: "Cloud migration, wave planning"
 title: "Move the portal and the mailer first: high value, little risk"
 subtitle: "Ten applications placed by what moving them gains and what it risks, after the workshop"
 archetype: quadrant

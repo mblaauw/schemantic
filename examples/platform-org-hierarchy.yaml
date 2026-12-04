@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=../schemantic/schema/plate.schema.json
 # Fictional example: a hierarchy, drawn from a root by each panel's children.
 canvas: {size: landscape-4x3, lang: en}
+topic: "Order platform, ownership"
 title: "Every service belongs to one team, and every team to one group"
 subtitle: "Who owns what in the order platform, from the head of engineering down"
 archetype: hierarchy

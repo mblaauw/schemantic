@@ -4,318 +4,328 @@
    40,
    32,
    1560,
-   110
+   134
   ],
   "body": [
    40,
-   128,
+   152,
    1560,
-   622
+   646
   ],
   "shop": [
    40,
-   128,
+   152,
    384,
-   622
+   646
   ],
   "send": [
    92,
-   202,
+   226,
    332,
-   258
+   282
   ],
   "error": [
    92,
-   420,
+   444,
    332,
-   462
+   486
   ],
   "done": [
    92,
-   560,
+   584,
    332,
-   602
+   626
   ],
   "gateway": [
    432,
-   128,
+   152,
    776,
-   622
+   646
   ],
   "take": [
    484,
-   210,
+   234,
    724,
-   252
+   276
   ],
   "ask": [
    484,
-   280,
+   304,
    724,
-   322
+   346
   ],
   "learn": [
    484,
-   350,
+   374,
    724,
-   392
+   416
   ],
   "refuse": [
    484,
-   420,
+   436,
    724,
-   462
+   492
   ],
   "pass": [
    484,
-   482,
+   506,
    724,
-   538
+   562
   ],
   "reply": [
    484,
-   560,
+   584,
    724,
-   602
+   626
   ],
   "identity": [
    824,
-   128,
+   152,
    1168,
-   622
+   646
   ],
   "verify": [
    876,
-   272,
+   296,
    1116,
-   328
+   352
   ],
   "answer": [
    876,
-   350,
+   374,
    1116,
-   392
+   416
   ],
   "orders": [
    1216,
-   128,
+   152,
    1560,
-   622
+   646
   ],
   "place": [
    1268,
-   490,
+   514,
    1508,
-   532
+   556
   ],
   "footer": [
    40,
-   640,
+   664,
    1560,
-   712
+   736
   ],
   "footer.principles": [
    40,
-   640,
+   664,
    1560,
-   684
+   708
   ],
   "footer.legend": [
    40,
-   694,
+   718,
    1560,
-   712
+   736
   ]
  },
  "text": [
   [
    40,
-   68,
+   46,
+   "Order platform, request authentication"
+  ],
+  [
+   40,
+   92,
    "The gateway checks every token before a request reaches a service"
   ],
   [
    40,
-   104,
+   128,
    "An order request from the web shop; a refused token goes straight back and reaches no service"
   ],
   [
    52,
-   164,
+   188,
    "Web shop"
   ],
   [
    134,
-   226,
+   250,
    "Sends the order"
   ],
   [
    134,
-   244,
+   268,
    "with its bearer token"
   ],
   [
    134,
-   444,
+   468,
    "Asks to sign in again"
   ],
   [
    134,
-   584,
+   608,
    "Shows the order"
   ],
   [
    444,
-   164,
+   188,
    "API gateway"
   ],
   [
    526,
-   234,
+   258,
    "Takes the request"
   ],
   [
    526,
-   304,
+   328,
    "Asks about the token"
   ],
   [
    526,
-   374,
+   398,
    "Learns the customer"
   ],
   [
    526,
-   444,
+   460,
    "Refuses a bad token"
   ],
   [
    526,
-   506,
+   478,
+   "only when step 2 fails"
+  ],
+  [
+   526,
+   530,
    "Passes the order on"
   ],
   [
    526,
-   524,
+   548,
    "adds the customer id"
   ],
   [
    526,
-   584,
+   608,
    "Returns the result"
   ],
   [
    836,
-   164,
+   188,
    "Identity service"
   ],
   [
    918,
-   296,
+   320,
    "Verifies the token"
   ],
   [
    918,
-   314,
+   338,
    "signature and expiry"
   ],
   [
    918,
-   374,
+   398,
    "Says who it is"
   ],
   [
    1228,
-   164,
+   188,
    "Order service"
   ],
   [
    1310,
-   514,
+   538,
    "Places the order"
   ],
   [
    40,
-   652,
+   676,
    "Key principles"
   ],
   [
    50,
-   680,
+   704,
    "Services trust the customer id the gateway adds; none of them reads a token."
   ],
   [
    40,
-   706,
+   730,
    "Legend"
   ],
   [
    164,
-   706,
+   730,
    "Clients and external systems"
   ],
   [
    390,
-   706,
+   730,
    "Platform component"
   ],
   [
    562,
-   706,
+   730,
    "Direction of requests"
   ],
   [
    742,
-   706,
+   730,
    "Reply or event"
   ],
   [
    854,
-   706,
+   730,
    "1"
   ],
   [
    874,
-   706,
+   730,
    "Step in the order things happen"
   ],
   [
    1090,
-   706,
+   730,
    "A"
   ],
   [
    1112,
-   706,
+   730,
    "A refused token"
   ],
   [
    408,
-   234,
+   258,
    "1"
   ],
   [
    800,
-   304,
+   328,
    "2"
   ],
   [
    800,
-   374,
+   398,
    "3"
   ],
   [
    408,
-   444,
+   468,
    "A"
   ],
   [
    996,
-   516,
+   540,
    "4"
   ],
   [
    408,
-   586,
+   610,
    "5"
   ]
  ],
@@ -327,11 +337,11 @@
    "points": [
     [
      340,
-     230
+     254
     ],
     [
      476,
-     230
+     254
     ]
    ],
    "label": null
@@ -343,11 +353,11 @@
    "points": [
     [
      732,
-     300
+     324
     ],
     [
      868,
-     300
+     324
     ]
    ],
    "label": null
@@ -359,11 +369,11 @@
    "points": [
     [
      868,
-     370
+     394
     ],
     [
      732,
-     370
+     394
     ]
    ],
    "label": null
@@ -375,11 +385,11 @@
    "points": [
     [
      476,
-     440
+     464
     ],
     [
      340,
-     440
+     464
     ]
    ],
    "label": null
@@ -391,11 +401,11 @@
    "points": [
     [
      732,
-     510
+     534
     ],
     [
      1260,
-     510
+     534
     ]
    ],
    "label": null
@@ -407,11 +417,11 @@
    "points": [
     [
      476,
-     580
+     604
     ],
     [
      340,
-     580
+     604
     ]
    ],
    "label": null

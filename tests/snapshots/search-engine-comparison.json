@@ -4,360 +4,365 @@
    40,
    32,
    1560,
-   110
+   134
   ],
   "body": [
    40,
-   128,
+   152,
    1560,
-   632
+   656
   ],
   "quality": [
    40,
-   172,
+   196,
    1560,
-   254
+   278
   ],
   "quality.card0": [
    224,
-   184,
+   208,
    638,
-   240
+   264
   ],
   "quality.card1": [
    678,
-   184,
+   208,
    1092,
-   240
+   264
   ],
   "quality.card2": [
    1132,
-   184,
+   208,
    1546,
-   240
+   264
   ],
   "effort": [
    40,
-   298,
+   322,
    1560,
-   380
+   404
   ],
   "effort.card0": [
    224,
-   310,
+   334,
    638,
-   366
+   390
   ],
   "effort.card1": [
    678,
-   310,
+   334,
    1092,
-   366
+   390
   ],
   "effort.card2": [
    1132,
-   310,
+   334,
    1546,
-   366
+   390
   ],
   "cost": [
    40,
-   424,
+   448,
    1560,
-   506
+   530
   ],
   "cost.card0": [
    224,
-   436,
+   460,
    638,
-   492
+   516
   ],
   "cost.card1": [
    678,
-   436,
+   460,
    1092,
-   492
+   516
   ],
   "price": [
    1132,
-   436,
+   460,
    1546,
-   492
+   516
   ],
   "risk": [
    40,
-   550,
+   574,
    1560,
-   632
+   656
   ],
   "risk.card0": [
    224,
-   562,
+   586,
    638,
-   618
+   642
   ],
   "risk.card1": [
    678,
-   562,
+   586,
    1092,
-   618
+   642
   ],
   "risk.card2": [
    1132,
-   562,
+   586,
    1546,
-   618
+   642
   ],
   "band.options": [
    40,
-   128,
+   152,
    1560,
-   156
+   180
   ],
   "footer": [
    40,
-   650,
+   674,
    1560,
-   722
+   746
   ],
   "footer.principles": [
    40,
-   650,
+   674,
    876,
-   694
+   718
   ],
   "footer.open_questions": [
    904,
-   650,
+   674,
    1560,
-   694
+   718
   ],
   "footer.legend": [
    40,
-   704,
+   728,
    1560,
-   722
+   746
   ]
  },
  "text": [
   [
    40,
-   68,
+   46,
+   "Shop search replacement"
+  ],
+  [
+   40,
+   92,
    "Managed search is good and easy to run; only its price needs a decision"
   ],
   [
    40,
-   104,
+   128,
    "Three ways to replace the shop's search, against what the review asked for"
   ],
   [
    52,
-   218,
+   242,
    "Result quality"
   ],
   [
    266,
-   208,
+   232,
    "Weak"
   ],
   [
    266,
-   226,
+   250,
    "no typo tolerance, no synonyms"
   ],
   [
    720,
-   208,
+   232,
    "Good"
   ],
   [
    720,
-   226,
+   250,
    "needs tuning by us"
   ],
   [
    1176,
-   208,
+   232,
    "Good"
   ],
   [
    1176,
-   226,
+   250,
    "tuned by the supplier"
   ],
   [
    52,
-   344,
+   368,
    "Effort to run"
   ],
   [
    266,
-   334,
+   358,
    "None"
   ],
   [
    266,
-   352,
+   376,
    "already runs"
   ],
   [
    720,
-   334,
+   358,
    "High"
   ],
   [
    720,
-   352,
+   376,
    "one engineer, on call"
   ],
   [
    1176,
-   334,
+   358,
    "Low"
   ],
   [
    1176,
-   352,
+   376,
    "an integration, then upgrades"
   ],
   [
    52,
-   470,
+   494,
    "Yearly cost"
   ],
   [
    266,
-   460,
+   484,
    "Lowest"
   ],
   [
    266,
-   478,
+   502,
    "no new licence"
   ],
   [
    720,
-   460,
+   484,
    "Middle"
   ],
   [
    720,
-   478,
+   502,
    "servers and the engineer"
   ],
   [
    1176,
-   460,
+   484,
    "Highest"
   ],
   [
    1238,
-   460,
+   484,
    "Q1"
   ],
   [
    1176,
-   478,
+   502,
    "priced per query"
   ],
   [
    52,
-   596,
+   620,
    "Biggest risk"
   ],
   [
    266,
-   586,
+   610,
    "Slow pages"
   ],
   [
    266,
-   604,
+   628,
    "search loads the order database"
   ],
   [
    720,
-   586,
+   610,
    "Key person"
   ],
   [
    720,
-   604,
+   628,
    "one engineer knows it"
   ],
   [
    1176,
-   586,
+   610,
    "Lock-in"
   ],
   [
    1176,
-   604,
+   628,
    "export is possible, a rewrite is not"
   ],
   [
    224,
-   146,
+   170,
    "Database search"
   ],
   [
    678,
-   146,
+   170,
    "Self-hosted engine"
   ],
   [
    1132,
-   146,
+   170,
    "Managed search"
   ],
   [
    1260,
-   144,
+   168,
    "recommended"
   ],
   [
    40,
-   662,
+   686,
    "Key principles"
   ],
   [
    50,
-   690,
+   714,
    "Search runs on its own copy of the catalogue, whichever option wins."
   ],
   [
    904,
-   662,
+   686,
    "Open questions"
   ],
   [
    908,
-   690,
+   714,
    "Q1"
   ],
   [
    932,
-   690,
+   714,
    "Does the board accept a price per query?"
   ],
   [
    40,
-   716,
+   740,
    "Legend"
   ],
   [
    172,
-   716,
+   740,
    "Verdict: our reading of the sources"
   ],
   [
    408,
-   716,
+   740,
    "Q1"
   ],
   [
    434,
-   716,
+   740,
    "Open choice or friction"
   ]
  ],

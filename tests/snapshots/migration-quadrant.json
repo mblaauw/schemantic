@@ -4,324 +4,329 @@
    40,
    32,
    1560,
-   110
+   134
   ],
   "body": [
    40,
-   128,
+   152,
    1560,
-   624
+   648
   ],
   "first": [
    184,
-   172,
+   196,
    848,
-   376
+   400
   ],
   "first.card0": [
    198,
-   244,
+   268,
    512,
-   362
+   386
   ],
   "first.card1": [
    520,
-   244,
+   268,
    834,
-   362
+   386
   ],
   "plan": [
    896,
-   172,
+   196,
    1560,
-   376
+   400
   ],
   "plan.card0": [
    910,
-   242,
+   266,
    1224,
-   298
+   322
   ],
   "plan.card1": [
    1232,
-   242,
+   266,
    1548,
-   298
+   322
   ],
   "plan.card2": [
    910,
-   306,
+   330,
    1548,
-   362
+   386
   ],
   "later": [
    184,
-   420,
+   444,
    848,
-   624
+   648
   ],
   "later.card0": [
    198,
-   492,
+   516,
    512,
-   548
+   572
   ],
   "later.card1": [
    520,
-   492,
+   516,
    836,
-   548
+   572
   ],
   "later.card2": [
    198,
-   556,
+   580,
    836,
-   612
+   636
   ],
   "leave": [
    896,
-   420,
+   444,
    1560,
-   624
+   648
   ],
   "leave.card0": [
    910,
-   492,
+   516,
    1224,
-   612
+   636
   ],
   "leave.card1": [
    1232,
-   492,
+   516,
    1548,
-   612
+   636
   ],
   "band.x": [
    184,
-   128,
+   152,
    1560,
-   162
+   186
   ],
   "band.high": [
    40,
-   172,
+   196,
    136,
-   376
+   400
   ],
   "band.low": [
    40,
-   420,
+   444,
    136,
-   624
+   648
   ],
   "footer": [
    40,
-   642,
+   666,
    1560,
-   712
+   736
   ],
   "footer.principles": [
    40,
-   642,
+   666,
    1560,
-   686
+   710
   ],
   "footer.legend": [
    40,
-   696,
+   720,
    1560,
-   712
+   736
   ]
  },
  "text": [
   [
    40,
-   68,
+   46,
+   "Cloud migration, wave planning"
+  ],
+  [
+   40,
+   92,
    "Move the portal and the mailer first: high value, little risk"
   ],
   [
    40,
-   104,
+   128,
    "Ten applications placed by what moving them gains and what it risks, after the workshop"
   ],
   [
    198,
-   198,
+   222,
    "Move first"
   ],
   [
    198,
-   218,
+   242,
    "This quarter"
   ],
   [
    240,
-   298,
+   322,
    "Customer portal"
   ],
   [
    240,
-   316,
+   340,
    "scales with the campaigns"
   ],
   [
    564,
-   298,
+   322,
    "Mailer"
   ],
   [
    564,
-   316,
+   340,
    "stateless, an easy start"
   ],
   [
    908,
-   198,
+   222,
    "Plan carefully"
   ],
   [
    908,
-   216,
+   240,
    "Needs a rehearsal"
   ],
   [
    952,
-   266,
+   290,
    "Billing"
   ],
   [
    952,
-   284,
+   308,
    "month end cannot slip"
   ],
   [
    1276,
-   266,
+   290,
    "Customer database"
   ],
   [
    1276,
-   284,
+   308,
    "everything reads it"
   ],
   [
    952,
-   330,
+   354,
    "Order service"
   ],
   [
    952,
-   348,
+   372,
    "two nightly batches"
   ],
   [
    196,
-   446,
+   470,
    "Move when convenient"
   ],
   [
    196,
-   466,
+   490,
    "With the next upgrade"
   ],
   [
    240,
-   516,
+   540,
    "Intranet"
   ],
   [
    240,
-   532,
+   556,
    "few users"
   ],
   [
    564,
-   516,
+   540,
    "Report viewer"
   ],
   [
    564,
-   532,
+   556,
    "read only"
   ],
   [
    240,
-   580,
+   604,
    "Print service"
   ],
   [
    240,
-   596,
+   620,
    "small and old"
   ],
   [
    908,
-   446,
+   470,
    "Leave or retire"
   ],
   [
    908,
-   466,
+   490,
    "Not worth moving"
   ],
   [
    952,
-   548,
+   572,
    "Old archive"
   ],
   [
    952,
-   564,
+   588,
    "read twice a year"
   ],
   [
    1276,
-   548,
+   572,
    "Time clock"
   ],
   [
    1276,
-   564,
+   588,
    "tied to the hardware"
   ],
   [
    184,
-   152,
+   176,
    "Low risk"
   ],
   [
    896,
-   152,
+   176,
    "High risk"
   ],
   [
    64,
-   280,
+   304,
    "High value"
   ],
   [
    68,
-   528,
+   552,
    "Low value"
   ],
   [
    40,
-   656,
+   680,
    "Key principles"
   ],
   [
    50,
-   682,
+   706,
    "An application moves once; no half-moved systems between waves."
   ],
   [
    40,
-   708,
+   732,
    "Legend"
   ],
   [
    134,
-   708,
+   732,
    "The point of this plate"
   ]
  ],
