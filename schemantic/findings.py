@@ -222,7 +222,7 @@ def with_hint(finding: dict) -> dict:
 
 # Warnings that name a real defect of the plate (SKILL.md step 5): a plate is not ready to deliver while one is open,
 # unless the reply tells the user why it stays.
-REAL_WARNINGS = ("void", "traceability", "route-end", "story", "brief-only", "role-fit")
+REAL_WARNINGS = ("void", "traceability", "route-end", "story", "brief-only", "role-fit", "arrow-crowding")
 
 
 def readiness(report: dict) -> dict:
