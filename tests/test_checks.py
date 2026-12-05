@@ -551,3 +551,18 @@ def test_a_source_that_is_no_regular_file_is_reported_not_read(tmp_path):
     found = sp.source_quotes(spec, tmp_path)  # reading a FIFO would block forever
     assert [(f["id"], f["level"]) for f in found] == [("sources/notes", "warning")]
     assert "not a regular file" in found[0]["detail"]
+
+
+def test_a_swimlane_step_says_its_phase():
+    spec = sp.load_spec(ROOT / "examples" / "incident-swimlane.yaml")
+    card = next(c for p in spec["panels"] for c in p.get("cards", []) if c.get("id") == "ack")
+    card.pop("col")
+    assert [(f["check"], f["id"]) for f in sp.check(spec)] == [("layout", "ack")]
+
+
+@pytest.mark.parametrize("example", ["platform-org-hierarchy", "orderplatform-toegang"])
+def test_a_placement_key_is_refused_where_the_layout_does_not_read_it(example):
+    spec = sp.load_spec(ROOT / "examples" / f"{example}.yaml")
+    spec["panels"][0]["cards"][0].update(col=3, row=7, span=2)
+    found = [f for f in sp.check(spec) if f["check"] == "layout"]
+    assert found and "`col`, `row`, `span`" in found[0]["detail"], found

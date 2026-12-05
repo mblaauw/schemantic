@@ -33,6 +33,7 @@ class Archetype:
     name: str = ""
     required: frozenset[str] = frozenset()   # layout keys the archetype needs
     allowed: frozenset[str] = frozenset()    # layout keys it accepts (chips_at applies to every one)
+    card_keys: frozenset[str] = frozenset()  # card placement keys it reads (col, row, span); others are refused
     router_hints: dict = {}                   # reserved for layouts that prefer certain channels
     max_cards: int = 6                        # cards in one panel; a lifeline needs more, as it has one per moment
     legend_keys: dict = {}                    # legend locale keys this layout reads differently (a reply, not "async")

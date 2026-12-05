@@ -14,6 +14,7 @@ class Comparison(Swimlane):
     name = "comparison"
     required = frozenset({"criteria", "options"})
     allowed = frozenset({"criteria", "options", "pick", "verdicts", "chips_at"})
+    card_keys = frozenset({"col"})
     legend_roles = False
     cards_are_things = False
 

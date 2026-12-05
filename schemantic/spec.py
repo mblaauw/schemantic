@@ -120,6 +120,15 @@ def layout_errors(spec: dict, arche: archetypes.Archetype) -> list[dict]:
     ids = arche.placed(spec)
     for n in sorted({n for n in ids if ids.count(n) > 1}):
         out.append(finding("layout", n, "panel is placed more than once in layout"))
+    for p in card_panels(spec):  # a placement key this layout does not read would still move the card
+        refused = arche.card_keys if p["id"] != "footer.context" else frozenset()
+        for i, c in enumerate(p.get("cards", [])):
+            stray = sorted({"col", "row", "span"} & set(c) - refused)
+            if stray:
+                keys = ", ".join(f"`{k}`" for k in stray)
+                where = "in the footer" if p["id"] == "footer.context" else f"on a {spec['archetype']}"
+                out.append(finding("layout", card_id(p, i, c), f"{keys} does not place a card {where}, which places its "
+                                   "cards itself: drop it"))
     out += arche.validate(spec)
     if out:
         return out

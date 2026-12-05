@@ -12,6 +12,7 @@ class Roadmap(Swimlane):
     name = "roadmap"
     required = frozenset({"lanes", "columns"})
     allowed = frozenset({"lanes", "columns", "now", "chips_at"})
+    card_keys = frozenset({"col", "span"})
 
     def standalone(self, spec: dict) -> set[str]:
         """A workstream with no dependency is still on the roadmap: its period columns are the relation."""

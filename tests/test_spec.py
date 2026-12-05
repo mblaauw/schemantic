@@ -266,7 +266,7 @@ def test_swimlane_two_steps_in_one_column(example):
     spec["panels"][0]["cards"][0]["col"] = 2
     spec["panels"][0]["cards"][1]["col"] = 2
     found = [e for e in errors(spec) if e["check"] == "layout"]
-    assert found and "two steps in column 2" in found[0]["detail"]
+    assert any("two steps in column 2" in f["detail"] for f in found), found
 
 
 def test_swimlane_grid_has_a_phase_band(example):
