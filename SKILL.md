@@ -152,7 +152,7 @@ in the spec may stay: your reply names each one and why. Lead with the plate, no
 conversation can show images, then the claim and the open questions, then the `assumptions` from the report, and last
 the PNG, SVG, spec and outline paths.
 
-For print, `canvas.size: a3-landscape` and `--dpi 300`; for a meeting, `landscape-16x9` with `canvas.profile: slide`;
+To send or print, add `--pdf` (one vector page); for paper, `canvas.size: a3-landscape` and `--dpi 300`; for a meeting, `landscape-16x9` with `canvas.profile: slide`;
 for a design tool, add `--outline-text`. A series: once every part builds, `plate series plates/*.yaml` checks that the
 parts agree.
 

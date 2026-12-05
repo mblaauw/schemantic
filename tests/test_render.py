@@ -649,3 +649,13 @@ def test_a_font_subset_is_made_once_per_set_of_characters():
     first = subset_font_css({"Inter|400": "Gateway", "Inter|600": "Orders"})
     again = subset_font_css({"Inter|400": "yawetaG", "Inter|600": "Orders"})  # the same characters, in another order
     assert first == again and subset_face.cache_info().hits == 2
+
+
+def test_a_pdf_is_one_vector_page_of_the_plates_size(tmp_path):
+    code, report = run("build", ROOT / "examples" / "orderplatform-eventbus.yaml", "--out", tmp_path, "--pdf", "--dpi", 96)
+    data = Path(report["pdf"]).read_bytes()
+    assert code == 0 and data.startswith(b"%PDF-") and data.count(b"/Type /Page\n") + data.count(b"/Type /Page/") <= 1
+    w, h = (float(v) for v in re.search(rb"/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]", data).groups())
+    svg_w, svg_h = (float(v) for v in re.search(r'width="([\d.]+)" height="([\d.]+)"', Path(report["svg"]).read_text(encoding="utf-8")).groups())
+    assert (w, h) == pytest.approx((svg_w * 0.75, svg_h * 0.75), abs=1)  # CSS px to points
+    assert b"/Font" in data  # text stays text
