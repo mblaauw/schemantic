@@ -10,7 +10,8 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-# Tested ranges. requirements.txt is generated from this list (see tests/test_repo.py); the skill's doctor reads it.
+# Supported ranges. CI tests the versions in ci-constraints.txt, the newest, not the lower bounds. requirements.txt
+# is generated from this list (see tests/test_repo.py); the skill's doctor reads it.
 dependencies = [
   "playwright>=1.60,<2",
   "pyyaml>=6",
