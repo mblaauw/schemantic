@@ -138,6 +138,24 @@ hedges, groups and manual work. `review.md` changed with them (questions 2, 5 an
 the new text before it is compared. What an agent does with a warning is not measured here: the build file now records the
 warnings a plate is delivered with, and `run_all.py` counts them.
 
+### Warnings at delivery (5 December)
+
+A small round for issues #53 and #54, after the build report opened with `ready` and `next` and SKILL.md said what to do
+with a warning that stays: `1-notes-nl`, Sonnet 5.5, three runs, judged blind. Set beside the run of the same case on
+`main` at 592baf3, before those changes:
+
+| | Before (1 run) | After (3 runs) |
+| --- | --- | --- |
+| Warnings left per run | 2 (void 2) | 0.67 (void 1 on each of 2 runs) |
+| Judged pass | 0/1 | 1/3 |
+
+All three runs read the build's first lines, and the two that kept a `void` said in their reply which one and why. None read
+every crop: the `next` line asked for the crops only on a ready plate, so a run that kept a warning was never told; it now
+is. One plate was faulted for three routes running together in one gutter, and `arrow-crowding` was quiet, because no
+stretch had all three side by side: C ran beside 3 at the top, 5 beside 3 lower down. The check now finds such a chain.
+Replayed on the five judged plates of both rounds, it fires on two, and on both the judge named the same arrows (once as a
+path defect); it is quiet on the other three. Three runs is a direction, not a measurement.
+
 ### Corrections
 
 `evals/corrections.py`: a delivered plate, one sentence from the user, graded by code. Six cases, two models, two runs each.

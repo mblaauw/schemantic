@@ -5,6 +5,10 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- `arrow-crowding` also finds routes that crowd a gutter as a chain: one beside the next within two lanes, though no
+  stretch holds all three. An eval plate the judge faulted for three routes running together had exactly this.
+- A build that is not ready because a warning stays now also asks for the crops: in an eval round, no run that kept a
+  warning read them.
 - Two themes with a point of view, in `examples/themes/`: `drafting.css` sets titles and headers in the bundled IBM Plex
   Sans Condensed (`--font-display`, a new token) with steel roles and the focus in red pencil; `candid.css` turns up the
   assumed tags, assumed arrows and open questions, for a review plate where the gaps are the point.
