@@ -49,7 +49,11 @@ legend:
   status_removed: "Verwijderd in deze fase"
   status_assumed: "Aanname: staat niet in de bronnen"
   focus: "Waar deze plaat om draait"
-  verdict: "Oordeel: onze lezing van de bronnen"
+  verdict: "Oordelen zijn onze lezing van de bronnen"
+  verdict_good: "Voldoet"
+  verdict_mixed: "Voldoet, met een maar"
+  verdict_bad: "Schiet tekort"
+  decides: "Beslist de keuze"
 status:
   assumed: "aanname"
   start: "start"

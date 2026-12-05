@@ -66,7 +66,8 @@ def open_plate(browser, html: str, spec: dict, scale: float = 1, refused: list[s
     page.evaluate(fonts_ready())
     page.add_script_tag(content=page_scripts())
     arche = archetypes.get(spec["archetype"])
-    gaps = len(arche.grid(spec).rows)  # row gutters plus the gap above the footer
+    grid = arche.grid(spec)
+    gaps = len(grid.rows) if grid.rows_spread else 1  # row gutters (when they spread) plus the gap above the footer
     # A slide keeps its 16:9 shape even when the content is short.
     min_height = round(width * 9 / 16) if spec["canvas"]["size"] == "landscape-16x9" else 0
     h = call(page, "fit", {"mode": height_mode(spec), "height": height, "gaps": gaps, "cap": GAP_CAP,

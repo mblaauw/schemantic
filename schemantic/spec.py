@@ -113,6 +113,13 @@ def layout_errors(spec: dict, arche: archetypes.Archetype) -> list[dict]:
     ids = arche.placed(spec)
     for n in sorted({n for n in ids if ids.count(n) > 1}):
         out.append(finding("layout", n, "panel is placed more than once in layout"))
+    for p in spec["panels"]:
+        if not arche.panel_defaults(spec, p).get("verdicts"):
+            out += [finding("layout", card_id(p, i, c), "`decides` marks a verdict that settles the choice; only a comparison's "
+                            "criteria have verdicts") for i, c in enumerate(p.get("cards", [])) if c.get("decides")]
+    context = (spec.get("footer") or {}).get("context") or {}
+    out += [finding("layout", f"footer.context.card{i}", "`decides` marks a verdict that settles the choice; only a comparison's "
+                    "criteria have verdicts") for i, c in enumerate(context.get("cards", [])) if c.get("decides")]
     out += arche.validate(spec)
     if out:
         return out

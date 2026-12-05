@@ -10,133 +10,133 @@
    40,
    152,
    1560,
-   656
+   552
   ],
   "quality": [
    40,
-   196,
+   188,
    1560,
-   278
+   270
   ],
   "quality.card0": [
    224,
-   208,
+   200,
    638,
-   264
+   256
   ],
   "quality.card1": [
    678,
-   208,
+   200,
    1092,
-   264
+   256
   ],
   "quality.card2": [
    1132,
-   208,
+   200,
    1546,
-   264
+   256
   ],
   "effort": [
    40,
-   322,
+   282,
    1560,
-   404
+   364
   ],
   "effort.card0": [
    224,
-   334,
+   294,
    638,
-   390
+   350
   ],
   "effort.card1": [
    678,
-   334,
+   294,
    1092,
-   390
+   350
   ],
   "effort.card2": [
    1132,
-   334,
+   294,
    1546,
-   390
+   350
   ],
   "cost": [
    40,
-   448,
+   376,
    1560,
-   530
+   458
   ],
   "cost.card0": [
    224,
-   460,
+   388,
    638,
-   516
+   444
   ],
   "cost.card1": [
    678,
-   460,
+   388,
    1092,
-   516
+   444
   ],
   "price": [
    1132,
-   460,
+   388,
    1546,
-   516
+   444
   ],
   "risk": [
    40,
-   574,
+   470,
    1560,
-   656
+   552
   ],
   "risk.card0": [
    224,
-   586,
+   482,
    638,
-   642
+   538
   ],
   "risk.card1": [
    678,
-   586,
+   482,
    1092,
-   642
+   538
   ],
   "risk.card2": [
    1132,
-   586,
+   482,
    1546,
-   642
+   538
   ],
   "band.options": [
    40,
    152,
    1560,
-   180
+   176
   ],
   "footer": [
    40,
-   674,
+   570,
    1560,
-   746
+   642
   ],
   "footer.principles": [
    40,
-   674,
+   570,
    876,
-   718
+   614
   ],
   "footer.open_questions": [
    904,
-   674,
+   570,
    1560,
-   718
+   614
   ],
   "footer.legend": [
    40,
-   728,
+   624,
    1560,
-   746
+   642
   ]
  },
  "text": [
@@ -157,212 +157,232 @@
   ],
   [
    52,
-   242,
+   234,
    "Result quality"
   ],
   [
    266,
-   232,
+   224,
    "Weak"
   ],
   [
    266,
-   250,
+   242,
    "no typo tolerance, no synonyms"
   ],
   [
    720,
-   232,
+   224,
    "Good"
   ],
   [
    720,
-   250,
+   242,
    "needs tuning by us"
   ],
   [
    1176,
-   232,
+   224,
    "Good"
   ],
   [
    1176,
-   250,
+   242,
    "tuned by the supplier"
   ],
   [
    52,
-   368,
+   328,
    "Effort to run"
   ],
   [
    266,
-   358,
+   318,
    "None"
   ],
   [
    266,
-   376,
+   336,
    "already runs"
   ],
   [
    720,
-   358,
+   318,
    "High"
   ],
   [
    720,
-   376,
+   336,
    "one engineer, on call"
   ],
   [
    1176,
-   358,
+   318,
    "Low"
   ],
   [
    1176,
-   376,
+   336,
    "an integration, then upgrades"
   ],
   [
    52,
-   494,
+   422,
    "Yearly cost"
   ],
   [
    266,
-   484,
+   412,
    "Lowest"
   ],
   [
    266,
-   502,
+   430,
    "no new licence"
   ],
   [
    720,
-   484,
+   412,
    "Middle"
   ],
   [
    720,
-   502,
+   430,
    "servers and the engineer"
   ],
   [
    1176,
-   484,
+   412,
    "Highest"
   ],
   [
    1238,
-   484,
+   412,
    "Q1"
   ],
   [
    1176,
-   502,
+   430,
    "priced per query"
   ],
   [
    52,
-   620,
+   516,
    "Biggest risk"
   ],
   [
    266,
-   610,
+   506,
    "Slow pages"
   ],
   [
    266,
-   628,
+   524,
    "search loads the order database"
   ],
   [
    720,
-   610,
+   506,
    "Key person"
   ],
   [
    720,
-   628,
+   524,
    "one engineer knows it"
   ],
   [
    1176,
-   610,
+   506,
    "Lock-in"
   ],
   [
    1176,
-   628,
+   524,
    "export is possible, a rewrite is not"
   ],
   [
    224,
-   170,
+   166,
    "Database search"
   ],
   [
    678,
-   170,
+   166,
    "Self-hosted engine"
   ],
   [
    1132,
-   170,
+   166,
    "Managed search"
   ],
   [
    1260,
-   168,
+   164,
    "recommended"
   ],
   [
    40,
-   686,
+   582,
    "Key principles"
   ],
   [
    50,
-   714,
+   610,
    "Search runs on its own copy of the catalogue, whichever option wins."
   ],
   [
    904,
-   686,
+   582,
    "Open questions"
   ],
   [
    908,
-   714,
+   610,
    "Q1"
   ],
   [
    932,
-   714,
+   610,
    "Does the board accept a price per query?"
   ],
   [
    40,
-   740,
+   636,
    "Legend"
   ],
   [
-   172,
-   740,
-   "Verdict: our reading of the sources"
+   132,
+   636,
+   "Meets it"
   ],
   [
-   408,
-   740,
+   228,
+   636,
+   "Meets it, with a catch"
+  ],
+  [
+   404,
+   636,
+   "Falls short"
+  ],
+  [
+   516,
+   636,
+   "Settles the choice"
+  ],
+  [
+   644,
+   636,
+   "Verdicts are our reading of the sources"
+  ],
+  [
+   904,
+   636,
    "Q1"
   ],
   [
-   434,
-   740,
+   932,
+   636,
    "Open choice or friction"
   ]
  ],

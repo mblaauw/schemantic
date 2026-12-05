@@ -191,6 +191,13 @@ body { background: var(--paper); }
 .verdicts .ic[data-icon="alert-triangle"] { color: var(--verdict-mixed); }
 .verdicts .ic[data-icon="circle-x"] { color: var(--verdict-bad); }
 .lg .lg-verdict .ic { margin: 0 1px; }
+/* A verdict that settles the choice: an outline in its verdict's colour, as heavy as focus */
+.verdicts .card.decides { border-width: 2px; padding: 8px 9px; }
+.verdicts .card.decides:has(> .ic[data-icon="circle-check"]) { border-color: var(--verdict-good); }
+.verdicts .card.decides:has(> .ic[data-icon="alert-triangle"]) { border-color: var(--verdict-mixed); }
+.verdicts .card.decides:has(> .ic[data-icon="circle-x"]) { border-color: var(--verdict-bad); }
+.sw.decides-sw { background: var(--card-bg); border: 2px solid var(--ink); }
+.lg-note { color: var(--muted); }
 .lg-warning { color: var(--warn-icon); }
 .lg-info { color: var(--info-icon); }
 
@@ -245,6 +252,8 @@ body { background: var(--paper); }
 .band { display: grid; column-gap: var(--step-gap); align-items: end;
   margin-bottom: calc(-28px - var(--gap-extra, 0px));  /* sits close to the lanes, whatever spare height the gaps take */
   padding: 0 13px 0 calc(var(--lane-head) + 13px); }   /* the lane's border and padding, so columns line up */
+/* Rows read as one table (comparison): the band sits a row gap above the first row, as the rows sit apart */
+.body[data-tight] > .band { margin-bottom: 0; }
 .band-label { font-size: var(--t-name); font-weight: 600; color: var(--muted); padding-bottom: 5px;
   border-bottom: 2px solid var(--frame-line); }
 

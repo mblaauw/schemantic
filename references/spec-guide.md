@@ -70,7 +70,8 @@ plate claiming it (lint: `brief-only`).
   refs: ["notes: queue for failed events"]   # where it comes from; needed once `sources` are declared, unless it is `assumed`
 ```
 
-Some layouts place a card with `col`, `row`, `layer` or `span`; `archetypes.md` says which.
+Some layouts place a card with `col`, `row`, `layer` or `span`, and a comparison marks the verdict that settles the
+choice with `decides: true`; `archetypes.md` says which.
 
 A note says what the card does in this story, not what the product is in general. When the sources give only a name,
 leave the note out; a note written from the name is an invention.

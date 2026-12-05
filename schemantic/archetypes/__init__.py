@@ -27,6 +27,8 @@ class GridSpec:
     gutter_y: str = "var(--gutter-y)"                           # the track between rows
     open_cells: bool = False                                    # empty cells are expected: arrows run through them
     room_below: str = "0"                                       # free space under the grid, for arrows that go around it
+    rows_spread: bool = True                                    # False: the row gutters keep gutter_y on a tall canvas, the
+                                                                # surplus goes above the footer (rows that read as one table)
 
 
 class Archetype:

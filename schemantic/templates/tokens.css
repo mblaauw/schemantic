@@ -49,7 +49,7 @@
   /* Dash patterns (SVG stroke-dasharray): async connectors, optional connectors, planned boxes */
   --dash-async: 7 5; --dash-optional: 0.5 5; --dash-planned: 5 4;
   /* Swimlanes: width of a lane's name column, and the gap between steps (room for an arrow) */
-  --lane-head: 170px; --step-gap: 40px;
+  --lane-head: 170px; --step-gap: 40px; --table-gap: 12px;
   --axis-width: 96px; --lifeline-head: 62px; --lifeline-card: 76%;
   /* Nested zones: frame colour and the faint tint that deepens with each level */
   --zone-line: #94A3B8; --zone-1: #F6F8FB; --zone-2: #ECF1F6; --zone-3: #E0E7EF;

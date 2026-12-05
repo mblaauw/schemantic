@@ -263,16 +263,46 @@ def test_a_data_model_may_leave_a_cell_empty_but_warns_about_a_wide_entity(tmp_p
     assert [f["id"] for f in archetypes.get("data-model").advice(spec)] == [rest[-2]]
 
 
-def test_a_comparison_says_whose_verdicts_its_icons_give():
+def test_a_comparison_legend_says_what_each_verdict_means_and_whose_they_are():
     from schemantic.html import legend_entries
-    verdict = lambda s: [e for e in legend_entries(s, sp.load_locale("en")) if e["kind"] == "verdict"]  # noqa: E731
-    mine = verdict(COMPARISON)
-    assert [e["label"] for e in mine] == ["Verdict: our reading of the sources"]
-    assert mine[0]["icons"] == ["circle-check", "alert-triangle", "circle-x"]
+    legend = lambda s: [e for e in legend_entries(s, sp.load_locale("en")) if e["kind"] in ("verdict", "decides", "note")]  # noqa: E731
+    mine = legend(COMPARISON)
+    assert [(e.get("icons"), e["label"]) for e in mine] == [
+        (["circle-check"], "Meets it"), (["alert-triangle"], "Meets it, with a catch"), (["circle-x"], "Falls short"),
+        (None, "Settles the choice"), (None, "Verdicts are our reading of the sources")]
     board = copy.deepcopy(COMPARISON)
-    board["layout"]["verdicts"] = "The review board's verdict"
-    assert not sp.check(board) and [e["label"] for e in verdict(board)] == ["The review board's verdict"]
-    assert not verdict(SEQUENCE)
+    board["layout"]["verdicts"] = "The review board's verdicts"
+    for p in board["panels"]:
+        for c in p["cards"]:
+            c.pop("decides", None)
+            if c["icon"] == "circle-x":
+                c["icon"] = "alert-triangle"
+    assert not sp.check(board)
+    assert [e["label"] for e in legend(board)] == ["Meets it", "Meets it, with a catch", "The review board's verdicts"]
+    assert not legend(SEQUENCE)
+
+
+def test_only_a_comparison_verdict_can_decide():
+    assert any("give it a verdict icon" in d for d in details(COMPARISON, lambda s: s["panels"][0]["cards"][0].update(
+        decides=True, icon="box")))
+    elsewhere = copy.deepcopy(SEQUENCE)
+    elsewhere["panels"][0]["cards"][0]["decides"] = True
+    assert any("only a comparison's criteria" in f["detail"] for f in sp.check(elsewhere))
+
+
+def test_a_comparison_reads_as_one_table(tmp_path):
+    """No arrow runs between criteria: rows sit closer than the cards of a row, on a tall canvas too."""
+    for size in ("fit", "fixed"):
+        spec = copy.deepcopy(COMPARISON)
+        spec["canvas"]["height"] = size
+        report = pipeline.build(write(tmp_path, spec, size), tmp_path / size, deliver=False)
+        assert report["errors"] == []
+        boxes = json.loads(Path(report["snapshot"]).read_text(encoding="utf-8"))["boxes"]
+        rows = [boxes[c] for c in spec["layout"]["criteria"]]
+        gaps = [b[1] - a[3] for a, b in zip(rows, rows[1:], strict=False)]
+        cards = [boxes[f"effort.card{i}"] for i in range(3)]
+        within = min(b[0] - a[2] for a, b in zip(cards, cards[1:], strict=False))
+        assert 0 < max(gaps) <= within, (size, gaps, within)
 
 
 def test_a_hierarchy_marks_a_line_of_its_tree_as_assumed():

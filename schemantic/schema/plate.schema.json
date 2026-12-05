@@ -1059,6 +1059,10 @@
           "type": "boolean",
           "description": "The one element the plate is about: an accent outline. At most one per plate."
         },
+        "decides": {
+          "type": "boolean",
+          "description": "comparison: this verdict settles the choice, for example the one that rules an option out. Drawn with an outline in the verdict's colour, with a legend entry."
+        },
         "flag": {
           "type": "object",
           "required": [
