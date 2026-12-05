@@ -25,9 +25,13 @@ CHECKS: dict[str, Check] = {
     "yaml": Check("spec", "the file is missing, is not valid YAML (the detail gives line and column) or holds no mapping",
                   "fix the file; quote strings that contain `: ` or start with a special character",
                   "Fix the YAML at the line and column in the detail."),
-    "placeholder": Check("spec", "text a starter left (`schemantic new`): a string with TODO in it",
+    "placeholder": Check("spec", "text a starter left (`schemantic new`): a string that starts with `TODO:`, or a ref "
+                         "that is only `<source>: TODO`",
                          "write what the sources say in its place, or drop the field or element; the id is its path",
                          "Replace the TODO at the path in `id` with what the sources say, or drop it."),
+    "text-char": Check("spec", "text holds a control character (often pasted from a PDF or Word), which an SVG cannot carry",
+                       "delete the character, or replace it with a space; the id is the path to the text",
+                       "Remove the control character from the text at the path in `id`."),
     "schema": Check("spec", "a field is missing, misspelled, too long or of the wrong type",
                     "the `id` is the path to the field; shorten text or correct the key",
                     "Correct the field at the path in `id`; shorten text that is too long."),
@@ -136,7 +140,9 @@ CHECKS: dict[str, Check] = {
                       "Fix the colour pair in the theme so text reaches 4.5:1."),
     "arrow-routing": Check("layout", "no clear route, or a route crosses a panel or card",
                            "move the card to the side of its panel nearest the other end; place the two panels next to each "
-                           "other; only then join the panels, and say in your reply which cards the route means",
+                           "other; in a 2x2 grid of cards, a card joined to all three others leaves one diagonal no route "
+                           "can take, so put those cards in one row or column; only then join the panels, and say in your "
+                           "reply which cards the route means",
                            "Move the card nearer the other end, or the two panels next to each other, before joining panels."),
     "arrow-label": Check("layout", "no room for a label, or it touches a box",
                          "shorten the label, drop it, or explain the flow in a card note",
@@ -145,6 +151,13 @@ CHECKS: dict[str, Check] = {
                             "connect a card instead of its panel, or the other way round; swap the two panels so the "
                             "arrows run side by side; drop a flow the message does not need",
                             "Swap the two panels, or connect panels instead of cards, so the arrows no longer cross."),
+    "arrow-crowding": Check("layout", "three or more arrows run side by side in one gutter, a lane apart, so a finger "
+                            "cannot tell them apart (warning; they never cross, so arrow-crossing says nothing)",
+                            "put the panels the arrows join in one row; give a tall panel `card_columns: 2` so its cards "
+                            "line up with their neighbours; turn a card every route must reach into a panel subtitle; or "
+                            "end an arrow on its panel instead of a card",
+                            "Put the joined panels in one row, or give a tall panel card_columns: 2, so the arrows take "
+                            "separate gutters."),
     "print-size": Check("layout", "on paper the plate is scaled down to fit the sheet, and its smallest text would print below 6 pt",
                         "print on a3-landscape, or cut content so the plate is shorter; a4-landscape suits a plate of a "
                         "few panels",
@@ -190,6 +203,9 @@ CHECKS: dict[str, Check] = {
                      "put the file next to the theme and use a relative path, or drop it: a plate loads nothing from the "
                      "network, so it builds the same on a machine without one",
                      "Bundle the font or image with the theme, or drop it; plates load nothing from the network."),
+    "browser": Check("layout", "Chromium did not start, or did not answer in time (a busy or sleeping machine, or a "
+                     "missing browser)", "build again; if it fails twice, run `schemantic doctor`, which says what is "
+                     "missing; it is not a spec problem", "Build again; if it fails twice, run the doctor. It is not a spec problem."),
     "internal": Check("layout", "Schemantic itself failed", "not a spec problem: report the detail and the spec",
                       "Report the detail and the spec; it is not a spec problem."),
 }
@@ -199,6 +215,29 @@ def with_hint(finding: dict) -> dict:
     """The finding with its check's hint, unless the finding brings a more specific one (an icon's closest names)."""
     check = CHECKS.get(finding["check"])
     return {**finding, "hint": finding.get("hint") or check.hint} if check else finding
+
+
+# Warnings that name a real defect of the plate (SKILL.md step 5): a plate is not ready to deliver while one is open,
+# unless the reply tells the user why it stays.
+REAL_WARNINGS = ("void", "traceability", "route-end", "story", "brief-only", "role-fit")
+
+
+def readiness(report: dict) -> dict:
+    """The report's first answer: may this plate go to the user, and what to do next."""
+    if report["errors"]:
+        return {"ready": False, "next": "Fix the errors in the spec, starting with the first line of `summary`, and build again."}
+    open_ = {}
+    for w in report["warnings"]:
+        if w["check"] in REAL_WARNINGS:
+            open_.setdefault(w["check"], []).append(w["id"])
+    if open_:
+        named = "; ".join(f"{check} on {', '.join(dict.fromkeys(ids))}" for check, ids in open_.items())
+        return {"ready": False, "next": f"Not ready to deliver: fix {named}; or, if one cannot be fixed in the spec, tell the "
+                                        "user in your reply which one stays and why."}
+    if report.get("review"):
+        return {"ready": True, "next": "Read every crop under `review`, not only the first, and answer references/review.md "
+                                       "before delivering."}
+    return {"ready": True, "next": "Ready to deliver."}
 
 
 def grouped(issues: list[dict]) -> dict:

@@ -6,8 +6,8 @@ import re
 from functools import cache
 from pathlib import Path
 
-# Everything a render needs ships inside the package, so an installed wheel works; ROOT is the repository (the skill
-# folder), for what only a checkout has: examples, references, the gallery.
+# Everything a render needs ships inside the package, so an installed wheel works, doctor and smoke included; ROOT is
+# the repository (the skill folder), for what only a checkout has: examples, references, docs and the gallery.
 PACKAGE = Path(__file__).resolve().parent
 ROOT = PACKAGE.parent
 TEMPLATES = PACKAGE / "templates"
@@ -17,6 +17,11 @@ LOCALES = PACKAGE / "locales"
 SCHEMA = PACKAGE / "schema" / "plate.schema.json"
 STARTERS = PACKAGE / "starters"
 JS_DIR = PACKAGE / "js"
+
+def unescape(text: str) -> str:
+    """Text as written into SVG markup, back to itself: the five entities the exporter and the router write."""
+    return text.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').replace("&#39;", "'").replace("&amp;", "&")
+
 
 # Without the first flag Linux Chromium hints glyphs and rounds their advances to whole pixels, so text runs a few
 # pixels wider than on macOS and lines wrap differently. Without the second it antialiases text with colour fringes

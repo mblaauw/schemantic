@@ -33,8 +33,8 @@ KINDS = [("holes", r"holes?"), ("path", r"path"), ("truth", r"truth|open ends"),
          ("words", r"words"), ("message", r"message"), ("footer", r"footer"), ("series", r"series")]
 # The kind of defect each check is there to prevent; a check not listed is reported without a comparison.
 ABOUT = {"story": "path", "route-end": "path", "orphan": "path", "traceability": "truth", "brief-only": "truth",
-         "role-fit": "colour", "void": "holes", "card-width": "holes", "arrow-crossing": "arrows", "arrow-routing": "arrows",
-         "arrow-label": "arrows", "footer-share": "footer", "series": "series"}
+         "role-fit": "colour", "void": "holes", "card-width": "holes", "arrow-crossing": "arrows", "arrow-crowding": "arrows",
+         "arrow-routing": "arrows", "arrow-label": "arrows", "footer-share": "footer", "series": "series"}
 
 
 def kind(defect: str) -> str:

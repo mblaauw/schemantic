@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from ..findings import finding
-from . import GridSpec
+from . import GridSpec, panel_arrows
 from .column_flow import ColumnFlow
 
 
@@ -26,13 +26,8 @@ class StateMachine(ColumnFlow):
                 out.append(finding("layout", "layout", f"'{pid}' is named as a start or end but has no panel"))
         if not spec.get("flows"):
             out.append(finding("layout", "flows", "no transitions; a state machine says what moves one state to the next"))
-        for i, f in enumerate(spec.get("flows", [])):
-            if f["from"] not in ids or f["to"] not in ids:
-                out.append(finding("layout", f"flows/{i}", "a transition runs between states, which are panels, not cards"))
-            elif not f.get("label"):
-                out.append(finding("layout", f"flows/{i}",
-                                   f"the transition from '{f['from']}' to '{f['to']}' does not say what causes it; give it a label"))
-        return out
+        return out + panel_arrows(spec, "a transition runs between states, which are panels, not cards",
+                                  "the transition from '{from}' to '{to}' does not say what causes it; give it a label")
 
     def grid(self, spec: dict) -> GridSpec:
         # Every arrow carries a label, and an arrow back to its own state needs room above or below it too.

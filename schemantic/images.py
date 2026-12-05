@@ -7,6 +7,8 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageFilter
 
+from .config import unescape
+
 # Image comparison (SVG parity in lint, golden renders in tests) is structural, not pixel-perfect: Chromium
 # snaps HTML text and borders to whole pixels while the SVG keeps fractions. A 1.5 px blur absorbs that.
 # The verdict is local, not a share of the canvas: one reworded word leaves about 100 px in one place, which a
@@ -33,9 +35,6 @@ def snapshot(layout: dict, segs: list[dict]) -> dict:
     def r2_up(v):  # halves round up, as the page always rounded boxes
         return int(math.floor(float(v) / 2 + 0.5) * 2)
 
-    def unescape(t):
-        return t.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').replace("&amp;", "&")
-
     boxes, text = {}, []
 
     def walk(items):
@@ -55,7 +54,8 @@ def snapshot(layout: dict, segs: list[dict]) -> dict:
 
 
 def snapshot_diff(old: dict, new: dict, tol: int = 2) -> list[str]:
-    """Human-readable differences between two snapshots; geometry within tol px counts as equal."""
+    """Human-readable differences between two snapshots; geometry within tol px counts as equal. Test support: the
+    snapshot tests use it to say which elements moved; the build compares snapshots with changed_parts instead."""
     out = []
     near = lambda a, b: len(a) == len(b) and all(abs(x - y) <= tol for x, y in zip(a, b, strict=True))
     for k in sorted(set(old["boxes"]) | set(new["boxes"])):

@@ -3,7 +3,7 @@ every layer. A layer lays its cards out in one row by default."""
 from __future__ import annotations
 
 from ..findings import finding
-from . import Archetype, GridSpec, side_track
+from . import Archetype, GridSpec, card_id, side_track
 
 # Rail width as a share of the body, per layout.rail_width (clamped by side_track).
 RAIL_SHARE = {"narrow": 15, "normal": 19, "wide": 25}
@@ -27,7 +27,7 @@ class LayerCake(Archetype):
             for i, c in enumerate(p.get("cards", [])):
                 if not c.get("layer"):
                     continue
-                where = c.get("id") or f"{p['id']}.card{i}"
+                where = card_id(p, i, c)
                 if p["id"] not in rails:
                     out.append(finding("layout", where, "only a rail's cards take a layer"))
                 elif c["layer"] not in lay["layers"]:

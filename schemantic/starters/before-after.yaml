@@ -6,31 +6,31 @@ layout:
 
 panels:
   - id: old_in
-    title: "TODO: a part as it is"
+    title: "TODO: a part as it is (1)"
     role: platform
     cards:
-      - {id: old_in_part, icon: server, name: "TODO: a thing with a name", note: "TODO: what it does today", refs: ["notes: TODO"]}
+      - {id: old_in_part, icon: server, name: "TODO: a thing with a name (1)", note: "TODO: what it does today", refs: ["notes: TODO"]}
   - id: old_out
-    title: "TODO: a part as it is"
+    title: "TODO: a part as it is (2)"
     role: actor
     cards:
-      - {id: old_out_part, icon: users, name: "TODO: a thing with a name", note: "TODO: what it does today", refs: ["notes: TODO"]}
+      - {id: old_out_part, icon: users, name: "TODO: a thing with a name (2)", note: "TODO: what it does today", refs: ["notes: TODO"]}
   - id: new_in
-    title: "TODO: what it becomes"
+    title: "TODO: what it becomes (1)"
     role: platform
     status: changed
     status_ref: "notes: TODO"
     cards:
-      - {id: new_in_part, icon: server, name: "TODO: a thing with a name", note: "TODO: what it will do", refs: ["notes: TODO"]}
+      - {id: new_in_part, icon: server, name: "TODO: a thing with a name (3)", note: "TODO: what it will do", refs: ["notes: TODO"]}
     chips:
       - {kind: warning, text: "TODO: an open choice the sources leave", refs: ["notes: TODO"]}
   - id: new_out
-    title: "TODO: what it becomes"
+    title: "TODO: what it becomes (2)"
     role: platform
     status: new
     status_ref: "notes: TODO"
     cards:
-      - {id: new_out_part, icon: rocket, name: "TODO: a thing with a name", note: "TODO: what it will do", refs: ["notes: TODO"]}
+      - {id: new_out_part, icon: rocket, name: "TODO: a thing with a name (4)", note: "TODO: what it will do", refs: ["notes: TODO"]}
 
 flows_mean: data
 flows:

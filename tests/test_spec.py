@@ -19,16 +19,10 @@ def test_examples_are_valid(path):
     assert errors(sp.load_spec(path)) == []
 
 
-UNBUILT = [a for a in json.loads((ROOT / "schemantic" / "schema" / "plate.schema.json").read_text())["properties"]["archetype"]["enum"]
-           if a not in archetypes.BUILT]
-
-
-@pytest.mark.parametrize("archetype", UNBUILT)
-def test_unbuilt_archetype_is_refused(example, archetype):
-    example["archetype"] = archetype
-    found = errors(example)
-    assert [e["check"] for e in found] == ["archetype"]
-    assert archetype in found[0]["detail"]
+def test_the_schema_names_exactly_the_built_archetypes():
+    """The schema's archetype list and the registry agree, so no spec names a layout that cannot be drawn."""
+    enum = json.loads((ROOT / "schemantic" / "schema" / "plate.schema.json").read_text())["properties"]["archetype"]["enum"]
+    assert sorted(enum) == sorted(archetypes.BUILT)
 
 
 def test_unknown_archetype_fails_schema(example):
@@ -266,7 +260,7 @@ def test_swimlane_two_steps_in_one_column(example):
     spec["panels"][0]["cards"][0]["col"] = 2
     spec["panels"][0]["cards"][1]["col"] = 2
     found = [e for e in errors(spec) if e["check"] == "layout"]
-    assert found and "two steps in column 2" in found[0]["detail"]
+    assert any("two steps in column 2" in f["detail"] for f in found), found
 
 
 def test_swimlane_grid_has_a_phase_band(example):
@@ -519,3 +513,91 @@ def test_an_assumption_about_who_runs_a_thing_belongs_on_its_panel_not_only_in_t
     assert [f["id"] for f in hits] == ["brief/assumptions/0"] and "'Insurers'" in hits[0]["detail"]
     next(p for p in spec["panels"] if p["id"] == "insurers")["assumed"] = "the note does not say who runs them"
     assert not [f for f in sp.check(spec) if f["check"] == "brief-only"]
+
+
+def expanded(name: str) -> dict:
+    """An example as build hands it to the outline: the archetype's expansion applied, stories numbered."""
+    from schemantic.pipeline import number_story
+    spec = sp.load_spec(ROOT / "examples" / f"{name}.yaml")
+    return number_story(archetypes.get(spec["archetype"]).expand(spec))
+
+
+@pytest.mark.parametrize(("name", "line"), [
+    ("search-engine-comparison", "  Managed search (recommended): Good — tuned by the supplier"),
+    ("portal-roadmap", "  Q1 2027 (now): Single sign-on [changed] — one account for portal and app"),
+    ("portal-roadmap", "  Q3 2027–Q4 2027: Invoices and payments — download, pay, set up a mandate"),
+    ("incident-swimlane", "  Detect: Alert fires"),
+    ("migration-quadrant", "Move first (High value, Low risk) — This quarter (focus)"),
+])
+def test_the_outline_says_which_column_or_cell_a_card_answers_for(name, line):
+    from schemantic.outline import lines
+    assert any(got.startswith(line) for got in lines(expanded(name))), lines(expanded(name))
+
+
+def test_the_outline_lists_flows_in_the_order_the_plate_numbers_them():
+    from schemantic.outline import lines, markdown
+    spec = expanded("token-check-sequence")
+    spec["flows"].reverse()
+    numbered = [line for line in lines(spec) if line[:2] in ("1.", "2.", "3.", "4.", "5.", "A.")]
+    assert [line.split(".")[0] for line in numbered] == ["1", "2", "3", "4", "5", "A"]
+    assert "- 3. Says who it is → Learns the customer [async]" in markdown(spec)
+
+
+def test_a_two_way_arrow_reads_the_same_in_both_outlines():
+    from schemantic.outline import lines, markdown
+    spec = expanded("orderplatform-toegang")
+    spec["flows"][0]["both"] = True
+    assert " <-> " in next(line for line in lines(spec) if "->" in line)
+    assert " ↔ " in markdown(spec)
+
+
+def test_the_plain_outline_covers_the_footer():
+    from schemantic.outline import lines
+    out = lines(expanded("orderplatform-toegang"))
+    assert "Rollen en samenwerking" in out and any(line.startswith("V1 ") for line in out)
+
+
+def test_a_spec_the_reader_cannot_take_is_a_yaml_finding(tmp_path):
+    text = (ROOT / "examples" / "harbour-permit-decision-tree.yaml").read_text(encoding="utf-8")
+    (tmp_path / "latin.yaml").write_bytes(("# café\n" + text).encode("latin-1", "replace"))
+    (tmp_path / "dup.yaml").write_text(text + "\ntitle: again\n", encoding="utf-8")
+    for name, said in (("latin.yaml", "UTF-8"), ("dup.yaml", "key 'title' is given twice"), (".", "is a folder")):
+        spec, found = sp.read_spec(tmp_path / name)
+        assert spec is None and found[0]["check"] == "yaml" and said in found[0]["detail"], found
+
+
+def test_a_bare_no_is_a_boolean_and_the_hint_says_to_quote_it(tmp_path):
+    import yaml
+    spec = yaml.safe_load((ROOT / "examples" / "harbour-permit-decision-tree.yaml").read_text(encoding="utf-8"))
+    spec["panels"][1]["id"] = False
+    found = sp.check(spec)
+    assert found[0]["check"] == "schema" and "Quote" in found[0]["hint"]
+    tree = sp.load_spec(ROOT / "examples" / "platform-org-hierarchy.yaml")
+    tree["layout"]["children"][False] = ["head"]
+    assert any("Quote" in f.get("hint", "") for f in sp.check(tree))  # no crash sorting a bool key among strings
+
+
+def test_a_browser_failure_is_the_machines_not_a_schemantic_bug():
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+    assert sp.internal_error(PlaywrightTimeout("Page.set_content: Timeout 30000ms exceeded"))["check"] == "browser"
+    assert sp.internal_error(KeyError("x"))["check"] == "internal"
+
+
+@pytest.mark.parametrize("dpi", ["0", "-5", "nan", "inf", "lots"])
+def test_dpi_must_be_a_positive_number(dpi, capsys):
+    from schemantic import cli
+    with pytest.raises(SystemExit) as exit_:
+        cli.parser().parse_args(["build", "x.yaml", "--dpi", dpi])
+    assert exit_.value.code == 2 and "positive" in capsys.readouterr().err
+
+
+def test_a_card_joined_to_its_own_panel_is_found_before_the_browser():
+    spec = sp.load_spec(ROOT / "examples" / "orderplatform-toegang.yaml")
+    panel = spec["panels"][1]
+    spec["flows"].append({"from": sp.card_id(panel, 0, panel["cards"][0]), "to": panel["id"]})
+    assert any(f["check"] == "flow" and "own panel" in f["detail"] for f in sp.check(spec))
+
+
+def test_svg_text_is_unescaped_the_same_everywhere():
+    from schemantic.config import unescape
+    assert unescape("a &lt; b &amp;&amp; &quot;c&quot; &#39;d&#39;") == "a < b && \"c\" 'd'"

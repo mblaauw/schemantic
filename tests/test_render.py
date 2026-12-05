@@ -68,8 +68,15 @@ def test_structure_matches_snapshot(path, renders, update_golden):
 
 @pytest.mark.parametrize("path", EXAMPLES + sorted((ROOT / "docs" / "plates").glob("*.yaml")), ids=lambda p: p.stem)
 def test_lint_is_clean(path, tmp_path):
+    """CONTRIBUTING: every example lints with no errors, no warnings and 0 parity pixels (agents copy them). A docs
+    plate must also match the image the docs show: its digest is in the gallery manifest."""
     code, report = run("lint", path, "--out", tmp_path)
-    assert (code, report["errors"]) == (0, [])
+    assert (code, report["errors"], report["warnings"], report["parity"]["pixels"]) == (0, [], [], 0)
+    if path.parent.name == "plates":
+        from schemantic.gallery import GALLERY, digest
+        manifest = json.loads((GALLERY / "manifest.json").read_text(encoding="utf-8"))
+        snap = json.loads((tmp_path / "_work" / f"{path.stem}.snapshot.json").read_text(encoding="utf-8"))
+        assert manifest.get(f"docs/{path.stem}") == digest(snap), f"{path.stem}: run python -m schemantic gallery"
 
 
 def test_build_refuses_an_unknown_archetype(example, tmp_path):
@@ -399,7 +406,7 @@ def test_outline_text_replaces_text_with_paths(tmp_path):
         chromium = browser.launch(p)
         browser.rasterise_svg(chromium, tmp_path / "orderplatform-eventbus.svg", tmp_path / "outlined.png", scale=1)
         chromium.close()
-    diff = images.image_diff(tmp_path / "_work" / "svg.png", tmp_path / "outlined.png", tmp_path / "mask.png")
+    diff = images.image_diff(tmp_path / "_work" / "orderplatform-eventbus.svg.png", tmp_path / "outlined.png", tmp_path / "mask.png")
     width, height = browser.svg_size(tmp_path / "orderplatform-eventbus.svg")
     assert diff["count"] < 0.0005 * width * height, diff["detail"]
 
@@ -434,6 +441,8 @@ def test_refs_reach_the_svg_and_the_outline_is_written(tmp_path):
                 c["flag"]["refs"] = ["adr: section 2"]
         for pt in p.get("patterns", []):
             pt["refs"] = ["adr: section 2"]
+    for c in spec["footer"]["context"]["cards"]:
+        c["refs"] = ["adr: section 2"]
     for f in spec["flows"]:
         f["refs"] = ["adr: section 2"]
     code, report = run("build", write(tmp_path, spec, "traced"), "--out", tmp_path)
@@ -587,3 +596,36 @@ def test_a_second_route_is_drawn_in_hollow_lettered_badges(tmp_path):
     assert code == 0, report["errors"]
     svg = (tmp_path / "two-routes.svg").read_text(encoding="utf-8")
     assert re.search(r'<circle[^>]*stroke-width="1.5"[^>]*>(</circle>)?<text[^>]*>A</text>', svg) and report["parity"]["pixels"] == 0
+
+
+@pytest.mark.parametrize(("args", "code", "keys"), [
+    (["series", "examples/orderplatform-toegang.yaml"], 0, {"errors", "warnings", "summary"}),
+    (["series", "examples/no-such.yaml"], 1, {"errors", "warnings", "summary"}),
+    (["icons", "search", "database"], 0, {"icons", "count"}),
+    (["docs", "--check"], 0, {"path", "current"}),
+    (["verify", "examples"], 1, {"ok", "problem"}),
+    (["smoke"], 0, {"ok", "digest", "errors"}),
+    (["new", "column-flow", "{tmp}/mine.yaml"], 0, {"errors"}),
+    (["baseline", "{tmp}/never-built.yaml", "--out", "{tmp}"], 1, {"errors", "warnings"}),
+])
+def test_every_subcommand_prints_json_and_the_right_exit_code(args, code, keys, tmp_path):
+    """Each branch of cli.run, through the real entry point: the wiring, not the library function behind it."""
+    got, report = run(*[a.replace("{tmp}", str(tmp_path)) for a in args])
+    assert got == code and keys <= set(report), (got, report)
+
+
+def test_two_plates_built_at_once_into_one_folder_both_pass(tmp_path):
+    """Scratch images are named per plate, so the parts of a series can be built in parallel into one folder."""
+    from concurrent.futures import ThreadPoolExecutor
+    names = ["retail-capability-map", "incident-swimlane", "migration-quadrant"]
+    with ThreadPoolExecutor(len(names)) as pool:
+        results = list(pool.map(lambda n: run("lint", ROOT / "examples" / f"{n}.yaml", "--out", tmp_path), names))
+    assert [(code, r["errors"]) for code, r in results] == [(0, [])] * len(names)
+
+
+def test_a_font_subset_is_made_once_per_set_of_characters():
+    from schemantic.export import subset_face, subset_font_css
+    subset_face.cache_clear()
+    first = subset_font_css({"Inter|400": "Gateway", "Inter|600": "Orders"})
+    again = subset_font_css({"Inter|400": "yawetaG", "Inter|600": "Orders"})  # the same characters, in another order
+    assert first == again and subset_face.cache_info().hits == 2

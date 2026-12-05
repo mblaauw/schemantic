@@ -25,21 +25,36 @@ schemantic.lint = (cfg) => {
   };
 
   // Text: overflow, type floor, contrast
-  const lum = (c) => {
-    const ch = S.rgba(c)
-      .slice(0, 3)
-      .map((v) => {
-        const s = v / 255;
-        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-      });
+  const lum = (rgba) => {
+    const ch = rgba.slice(0, 3).map((v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
     return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
   };
+  // What is behind an element: its background and its ancestors', translucent ones composited, over white paper.
   const bgOf = (el) => {
+    const layers = [];
     for (let e = el; e; e = e.parentElement) {
-      const c = getComputedStyle(e).backgroundColor;
-      if (S.rgba(c)) return c;
+      const c = S.rgba(getComputedStyle(e).backgroundColor);
+      if (c) layers.push(c);
+      if (c && c[3] >= 1) break;
     }
-    return getComputedStyle(document.body).backgroundColor;
+    return layers.reduceRight((under, c) => S.over(c, under), [255, 255, 255, 1]);
+  };
+  // Text the router draws is SVG, painted by fill: a step number sits on its disc, a label on what is under the overlay.
+  const colours = (el, cs) => {
+    if (!el.closest("svg")) {
+      const bg = bgOf(el);
+      const fg = S.rgba(cs.color);
+      return fg && [S.over(fg, bg), bg];
+    }
+    const disc = el.previousElementSibling;
+    let bg = bgOf(el);
+    const discFill = disc?.tagName === "circle" ? S.rgba(getComputedStyle(disc).fill) : null;
+    if (discFill) bg = S.over(discFill, bg);
+    const fg = S.rgba(cs.fill);
+    return fg && [S.over(fg, bg), bg];
   };
   const worst = {};
   const tw = document.createTreeWalker(plate, NodeFilter.SHOW_TEXT);
@@ -61,13 +76,17 @@ schemantic.lint = (cfg) => {
       const over = Math.round(Math.max(tr.r - ib.r, ib.l - tr.l, tr.b - ib.b));
       add("error", "text-overflow", id, `"${snippet.slice(0, 40)}" runs ${over}px outside its box`);
     }
-    const L1 = lum(cs.color);
-    const L2 = lum(bgOf(el));
+    const pair = colours(el, cs);
+    if (!pair) continue;
+    const L1 = lum(pair[0]);
+    const L2 = lum(pair[1]);
     const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
     const large = fs >= 24 || (fs >= 18.66 && num(cs.fontWeight) >= 700);
     const need = large ? 3 : 4.5;
-    if (ratio < need && (!(id in worst) || ratio < worst[id].ratio))
-      worst[id] = { ratio, need, text: snippet.slice(0, 30) };
+    const flow = el.closest("[data-flow]");
+    const at = flow ? `flows/${flow.dataset.flow}` : id;
+    if (ratio < need && (!(at in worst) || ratio < worst[at].ratio))
+      worst[at] = { ratio, need, text: snippet.slice(0, 30) };
   }
   for (const [id, w] of Object.entries(worst))
     add("error", "contrast", id, `"${w.text}" has ${w.ratio.toFixed(2)}:1, needs ${w.need}:1`);
@@ -184,6 +203,46 @@ schemantic.lint = (cfg) => {
           `arrow ${o.from} -> ${o.to} crosses arrow ${s.from} -> ${s.to}`,
         );
   });
+
+  // Arrows crowding one gutter: three or more routes running side by side, a lane apart, over a common stretch. They
+  // never cross, so arrow-crossing is silent, but a finger can no longer tell them apart.
+  const lane = S.px("--arrow-lane") || 10;
+  const runs = [];
+  for (const s of cfg.segs)
+    for (let k = 0; k < s.points.length - 1; k++) {
+      const [p, q] = [s.points[k], s.points[k + 1]];
+      const v = Math.abs(p[0] - q[0]) < 0.5;
+      if (!v && Math.abs(p[1] - q[1]) >= 0.5) continue;
+      const [a, b] = v ? [p[1], q[1]] : [p[0], q[0]];
+      runs.push({ s, v, at: v ? p[0] : p[1], lo: Math.min(a, b), hi: Math.max(a, b) });
+    }
+  const crowds = new Map();
+  for (const r of runs) {
+    for (let y = r.lo + 2; y < r.hi - 2; y += 4) {
+      const near = runs.filter(
+        (o) => o.v === r.v && Math.abs(o.at - r.at) <= 2 * lane + 1 && o.lo <= y - 12 && o.hi >= y + 12,
+      );
+      const routes = [...new Map(near.map((o) => [o.s.i, o.s])).values()];
+      if (routes.length < 3) continue;
+      const key = routes
+        .map((o) => o.i)
+        .sort((a, b) => a - b)
+        .join(",");
+      if (!crowds.has(key)) crowds.set(key, routes);
+    }
+  }
+  const crowded = [...crowds.entries()].filter(
+    ([key]) => ![...crowds.keys()].some((k) => k !== key && key.split(",").every((i) => k.split(",").includes(i))),
+  );
+  for (const [, routes] of crowded) {
+    const sorted = routes.sort((a, b) => a.i - b.i);
+    add(
+      "warning",
+      "arrow-crowding",
+      `flows/${sorted[0].i}`,
+      `${sorted.length} arrows run side by side: ${sorted.map((o) => `${o.from} -> ${o.to}`).join(", ")}`,
+    );
+  }
 
   // Chips: at most two lines
   for (const ch of plate.querySelectorAll('[data-kind="chip"]')) {

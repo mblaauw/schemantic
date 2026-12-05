@@ -11,20 +11,20 @@ panels:
     title: "TODO: the question that follows one answer"
     role: platform
   - id: one
-    title: "TODO: an outcome"
+    title: "TODO: an outcome (1)"
     role: data
     cards:
-      - {icon: circle-check, name: "TODO: what follows", refs: ["notes: TODO"]}
+      - {icon: circle-check, name: "TODO: what follows (1)", refs: ["notes: TODO"]}
   - id: two
-    title: "TODO: an outcome"
+    title: "TODO: an outcome (2)"
     role: data
     cards:
-      - {icon: circle-check, name: "TODO: what follows", refs: ["notes: TODO"]}
+      - {icon: circle-check, name: "TODO: what follows (2)", refs: ["notes: TODO"]}
   - id: three
-    title: "TODO: an outcome"
+    title: "TODO: an outcome (3)"
     role: data
     cards:
-      - {icon: circle-check, name: "TODO: what follows", refs: ["notes: TODO"]}
+      - {icon: circle-check, name: "TODO: what follows (3)", refs: ["notes: TODO"]}
 
 flows_mean: decision
 flows:

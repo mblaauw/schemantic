@@ -9,7 +9,8 @@ Every finding names an element id (`gateway`, `services.card2`, `flows/3`, `foot
 | check | means | fix |
 | --- | --- | --- |
 | `yaml` | the file is missing, is not valid YAML (the detail gives line and column) or holds no mapping | fix the file; quote strings that contain `: ` or start with a special character |
-| `placeholder` | text a starter left (`schemantic new`): a string with TODO in it | write what the sources say in its place, or drop the field or element; the id is its path |
+| `placeholder` | text a starter left (`schemantic new`): a string that starts with `TODO:`, or a ref that is only `<source>: TODO` | write what the sources say in its place, or drop the field or element; the id is its path |
+| `text-char` | text holds a control character (often pasted from a PDF or Word), which an SVG cannot carry | delete the character, or replace it with a space; the id is the path to the text |
 | `schema` | a field is missing, misspelled, too long or of the wrong type | the `id` is the path to the field; shorten text or correct the key |
 | `id` | two panels share an id, two cards share an id, or a card id equals a panel id or a card's automatic id | rename one; the detail names both places |
 | `archetype` | `schemantic new` names an archetype there is no starter for | use one of the names in the detail; `references/archetypes.md` says when to use each |
@@ -47,9 +48,10 @@ Every finding names an element id (`gateway`, `services.card2`, `flows/3`, `foot
 | `overlap` | two boxes overlap | usually follows from containment; fix that first |
 | `type-floor` | text below 12 px | only from theme overrides; restore the type ramp in `tokens.css` |
 | `contrast` | text colour too close to its background | only from theme overrides; fix the token pair |
-| `arrow-routing` | no clear route, or a route crosses a panel or card | move the card to the side of its panel nearest the other end; place the two panels next to each other; only then join the panels, and say in your reply which cards the route means |
+| `arrow-routing` | no clear route, or a route crosses a panel or card | move the card to the side of its panel nearest the other end; place the two panels next to each other; in a 2x2 grid of cards, a card joined to all three others leaves one diagonal no route can take, so put those cards in one row or column; only then join the panels, and say in your reply which cards the route means |
 | `arrow-label` | no room for a label, or it touches a box | shorten the label, drop it, or explain the flow in a card note |
 | `arrow-crossing` | an arrow crosses another arrow at a right angle | connect a card instead of its panel, or the other way round; swap the two panels so the arrows run side by side; drop a flow the message does not need |
+| `arrow-crowding` | three or more arrows run side by side in one gutter, a lane apart, so a finger cannot tell them apart (warning; they never cross, so arrow-crossing says nothing) | put the panels the arrows join in one row; give a tall panel `card_columns: 2` so its cards line up with their neighbours; turn a card every route must reach into a panel subtitle; or end an arrow on its panel instead of a card |
 | `print-size` | on paper the plate is scaled down to fit the sheet, and its smallest text would print below 6 pt | print on a3-landscape, or cut content so the plate is shorter; a4-landscape suits a plate of a few panels |
 | `rail-layer` | a rail card cannot sit level with the layer it names (warning) | fewer or shorter cards above it in the rail, a later layer for one of them, or no layer for cards that concern every layer |
 | `footer-share` | the footer takes more than an eighth (12.5%) of the plate's height, and more than two lines over the legend (warning) | fewer principles (three that a team could check), shorter open questions, no context panel unless the roles matter to the message; the footer is context for the body |
@@ -60,4 +62,5 @@ Every finding names an element id (`gateway`, `services.card2`, `flows/3`, `foot
 | `paint` | a theme uses CSS the SVG cannot draw (shadows, gradients, transforms, opacity, text-transform, letter-spacing, decoration, italics, outlines, non-solid borders, ::before/::after content) | remove it from the theme: the plate's styles are backgrounds, solid borders, radii, text (family, size, weight, colour) and icons, so the SVG matches the page |
 | `font` | text uses a font family that is not bundled, or characters the bundled fonts lack (CJK, emoji, some symbols) | use Inter (or DejaVu Sans Mono for code) and write the word instead of the symbol or emoji; the SVG embeds only bundled fonts, so anything else looks different on another machine |
 | `network` | the plate tried to load something from the network (a theme with a remote font or image) | put the file next to the theme and use a relative path, or drop it: a plate loads nothing from the network, so it builds the same on a machine without one |
+| `browser` | Chromium did not start, or did not answer in time (a busy or sleeping machine, or a missing browser) | build again; if it fails twice, run `schemantic doctor`, which says what is missing; it is not a spec problem |
 | `internal` | Schemantic itself failed | not a spec problem: report the detail and the spec |

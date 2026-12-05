@@ -12,6 +12,7 @@ import jsonschema
 import yaml
 
 from . import archetypes, icons, roles
+from .archetypes import card_id
 from .config import LOCALES, SCHEMA
 from .findings import finding
 
@@ -21,16 +22,33 @@ FOOTER_WEIGHTS = {"context": 1.5, "principles": 1.4, "open_questions": 1.1, "not
 # FOOTER_STACK_MAX items stack under another column instead of taking one of their own.
 FOOTER_MAX_COLUMNS = 3
 FOOTER_STACK_MAX = 2
-# What a starter spec marks for the author to fill in.
-PLACEHOLDER = re.compile(r"\bTODO\b")
+# What a starter spec marks for the author to fill in: text that starts with "TODO:". The word anywhere else ("TODO
+# app", docs/TODO.md) is the author's.
+PLACEHOLDER = re.compile(r"^\s*TODO:")
 # A source file past this size (bytes) is no text a ref can quote: a binary, a dump.
 QUOTE_FILE_MAX = 2_000_000
+# A source folder is read up to this many files and bytes: a quote check, not a crawl of the disk.
+SOURCE_FILES_MAX, SOURCE_BYTES_MAX = 2_000, 50_000_000
 MAX_DRAWN = 2  # stories drawn on one plate: one numbered, one lettered
+
+
+class _SpecLoader(yaml.SafeLoader):
+    """safe_load, but a key given twice in one mapping is an error: plain YAML keeps the last one without a word."""
+
+    def construct_mapping(self, node, deep=False):
+        seen = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=deep)
+            if key in seen:
+                raise yaml.constructor.ConstructorError(None, None, f"key '{key}' is given twice in one mapping",
+                                                        key_node.start_mark)
+            seen.add(key)
+        return super().construct_mapping(node, deep=deep)
 
 
 def load_spec(path: str | Path) -> dict:
     with open(path, encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+        return yaml.load(fh, Loader=_SpecLoader)  # noqa: S506 - a SafeLoader subclass
 
 
 def read_spec(path: str | Path) -> tuple[dict | None, list[dict]]:
@@ -42,6 +60,12 @@ def read_spec(path: str | Path) -> tuple[dict | None, list[dict]]:
         spec = load_spec(path)
     except FileNotFoundError:
         return err(f"no such file: {path}")
+    except IsADirectoryError:
+        return err(f"{path} is a folder; give the spec's .yaml file")
+    except UnicodeDecodeError as e:
+        return err(f"not UTF-8 text (byte {e.start}): save the spec as UTF-8")
+    except OSError as e:
+        return err(f"cannot read {path}: {e.strerror or e}")
     except yaml.YAMLError as e:
         mark = getattr(e, "problem_mark", None)
         where = f" at line {mark.line + 1}, column {mark.column + 1}" if mark else ""
@@ -53,6 +77,11 @@ def read_spec(path: str | Path) -> tuple[dict | None, list[dict]]:
 
 
 def internal_error(exc: Exception) -> dict:
+    """An unexpected failure. One from the browser (a launch that fails, a page that times out) is the machine's,
+    not Schemantic's: it gets the browser check, which says to retry and run the doctor."""
+    if type(exc).__module__.startswith("playwright"):
+        first = str(exc).strip().splitlines()[0] if str(exc).strip() else ""
+        return finding("browser", "(plate)", f"{type(exc).__name__}: {first[:300]}")
     return finding("internal", "(plate)",
                    f"{type(exc).__name__}: {exc}. This is a Schemantic bug, not a spec problem; report it with the spec.")
 
@@ -71,9 +100,12 @@ def schema() -> dict:
 def schema_errors(spec: dict) -> list[dict]:
     validator = jsonschema.Draft202012Validator(schema())
     out = []
-    for err in sorted(validator.iter_errors(spec), key=lambda e: list(e.path)):
+    for err in sorted(validator.iter_errors(spec), key=lambda e: [str(p) for p in e.path]):
         where = "/".join(str(p) for p in err.path) or "(root)"
-        out.append(finding("schema", where, err.message))
+        # YAML 1.1 reads a bare yes, no, on or off as a boolean: `id: no` is natural for a decision's outcome.
+        quote = isinstance(err.instance, bool) or any(isinstance(k, bool) for k in (err.instance if isinstance(err.instance, dict) else ()))
+        out.append(finding("schema", where, err.message, **({"hint": "Quote the value or key ('no', 'yes', 'on', 'off'): "
+                                                                     "YAML reads it as true or false."} if quote else {})))
     return out
 
 
@@ -87,7 +119,7 @@ def id_errors(spec: dict) -> list[dict]:
             out.append(finding("id", p["id"], f"panels/{panels[p['id']]} and panels/{i} both use id '{p['id']}'"))
         else:
             panels[p["id"]] = i
-    auto = {f"{p['id']}.card{i}" for p in spec["panels"] for i in range(len(p.get("cards", [])))}
+    auto = {card_id({"id": p["id"]}, i, {}) for p in spec["panels"] for i in range(len(p.get("cards", [])))}
     context = ((spec.get("footer") or {}).get("context") or {}).get("cards", [])
     places = [(f"panels/{pi}/cards/{ci}", c) for pi, p in enumerate(spec["panels"]) for ci, c in enumerate(p.get("cards", []))]
     places += [(f"footer/context/cards/{ci}", c) for ci, c in enumerate(context)]
@@ -104,6 +136,11 @@ def id_errors(spec: dict) -> list[dict]:
             out.append(finding("id", cid, f"{seen[cid]} and {where} both use id '{cid}'"))
         else:
             seen[cid] = where
+    sources: dict[str, int] = {}
+    for n, src in enumerate(spec.get("sources", [])):
+        if src["id"] in sources:
+            out.append(finding("id", f"sources/{n}", f"sources/{sources[src['id']]} and sources/{n} both use id '{src['id']}'"))
+        sources.setdefault(src["id"], n)
     return out
 
 
@@ -113,6 +150,15 @@ def layout_errors(spec: dict, arche: archetypes.Archetype) -> list[dict]:
     ids = arche.placed(spec)
     for n in sorted({n for n in ids if ids.count(n) > 1}):
         out.append(finding("layout", n, "panel is placed more than once in layout"))
+    for p in card_panels(spec):  # a placement key this layout does not read would still move the card
+        refused = arche.card_keys if p["id"] != "footer.context" else frozenset()
+        for i, c in enumerate(p.get("cards", [])):
+            stray = sorted({"col", "row", "span"} & set(c) - refused)
+            if stray:
+                keys = ", ".join(f"`{k}`" for k in stray)
+                where = "in the footer" if p["id"] == "footer.context" else f"on a {spec['archetype']}"
+                out.append(finding("layout", card_id(p, i, c), f"{keys} does not place a card {where}, which places its "
+                                   "cards itself: drop it"))
     out += arche.validate(spec)
     if out:
         return out
@@ -168,22 +214,28 @@ def semantic_errors(spec: dict, theme_css: str = "") -> list[dict]:
                         out.append(finding("pattern", p["id"], f"table row {n} has {len(r)} cells for {len(pt['columns'])} columns"))
             if pt["type"] == "metric" and not pt.get("refs") and not pt.get("assumed"):
                 out.append(finding("pattern", p["id"], "a metric states numbers; give its refs, or say why it is assumed"))
-    rated = [(p, i, c) for p in spec["panels"] for i, c in enumerate(p.get("cards", [])) if c.get("rating")]
+    rated = [(p, i, c) for p in card_panels(spec) for i, c in enumerate(p.get("cards", [])) if c.get("rating")]
     for p, i, c in rated:
         if not c.get("rating_ref") and not c.get("assumed"):
             out.append(finding("rating", card_id(p, i, c), f"rating on card '{c['name']}'; give its rating_ref, or say why it is assumed"))
     if rated and not spec.get("rating_means"):
         out.append(finding("rating", "rating_means", "the plate has ratings but does not say what 1 and 5 mean"))
+    owner = {card_id(p, i, c): p["id"] for p in spec["panels"] for i, c in enumerate(p.get("cards", []))}
     for i, f in enumerate(spec.get("flows", [])):
         for end in ("from", "to"):
             if f[end] not in known:
                 out.append(finding("flow", f"flows/{i}", f"endpoint '{f[end]}' does not exist"))
+        if owner.get(f["from"]) == f["to"] or owner.get(f["to"]) == f["from"]:
+            out.append(finding("flow", f"flows/{i}", "connects a card to its own panel; connect it to another box"))
         if f["from"] == f["to"] and not arche.self_loops:
             out.append(finding("flow", f"flows/{i}", f"from and to are the same element ('{f['from']}')"))
         if f.get("cardinality") and not arche.relations:
             out.append(finding("flow", f"flows/{i}", f"cardinality belongs on a data-model, not on a {spec['archetype']}; say it in a label"))
 
-    out += orphans(spec, arche) + story_findings(spec, known) + arche.advice(spec)
+    # A story may run along the arrows the layout draws itself (a hierarchy's tree), so it is checked on those too.
+    own = {(f["from"], f["to"]) for f in spec.get("flows", [])}
+    drawn = spec.get("flows", []) + [f for f in arche.expand(spec).get("flows", []) if (f["from"], f["to"]) not in own]
+    out += orphans(spec, arche) + story_findings({**spec, "flows": drawn}, known) + arche.advice(spec)
     out += [] if arche.ends_on_panels else route_ends(spec)
 
     canvas = spec["canvas"]
@@ -353,6 +405,9 @@ def claims(spec: dict):
         for n, ch in enumerate(p.get("chips", [])):
             if ch["kind"] == "warning":
                 yield f"{p['id']}/chips/{n}", f"warning '{ch['text']}'", ch.get("refs", []), None
+        for n, pt in enumerate(p.get("patterns", [])):
+            yield f"{p['id']}.{pt['type']}{n}", f"{pt['type']} in panel '{p['title']}'", pt.get("refs", []), pt.get("assumed")
+    for p in card_panels(spec):  # the footer's context cards say as much as the body's
         for i, c in enumerate(p.get("cards", [])):
             cid = card_id(p, i, c)
             yield cid, f"card '{c['name']}'", c.get("refs", []), c.get("assumed")
@@ -362,8 +417,6 @@ def claims(spec: dict):
                 yield cid, f"rating {c['rating']} on card '{c['name']}'", [c["rating_ref"]] if c.get("rating_ref") else [], c.get("assumed")
             if c.get("flag", {}).get("kind") == "warning":
                 yield cid, f"warning '{c['flag']['text']}'", c["flag"].get("refs", []), None
-        for n, pt in enumerate(p.get("patterns", [])):
-            yield f"{p['id']}.{pt['type']}{n}", f"{pt['type']} in panel '{p['title']}'", pt.get("refs", []), pt.get("assumed")
     for n, f in enumerate(spec.get("flows", [])):
         yield f"flows/{n}", f"arrow {f['from']} to {f['to']}", f.get("refs", []), f.get("assumed")
 
@@ -371,10 +424,10 @@ def claims(spec: dict):
 def assumed_items(spec: dict) -> list[str]:
     """Everything the plate itself marks as assumed, and why."""
     panels = [(p["title"], p["assumed"]) for p in spec["panels"] if p.get("assumed")]
-    cards = [(c["name"], c["assumed"]) for p in spec["panels"] for c in p.get("cards", []) if c.get("assumed")]
+    cards = [(c["name"], c["assumed"]) for p in card_panels(spec) for c in p.get("cards", []) if c.get("assumed")]
     cards += [(f"{pt['type']} in {p['title']}", pt["assumed"]) for p in spec["panels"] for pt in p.get("patterns", []) if pt.get("assumed")]
     names = {p["id"]: p["title"] for p in spec["panels"]}
-    names |= {card_id(p, i, c): c["name"] for p in spec["panels"] for i, c in enumerate(p.get("cards", []))}
+    names |= {card_id(p, i, c): c["name"] for p in card_panels(spec) for i, c in enumerate(p.get("cards", []))}
     flows = [(f"{names.get(f['from'], f['from'])} -> {names.get(f['to'], f['to'])}", f["assumed"])
              for f in spec.get("flows", []) if f.get("assumed")]
     return [f"{what}: {why}" for what, why in panels + cards + flows]
@@ -394,7 +447,7 @@ def traceability(spec: dict) -> list[dict]:
             if ref.split(":", 1)[0].strip() not in ids:
                 out.append(finding("traceability", where, f"ref '{ref}' does not start with a declared source id ({', '.join(sorted(ids))})",
                                    level="warning"))
-    things = [c for p in spec["panels"] for c in p.get("cards", [])] + spec.get("flows", [])
+    things = [c for p in card_panels(spec) for c in p.get("cards", [])] + spec.get("flows", [])
     guessed = sum(bool(t.get("assumed")) for t in things)
     if guessed >= 3 and guessed * 3 > len(things):
         out.append(finding("traceability", "(plate)", f"{guessed} of {len(things)} cards and arrows are assumed: this plate says more "
@@ -433,20 +486,45 @@ def plain(text: str) -> str:
     return " ".join(re.findall(r"\w+", text.casefold()))
 
 
-def source_text(path: Path) -> str:
-    files = sorted(f for f in path.rglob("*") if f.is_file()) if path.is_dir() else [path]
-    return plain(" ".join(f.read_text(encoding="utf-8", errors="replace") for f in files if f.stat().st_size < QUOTE_FILE_MAX))
+def source_text(path: Path) -> list[str]:
+    """The source as text a quote is matched in, one entry per file (a quote never spans two files). Only regular
+    files are read (a pipe would block), a folder up to SOURCE_FILES_MAX files and SOURCE_BYTES_MAX bytes. Raises
+    OSError when the source cannot be read, ValueError when it is not a regular file or folder or is too large."""
+    if path.is_dir():
+        files = []
+        for f in sorted(path.rglob("*")):
+            if f.is_file() and not f.is_symlink():  # is_file is False for pipes, sockets and devices
+                files.append(f)
+            if len(files) > SOURCE_FILES_MAX:
+                raise ValueError(f"more than {SOURCE_FILES_MAX} files; point the source at the folder the refs quote")
+    elif path.is_file():
+        files = [path]
+    else:
+        raise ValueError("not a regular file or folder")
+    out, total = [], 0
+    for f in files:
+        size = f.stat().st_size
+        if size >= QUOTE_FILE_MAX:
+            continue
+        total += size
+        if total > SOURCE_BYTES_MAX:
+            raise ValueError(f"more than {SOURCE_BYTES_MAX // 1_000_000} MB of text; point the source at what the refs quote")
+        out.append(plain(f.read_text(encoding="utf-8", errors="replace")))
+    return out
 
 
-def quote_found(quote: str, source: Path, text: str) -> bool:
-    """A ref holds a quote, or points somewhere: a line ('line 12', 'L12') or, in a folder, a file ('compose.yml:12').
-    A quote may skip words with '...' or an ellipsis."""
+def quote_found(quote: str, source: Path, texts: list[str]) -> bool:
+    """A ref holds a quote, or points somewhere: a line ('line 12', 'L12') or, in a folder, a file in it
+    ('compose.yml:12'). A quote is whole words within one file, and may skip words with '...' or an ellipsis."""
     quote = quote.strip().strip("\"'“”‘’")
     if re.fullmatch(r"(lines?\s*|L)?\d+(\s*-\s*\d+)?", quote, re.I):
         return True
-    if quote and source.is_dir() and (source / quote.split()[0].split(":")[0]).exists():
-        return True
-    return all(plain(part) in text for part in re.split(r"\.\.\.|…", quote) if plain(part))
+    if quote and source.is_dir():
+        named = (source / quote.split()[0].split(":")[0]).resolve()
+        if named.is_relative_to(source.resolve()) and named.exists():
+            return True
+    parts = [f" {plain(part)} " for part in re.split(r"\.\.\.|…", quote) if plain(part)]
+    return any(all(part in f" {text} " for part in parts) for text in texts)
 
 
 def source_quotes(spec: dict, base: Path) -> list[dict]:
@@ -454,7 +532,15 @@ def source_quotes(spec: dict, base: Path) -> list[dict]:
     sources = {s["id"]: base / s["path"] for s in spec.get("sources", []) if s.get("path")}
     out = [finding("traceability", f"sources/{sid}", f"no such file or folder: {path}", level="warning")
            for sid, path in sources.items() if not path.exists()]
-    texts = {sid: source_text(path) for sid, path in sources.items() if path.exists()}
+    texts = {}
+    for sid, path in sources.items():
+        if not path.exists():
+            continue
+        try:
+            texts[sid] = source_text(path)
+        except (OSError, ValueError) as exc:
+            out.append(finding("traceability", f"sources/{sid}", f"cannot read {path}: {exc}", level="warning",
+                               hint="Point the source's path at the text file or folder the refs quote."))
     for where, what, refs, _ in claims(spec):
         for ref in refs:
             sid, _, quote = ref.partition(":")
@@ -470,17 +556,32 @@ def check(spec: dict, theme_css: str = "") -> list[dict]:
     return schema_errors(spec) or placeholders(spec) + semantic_errors(spec, theme_css)
 
 
+# Characters outside XML 1.0's Char production: an SVG cannot carry them. Text pasted from PDFs and Word brings them.
+NOT_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
+
+
 def placeholders(spec) -> list[dict]:
-    """Text a starter (`schemantic new`) left for the author: every string with TODO in it, by its path."""
+    """Text a starter (`schemantic new`) left for the author: every string that starts with TODO:, and a ref that is
+    only `<source>: TODO`, by its path; a file path is never one. Also text an
+    SVG cannot hold (control characters), by its path, so the build never fails on it later."""
     out = []
 
     def walk(v, where):
+        if isinstance(v, str) and (bad := NOT_XML.findall(v)):
+            codes = ", ".join(dict.fromkeys(f"U+{ord(c):04X}" for c in bad))
+            out.append(finding("text-char", where or "(root)", f"contains {codes}, which an SVG cannot hold"))
+            return
         # A ref may quote a TODO in its source; only the starter's bare "notes: TODO" is unfilled.
-        quoting = ("/refs/" in where or where.endswith("/status_ref")) and isinstance(v, str) and not re.fullmatch(r"[^:]*:\s*TODO", v)
-        if isinstance(v, str) and PLACEHOLDER.search(v) and not quoting:
+        ref = "/refs/" in where or where.endswith("/status_ref")
+        left = isinstance(v, str) and not where.endswith("/path") and (
+            re.fullmatch(r"[^:]*:\s*TODO", v) if ref else PLACEHOLDER.match(v))
+        if left:
             out.append(finding("placeholder", where or "(root)", f"still a placeholder: '{v}'"))
         elif isinstance(v, dict):
             for k, x in v.items():
+                if isinstance(k, bool):
+                    out.append(finding("schema", f"{where}/{k}" if where else str(k), f"the key reads as {k}, not as a name",
+                                       hint="Quote the key ('no', 'yes', 'on', 'off'): YAML reads it as true or false."))
                 walk(x, f"{where}/{k}" if where else str(k))
         elif isinstance(v, list):
             for i, x in enumerate(v):
@@ -497,10 +598,6 @@ def slide_findings(spec: dict) -> list[dict]:
     n = {"panels": len(spec["panels"]), "cards": sum(len(p.get("cards", [])) for p in spec["panels"])}
     over = [f"{n[k]} {k} (a slide holds {v})" for k, v in SLIDE_BUDGET.items() if n[k] > v]
     return [finding("slide-budget", "canvas.profile", "; ".join(over), level="warning")] if over else []
-
-
-def card_id(panel: dict, i: int, card: dict) -> str:
-    return card.get("id") or f"{panel['id']}.card{i}"
 
 
 def card_panels(spec: dict) -> list[dict]:

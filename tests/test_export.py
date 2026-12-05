@@ -80,3 +80,15 @@ def test_a_plate_much_shorter_than_its_sheet_leaves_blank_bands():
     found = print_findings(layout, paper_fit("a3-landscape", 1587, 800))
     assert [(f["check"], f["id"]) for f in found] == [("void", "canvas.size")] and "161px blank" in found[0]["detail"]
     assert print_findings(dict(layout, height=1000), paper_fit("a3-landscape", 1587, 1000)) == []
+
+
+def test_the_svg_is_well_formed_whatever_the_title_says():
+    from xml.etree import ElementTree
+
+    from schemantic import spec as sp
+    from schemantic.config import ROOT
+    from schemantic.export import export_svg
+    spec = sp.load_spec(ROOT / "examples" / "orderplatform-toegang.yaml")
+    spec.update(title="Ends a CDATA ]]> and keeps <tags> & quotes \"", subtitle="a > b")
+    svg, _ = export_svg({"width": 20, "height": 10, "used": {}, "items": []}, spec)
+    assert ElementTree.fromstring(svg).find("{http://www.w3.org/2000/svg}title").text.startswith("Ends a CDATA ]]>")

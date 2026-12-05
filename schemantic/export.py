@@ -4,7 +4,7 @@ from __future__ import annotations
 import base64
 import io
 import re
-from functools import cache
+from functools import cache, lru_cache
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
@@ -32,26 +32,40 @@ def font_css() -> str:
     return "\n".join(font_face(fam, w, (FONTS_DIR / file).read_bytes()) for fam, w, file in FONTS)
 
 
+def nearest_face(family: str, weight: str | int, fallback: str | None = None) -> tuple | None:
+    """The bundled face (family, weight, file) the browser would pick: the family's nearest weight. A family not
+    bundled gives the fallback family's, or None."""
+    family = family.split(",")[0].strip().strip("'\"")
+    faces = [f for f in FONTS if f[0] == family] or [f for f in FONTS if f[0] == fallback]
+    return min(faces, key=lambda f: abs(f[1] - int(float(weight or 400)))) if faces else None
+
+
 def subset_font_css(used: dict[str, str]) -> str:
     """@font-face rules holding only the glyphs each bundled face draws. `used` maps 'Family|weight' to text."""
     rules = []
     for key, text in used.items():
-        family, weight = key.split("|")
-        faces = [f for f in FONTS if f[0] == family]
-        if not faces:
+        face = nearest_face(*key.split("|"))
+        if not face:
             continue  # not bundled: the viewer's own fonts decide
-        _, w, file = min(faces, key=lambda f: abs(f[1] - int(weight)))  # nearest weight, as the browser picks
-        opts = subset.Options()
-        opts.flavor = "woff2"
-        opts.drop_tables.append("FFTM")  # FontForge timestamp; fontTools cannot subset it and warns
-        sub = subset.Subsetter(opts)
-        font = subset.load_font(str(FONTS_DIR / file), opts)
-        sub.populate(text=text)
-        sub.subset(font)
-        buf = io.BytesIO()
-        subset.save_font(font, buf, opts)
-        rules.append(font_face(family, w, buf.getvalue()))
+        family, w, file = face
+        rules.append(font_face(family, w, subset_face(file, frozenset(text))))
     return "\n".join(rules)
+
+
+@lru_cache(maxsize=512)
+def subset_face(file: str, chars: frozenset[str]) -> bytes:
+    """One bundled face cut down to the characters drawn, as WOFF2. The subset depends only on which characters, so a
+    rebuild in the same process (a review round, the gallery, the tests) reuses it."""
+    opts = subset.Options()
+    opts.flavor = "woff2"
+    opts.drop_tables.append("FFTM")  # FontForge timestamp; fontTools cannot subset it and warns
+    sub = subset.Subsetter(opts)
+    font = subset.load_font(str(FONTS_DIR / file), opts)
+    sub.populate(text="".join(sorted(chars)))
+    sub.subset(font)
+    buf = io.BytesIO()
+    subset.save_font(font, buf, opts)
+    return buf.getvalue()
 
 
 @cache
@@ -153,5 +167,5 @@ def export_svg(layout: dict, spec: dict) -> tuple[str, list[str]]:
 
 
 def esc_text(s: str) -> str:
-    """Element content: only & and < need escaping (as the title and desc always were)."""
-    return s.replace("&", "&amp;").replace("<", "&lt;")
+    """Element content: & and <, and > so a `]]>` in the text cannot make the document ill-formed."""
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")

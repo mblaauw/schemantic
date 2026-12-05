@@ -8,9 +8,11 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 from importlib.metadata import version
 from pathlib import Path
+from xml.etree import ElementTree
 
 from playwright.sync_api import sync_playwright
 
@@ -18,7 +20,7 @@ from . import __version__, archetypes, outline
 from .browser import call, launch, on_sheet, open_plate, rasterise_svg
 from .config import FONTS_DIR, paper_fit
 from .export import export_svg, measure, on_paper
-from .findings import finding, grouped
+from .findings import finding, grouped, readiness
 from .html import build_html
 from .images import image_diff, snapshot
 from .lint import dom_lint, layout_findings
@@ -53,6 +55,8 @@ def prepare(spec_path: Path, theme: str | Path | None, theme_css: str) -> tuple[
     if not issues:
         file_css, issues = load_theme(spec, spec_path, theme)
         theme_css = "\n".join(c for c in (file_css, theme_css) if c)
+        if re.search(r"</\s*style|<\s*script|<!--", theme_css, re.I):  # it goes into the page's <style> as it is
+            issues = [finding("canvas", "canvas.theme", "the theme holds markup (</style, <script or <!--); a theme is CSS only")]
     if not issues:
         issues = check(spec, theme_css)
     if not any(i["level"] == "error" for i in issues):
@@ -89,6 +93,10 @@ def write_svg(plate: dict, spec: dict, work: Path, name: str, outline_text: bool
     """Stage 3: the SVG and the structural snapshot, both from the layout document; parity checks the layout with real
     text, so with outline_text the deliverable has glyph paths and a text version stays in _work/ for the check."""
     svg, fonts = export_svg(plate["layout"], spec)
+    try:
+        ElementTree.fromstring(svg)  # never write an SVG a reader cannot parse; spec.check keeps unwritable text out
+    except ElementTree.ParseError as exc:
+        raise ValueError(f"the exported SVG is not well-formed XML: {exc}") from exc
     svg_path = work / f"{name}.svg"
     parity_svg = work / f"{name}.text.svg" if outline_text else svg_path
     parity_svg.write_text(svg, encoding="utf-8")
@@ -103,13 +111,13 @@ def write_svg(plate: dict, spec: dict, work: Path, name: str, outline_text: bool
             "changed": changed_parts(previous, snap, spec)}
 
 
-def parity(page, browser, parity_svg: Path, work: Path, refused: list[str]) -> dict:
+def parity(page, browser, parity_svg: Path, work: Path, name: str, refused: list[str]) -> dict:
     """Stage 4: the page as laid out (connectors included) against the SVG rasterised at the same scale. Closes the
     page: nothing after this reads it."""
-    page.locator("#plate").screenshot(path=str(work / "html.png"))
+    page.locator("#plate").screenshot(path=str(work / f"{name}.html.png"))  # per plate: builds may share a folder
     page.close()
-    rasterise_svg(browser, parity_svg, work / "svg.png", scale=1, refused=refused)
-    return image_diff(work / "html.png", work / "svg.png", work / "parity-diff.png")
+    rasterise_svg(browser, parity_svg, work / f"{name}.svg.png", scale=1, refused=refused)
+    return image_diff(work / f"{name}.html.png", work / f"{name}.svg.png", work / f"{name}.parity-diff.png")
 
 
 def review_crops(browser, layout: dict, spec: dict, svg: dict, work: Path, name: str, refused: list[str], every: bool) -> dict:
@@ -123,8 +131,8 @@ def review_crops(browser, layout: dict, spec: dict, svg: dict, work: Path, name:
     changed = changed_parts(previous, svg["snap"], spec)
     for old in dest.glob("*.png"):
         old.unlink()  # a part renamed or cut differently leaves no stale crop behind
-    rasterise_svg(browser, svg["parity_svg"], work / "review.png", scale=RASTER_SCALE, refused=refused)
-    crops = write_crops(layout, spec, work / "review.png", dest)
+    rasterise_svg(browser, svg["parity_svg"], work / f"{name}.review.png", scale=RASTER_SCALE, refused=refused)
+    crops = write_crops(layout, spec, work / f"{name}.review.png", dest)
     last.write_text(json.dumps(svg["snap"], ensure_ascii=False), encoding="utf-8")
     keep = lambda c: changed is None or c is crops[0] or c["part"].split(",")[0] in changed  # noqa: E731
     return {"crops": [c for c in crops if keep(c)], "unchanged": [c for c in crops if not keep(c)]}
@@ -209,9 +217,10 @@ def build(spec_path: str | Path, out: str | Path, *, deliver: bool = True, scale
     `since_baseline` says what differs from the plate `set_baseline` kept, if any."""
     spec_path, out = Path(spec_path), Path(out)
     name, work = spec_path.stem, Path(out) / "_work"
-    report = {"spec": str(spec_path), "summary": [], "errors": [], "warnings": [], "density": {}, "voids": {}, "parity": None,
-              "svg": None, "png": None, "outline": None, "snapshot": None, "fonts": [], "flow_problems": [], "build": None, "preview": None,
-              "changed": None, "review": None, "review_unchanged": None, "assumptions": [], "since_baseline": None}
+    report = {"spec": str(spec_path), "ready": False, "next": "", "summary": [], "errors": [], "warnings": [], "density": {},
+              "voids": {}, "parity": None, "svg": None, "png": None, "outline": None, "snapshot": None, "fonts": [],
+              "flow_problems": [], "build": None, "preview": None, "changed": None, "review": None, "review_unchanged": None,
+              "assumptions": [], "since_baseline": None}
     spec, theme_css, issues = prepare(spec_path, theme, theme_css)
     if not any(i["level"] == "error" for i in issues):
         report["assumptions"] = assumed_items(spec) + (spec.get("brief") or {}).get("assumptions", [])
@@ -228,7 +237,7 @@ def build(spec_path: str | Path, out: str | Path, *, deliver: bool = True, scale
                 page, flows = open_routed(browser, html, spec, refused)
                 plate = lay_out(page, flows, spec, work, name)
                 svg = write_svg(plate, spec, work, name, outline_text)
-                par = parity(page, browser, svg["parity_svg"], work, refused)
+                par = parity(page, browser, svg["parity_svg"], work, name, refused)
                 if review:
                     shot = review_crops(browser, plate["layout"], spec, svg, work, name, refused, every=review == "all")
                     report.update(review=shot["crops"], review_unchanged=shot["unchanged"])
@@ -246,6 +255,7 @@ def build(spec_path: str | Path, out: str | Path, *, deliver: bool = True, scale
                       flow_problems=[dict(flow=spec["flows"][x["i"]], check=x["check"], problem=x["problem"])
                                      for x in plate["flows"]["problems"]])
     report.update(grouped(issues))
+    report.update(readiness(report))
     if "manifest" in staged:
         # The plate goes out with the warnings its author chose to leave: the build file keeps them, so anyone can count them.
         report["build"]["warnings"] = [{"check": w["check"], "id": w["id"]} for w in report["warnings"]]

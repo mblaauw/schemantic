@@ -288,3 +288,15 @@ def test_a_hierarchy_marks_a_line_of_its_tree_as_assumed():
 
 def archetypes_spec(name):
     return sp.load_spec(next((ROOT / "examples").glob(f"*{name}.yaml")))
+
+
+def test_a_hierarchy_story_follows_the_tree_and_each_edge_is_drawn_once():
+    from schemantic.pipeline import number_story
+    spec = sp.load_spec(ROOT / "examples" / "platform-org-hierarchy.yaml")
+    spec["stories"] = [{"name": "Down the tree", "path": ["head", "commerce", "shopfront"], "draw": True}]
+    assert [f for f in sp.check(spec) if f["check"] == "story"] == []
+    spec["flows"] = spec.get("flows", []) + [{"from": "head", "to": "commerce"}, {"from": "commerce", "to": "shopfront"}]
+    flows = number_story(archetypes.get("hierarchy").expand(spec))["flows"]
+    pairs = [(f["from"], f["to"]) for f in flows]
+    assert pairs.count(("head", "commerce")) == pairs.count(("commerce", "shopfront")) == 1
+    assert {f.get("step") for f in flows if (f["from"], f["to"]) in {("head", "commerce"), ("commerce", "shopfront")}} == {1, 2}

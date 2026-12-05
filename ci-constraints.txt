@@ -1,0 +1,5 @@
+# The versions CI tests with: pip install -c ci-constraints.txt ... (see .github/workflows/test.yml).
+# Playwright fixes the Chromium build, and Chromium the layout, so bumping it is a deliberate change that moves the
+# goldens and the snapshots with it (CONTRIBUTING.md, "Moving to a new Chromium").
+playwright==1.65.3
+ruff==0.17.6

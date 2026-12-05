@@ -38,14 +38,18 @@ sh schemantic-kit/install.sh
 
 It never contacts a package index or any other host. In order, it:
 
-1. checks that `python3` (or `$PYTHON`) is the Python version the kit was built for;
-2. checks every file against `SHA256SUMS`, and stops if anything is missing or changed;
-3. creates a venv in `${SCHEMANTIC_HOME:-~/.cache/schemantic}` with `pip install --no-index --require-hashes`;
+1. checks that `python3` (or `$PYTHON`) is the Python version, and this machine the platform, the kit was built for;
+2. checks every file against `SHA256SUMS` with the standard library alone (no code from the kit runs), and stops if
+   anything is missing, changed or added;
+3. moves a previous install aside, then creates a venv in `${SCHEMANTIC_HOME:-~/.cache/schemantic}` with
+   `pip install --no-index --require-hashes`;
 4. copies Chromium to `${SCHEMANTIC_HOME:-~/.cache/schemantic}/browsers`, where Schemantic and its doctor find it
    without any environment variable;
 5. runs the smoke test: it builds the reference plate and compares its layout digest (every box, text line and
    connector, rounded to 2 px) with the one recorded where the kit was built. A match means the target lays plates
    out exactly as the builder did.
+
+If any step after the checksums fails, the new venv and browser are removed and the previous install is put back.
 
 Then build plates with the venv's Python, or use `schemantic-kit/schemantic` as the skill folder: its doctor finds
 the venv and the browser.
@@ -61,6 +65,14 @@ The target needs:
 ```bash
 python3 schemantic-kit/schemantic/scripts/plate.py verify schemantic-kit   # checksums; standard library only
 ~/.cache/schemantic/venv/bin/python schemantic-kit/schemantic/scripts/plate.py smoke --expect <digest>
+```
+
+`verify` fails on a missing, changed or added file. The checksums prove that the kit is whole, not that it is the
+kit that was built: whoever can change a file can change `SHA256SUMS` too. So the builder publishes the digest of
+`SHA256SUMS` apart from the kit (a ticket, a signed message), and the receiver compares it before installing:
+
+```bash
+shasum -a 256 schemantic-kit/SHA256SUMS     # or sha256sum on Linux; must match the published digest
 ```
 
 ## At runtime

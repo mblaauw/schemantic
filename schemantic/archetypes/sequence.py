@@ -15,6 +15,7 @@ class Sequence(Archetype):
     name = "sequence"
     required = frozenset({"participants"})
     allowed = frozenset({"participants", "chips_at"})
+    card_keys = frozenset({"row"})
     cards_are_things = False
     numbers_itself = True
     max_cards = 12

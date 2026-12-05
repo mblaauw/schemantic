@@ -34,9 +34,9 @@ def build_gallery() -> dict:
                 raise RuntimeError(f"{spec.name} does not lint clean: {report['errors'][:3]}")
             with Image.open(report["png"]) as im:
                 im.convert("RGB").save(dest / f"{spec.stem}.webp", "WEBP", quality=88, method=6)
-            if dest is GALLERY:
-                manifest[spec.stem] = digest(json.loads(Path(report["snapshot"]).read_text(encoding="utf-8")))
-            else:
+            key = spec.stem if dest is GALLERY else f"docs/{spec.stem}"  # docs plates are checked the same way
+            manifest[key] = digest(json.loads(Path(report["snapshot"]).read_text(encoding="utf-8")))
+            if dest is not GALLERY:
                 docs.append(spec.stem)
     (GALLERY / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
-    return {"gallery": str(GALLERY), "images": sorted(manifest), "docs": docs}
+    return {"gallery": str(GALLERY), "images": sorted(k for k in manifest if not k.startswith("docs/")), "docs": docs}

@@ -8,26 +8,26 @@ layout:
 # No arrows: the position is the message. A panel's title is what the sources decide, or its place on the axes.
 panels:
   - id: a
-    title: "TODO: the decision, or the place on the axes"
+    title: "TODO: the decision, or the place on the axes (1)"
     role: platform
     cards:
-      - {icon: box, name: "TODO: a thing", refs: ["notes: TODO"]}
+      - {icon: box, name: "TODO: a thing (1)", refs: ["notes: TODO"]}
   - id: b
-    title: "TODO: the decision, or the place on the axes"
+    title: "TODO: the decision, or the place on the axes (2)"
     role: platform
     cards:
       - id: doubt
         icon: box
-        name: "TODO: a thing"
+        name: "TODO: a thing (2)"
         refs: ["notes: TODO"]
         flag: {kind: warning, text: "TODO: an open choice the sources leave", refs: ["notes: TODO"]}
   - id: c
-    title: "TODO: the decision, or the place on the axes"
+    title: "TODO: the decision, or the place on the axes (3)"
     role: platform
     cards:
-      - {icon: box, name: "TODO: a thing", refs: ["notes: TODO"]}
+      - {icon: box, name: "TODO: a thing (3)", refs: ["notes: TODO"]}
   - id: d
-    title: "TODO: the decision, or the place on the axes"
+    title: "TODO: the decision, or the place on the axes (4)"
     role: platform
     cards:
-      - {icon: box, name: "TODO: a thing", refs: ["notes: TODO"]}
+      - {icon: box, name: "TODO: a thing (4)", refs: ["notes: TODO"]}

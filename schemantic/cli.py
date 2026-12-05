@@ -9,13 +9,23 @@ import json
 import sys
 
 
+def _positive(text: str) -> float:
+    try:
+        value = float(text)
+    except ValueError:
+        value = 0
+    if not value > 0 or value != value or value == float("inf"):
+        raise argparse.ArgumentTypeError(f"{text!r} is not a positive number")
+    return value
+
+
 def _spec_command(sub, name: str, help_: str, scale: bool):
     p = sub.add_parser(name, help=help_)
     p.add_argument("spec")
     p.add_argument("--out", default="out", help="output folder (default: out)")
     p.add_argument("--theme", help="a CSS file appended after tokens.css (overrides canvas.theme)")
     if scale:
-        p.add_argument("--dpi", type=float, default=192, help="PNG resolution: 96 is 1 px per CSS px (default 192)")
+        p.add_argument("--dpi", type=_positive, default=192, help="PNG resolution: 96 is 1 px per CSS px (default 192)")
         p.add_argument("--outline-text", action="store_true", help="write text as glyph outlines (needs uharfbuzz)")
     p.add_argument("--review", nargs="?", const="changed", choices=["changed", "all"],
                    help="also write crops of the plate a model can read, to <out>/_work/review/<name>/: of the parts changed since "
@@ -103,7 +113,7 @@ def run(a) -> tuple[dict, int]:
 
     if a.cmd == "lint":
         r = build(a.spec, a.out, deliver=False, theme=a.theme, review=a.review)
-        keep = ("spec", "summary", "errors", "warnings", "changed", "density", "voids", "parity", "review", "review_unchanged",
+        keep = ("spec", "ready", "next", "summary", "errors", "warnings", "changed", "density", "voids", "parity", "review", "review_unchanged",
                 "assumptions", "since_baseline")
         return {k: r[k] for k in keep}, 1 if r["errors"] else 0
     r = build(a.spec, a.out, scale=a.dpi / 96, theme=a.theme, outline_text=a.outline_text, review=a.review)
