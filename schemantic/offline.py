@@ -107,7 +107,7 @@ def copy_browser(dest: Path, build: dict) -> str:
     src = playwright_browsers() / build["folder"]
     if (src / "INSTALLATION_COMPLETE").exists():
         shutil.copytree(src, dest / build["folder"], symlinks=True)
-        return f"copied from {src}"
+        return "copied from Playwright's browser cache"  # not the path: it names the builder's home folder
     env = {**os.environ, "PLAYWRIGHT_BROWSERS_PATH": str(dest)}
     subprocess.run([sys.executable, "-m", "playwright", "install", "--only-shell", "chromium"], check=True, env=env)
     return "downloaded by playwright install --only-shell chromium"
@@ -144,7 +144,9 @@ def write_sums(kit: Path) -> None:
 
 
 def verify(kit: Path) -> dict:
-    """Check every file against SHA256SUMS: nothing missing, nothing changed. Extra files are listed, not fatal."""
+    """Check every file against SHA256SUMS: nothing missing, nothing changed, nothing added. An unlisted file fails
+    too: next to a script it could shadow a module the script imports. This runs the kit's own code, so it proves the
+    kit is whole only if SHA256SUMS itself matches a digest published apart from the kit (docs/offline.md)."""
     kit = Path(kit)
     sums = kit / SUMS
     if not sums.exists():
@@ -155,7 +157,7 @@ def verify(kit: Path) -> dict:
     changed = [p for p, h in listed.items() if p not in missing and sha256(kit / p) != h]
     extra = [p.relative_to(kit).as_posix() for p in files(kit) if p.name != SUMS
              and p.relative_to(kit).as_posix() not in listed]
-    return {"ok": not missing and not changed, "files": len(listed), "missing": missing, "changed": changed,
+    return {"ok": not missing and not changed and not extra, "files": len(listed), "missing": missing, "changed": changed,
             "extra": extra}
 
 
@@ -172,19 +174,61 @@ DEST=${SCHEMANTIC_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/schemantic}
 PY=${PYTHON:-python3}
 field() { sed -n "s/^  \"$1\": \"\(.*\)\",*$/\1/p" "$KIT/manifest.json"; }
 WANT=$(field python)
-HAVE=$("$PY" -c 'import sys; print("%d.%d" % sys.version_info[:2])')
+HAVE=$("$PY" -I -c 'import sys; print("%d.%d" % sys.version_info[:2])')
 if [ "$WANT" != "$HAVE" ]; then
   echo "This kit is for Python $WANT; $PY is Python $HAVE. Set PYTHON=python$WANT." >&2
   exit 1
 fi
-"$PY" -B "$KIT/schemantic/scripts/plate.py" verify "$KIT"
+WANT=$(field platform)
+HAVE=$("$PY" -I -c 'import sysconfig; print(sysconfig.get_platform())')
+if [ "$WANT" != "$HAVE" ]; then
+  echo "This kit was built for $WANT; this machine is $HAVE. Build a kit on a machine like this one." >&2
+  exit 1
+fi
+# The checksums, with the standard library only (-I: nothing from the kit or the current folder is imported).
+"$PY" -I -B - "$KIT" <<'CHECK'
+import hashlib, pathlib, sys
+kit = pathlib.Path(sys.argv[1])
+listed = {}
+for line in (kit / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+    if line:
+        digest, path = line.split("  ", 1)
+        listed[path] = digest
+def digest(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+skip = ("__pycache__", ".DS_Store")
+have = {p.relative_to(kit).as_posix() for p in kit.rglob("*") if p.is_file() and not any(s in p.parts for s in skip)}
+have.discard("SHA256SUMS")
+bad = sorted(p for p in listed if p not in have or digest(kit / p) != listed[p]) + sorted(have - set(listed))
+if bad:
+    sys.exit("The kit does not match SHA256SUMS (missing, changed or added): " + ", ".join(bad[:10]))
+print("checksums: %d files ok" % len(listed))
+CHECK
 mkdir -p "$DEST"
-rm -rf "$DEST/venv" "$DEST/browsers"
+# The previous install moves aside and comes back if any step below fails.
+rm -rf "$DEST/venv.old" "$DEST/browsers.old"
+restore() {
+  status=$?
+  if [ "$status" -ne 0 ]; then
+    rm -rf "$DEST/venv" "$DEST/browsers"
+    if [ -d "$DEST/venv.old" ]; then mv "$DEST/venv.old" "$DEST/venv"; fi
+    if [ -d "$DEST/browsers.old" ]; then mv "$DEST/browsers.old" "$DEST/browsers"; fi
+    echo "The install failed; the previous install, if any, is back in place." >&2
+  fi
+}
+trap restore EXIT
+if [ -d "$DEST/venv" ]; then mv "$DEST/venv" "$DEST/venv.old"; fi
+if [ -d "$DEST/browsers" ]; then mv "$DEST/browsers" "$DEST/browsers.old"; fi
 "$PY" -m venv "$DEST/venv"
 "$DEST/venv/bin/python" -m pip install --quiet --disable-pip-version-check --no-index --find-links "$KIT/wheels" \
   --require-hashes -r "$KIT/requirements.lock"
 cp -R "$KIT/browsers" "$DEST/browsers"
 "$DEST/venv/bin/python" -B "$KIT/schemantic/scripts/plate.py" smoke --expect "$(field smoke_digest)"
+rm -rf "$DEST/venv.old" "$DEST/browsers.old"
 echo "Installed in $DEST. Build a plate with:"
 echo "  $DEST/venv/bin/python $KIT/schemantic/scripts/plate.py build <spec.yaml> --out <folder>"
 """

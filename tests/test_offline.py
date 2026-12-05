@@ -72,3 +72,59 @@ def test_doctor_and_smoke_run_from_an_installed_package(tmp_path):
 def test_the_smoke_spec_is_the_example():
     assert (ROOT / "schemantic" / "smoke" / "orderplatform-toegang.yaml").read_bytes() == \
         (ROOT / "examples" / "orderplatform-toegang.yaml").read_bytes()
+
+
+def fake_kit(tmp_path, **manifest):
+    """A kit with just what install.sh reads before it installs: the manifest, the script and the checksums."""
+    import sys
+    import sysconfig
+    kit = tmp_path / "kit"
+    kit.mkdir(parents=True)
+    fields = {"python": f"{sys.version_info[0]}.{sys.version_info[1]}", "platform": sysconfig.get_platform(), "smoke_digest": "x", **manifest}
+    (kit / "manifest.json").write_text(json.dumps(fields, indent=2) + "\n", encoding="utf-8")
+    (kit / "install.sh").write_text(offline.INSTALL, encoding="utf-8")
+    offline.write_sums(kit)
+    home = tmp_path / "home"
+    for old in ("venv", "browsers"):
+        (home / old).mkdir(parents=True)
+        (home / old / "keep").write_text("the working install", encoding="utf-8")
+    return kit, home
+
+
+def install(kit, home, python):
+    import os
+    env = {**os.environ, "SCHEMANTIC_HOME": str(home), "PYTHON": str(python)}
+    return subprocess.run(["sh", str(kit / "install.sh")], capture_output=True, text=True, env=env, timeout=120)
+
+
+def test_a_failed_install_leaves_the_previous_one_in_place(tmp_path):
+    import sys
+    kit, home = fake_kit(tmp_path)
+    no_venv = tmp_path / "python-without-venv"  # a Debian python3 without python3-venv
+    no_venv.write_text(f'#!/bin/sh\n[ "$1 $2" = "-m venv" ] && {{ echo "ensurepip is not available" >&2; exit 1; }}\n'
+                       f'exec "{sys.executable}" "$@"\n', encoding="utf-8")
+    no_venv.chmod(0o755)
+    run = install(kit, home, no_venv)
+    assert run.returncode != 0 and "back in place" in run.stderr, run.stderr
+    assert (home / "venv" / "keep").exists() and (home / "browsers" / "keep").exists()
+    assert not (home / "venv.old").exists()
+
+
+def test_install_refuses_an_added_file_or_another_platform_before_touching_anything(tmp_path):
+    import sys
+    kit, home = fake_kit(tmp_path / "added")
+    (kit / "json.py").write_text("print('UNLISTED CODE RAN')\n", encoding="utf-8")
+    run = install(kit, home, sys.executable)
+    assert run.returncode != 0 and "json.py" in run.stderr and "UNLISTED" not in run.stdout + run.stderr
+    assert (home / "venv" / "keep").exists()
+    kit, home = fake_kit(tmp_path / "elsewhere", platform="plan9-sparc")
+    run = install(kit, home, sys.executable)
+    assert run.returncode != 0 and "built for plan9-sparc" in run.stderr and (home / "venv" / "keep").exists()
+
+
+def test_verify_fails_on_an_unlisted_file(tmp_path):
+    (tmp_path / "a.txt").write_text("a", encoding="utf-8")
+    offline.write_sums(tmp_path)
+    (tmp_path / "json.py").write_text("x = 1\n", encoding="utf-8")
+    report = offline.verify(tmp_path)
+    assert not report["ok"] and report["extra"] == ["json.py"]
