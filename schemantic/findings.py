@@ -151,8 +151,9 @@ CHECKS: dict[str, Check] = {
                             "connect a card instead of its panel, or the other way round; swap the two panels so the "
                             "arrows run side by side; drop a flow the message does not need",
                             "Swap the two panels, or connect panels instead of cards, so the arrows no longer cross."),
-    "arrow-crowding": Check("layout", "three or more arrows run side by side in one gutter, a lane apart, so a finger "
-                            "cannot tell them apart (warning; they never cross, so arrow-crossing says nothing)",
+    "arrow-crowding": Check("layout", "three or more arrows run side by side in one gutter, a lane apart, or in a chain "
+                            "(one beside the next) within two lanes, so a finger cannot tell them apart (warning; they never "
+                            "cross, so arrow-crossing says nothing)",
                             "put the panels the arrows join in one row; give a tall panel `card_columns: 2` so its cards "
                             "line up with their neighbours; turn a card every route must reach into a panel subtitle; or "
                             "end an arrow on its panel instead of a card",
@@ -235,8 +236,10 @@ def readiness(report: dict) -> dict:
             open_.setdefault(w["check"], []).append(w["id"])
     if open_:
         named = "; ".join(f"{check} on {', '.join(dict.fromkeys(ids))}" for check, ids in open_.items())
+        shown = [c["path"] for c in report.get("review") or []]
+        crops = f" Either way, open the review crops before delivering: {' '.join(shown)}" if shown else ""
         return {"ready": False, "next": f"Not ready to deliver: fix {named}; or, if one cannot be fixed in the spec, tell the "
-                                        "user in your reply which one stays and why."}
+                                        f"user in your reply which one stays and why.{crops}"}
     if report.get("review"):
         # Eval agents read the overview and delivered; at that size a note is a blur. Name the images to open.
         rest = [c["path"] for c in report["review"][1:]]

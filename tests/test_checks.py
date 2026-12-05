@@ -16,6 +16,7 @@ BASE = sp.load_spec(ROOT / "examples" / "orderplatform-toegang.yaml")
 LAYERS = sp.load_spec(ROOT / "examples" / "ontwikkelplatform-lagen.yaml")
 SKIP = sp.load_spec(ROOT / "tests" / "fixtures" / "skip-connection.yaml")  # its skip arrow must cross a down arrow
 CROWDED = sp.load_spec(ROOT / "tests" / "fixtures" / "lint" / "crowded-gutter.yaml")  # a judged-fail eval plate
+CHAINED = sp.load_spec(ROOT / "tests" / "fixtures" / "lint" / "chained-gutter.yaml")  # another, crowded as a chain
 ROADMAP = sp.load_spec(ROOT / "examples" / "portal-roadmap.yaml")
 BEFORE_AFTER = sp.load_spec(ROOT / "examples" / "invoicing-before-after.yaml")
 
@@ -123,6 +124,13 @@ def test_layout_check_triggers(check, tmp_path):
     found = report["errors"] + report["warnings"]
     assert check in {f["check"] for f in found}, [f["check"] for f in found]
     assert all(line["hint"] for line in report["summary"])  # every check's hint, once
+
+
+def test_routes_that_crowd_a_gutter_as_a_chain_are_found(tmp_path):
+    """No stretch has all three side by side, yet the judge saw three lines in one gap: C beside 3, then 5 beside 3."""
+    report = pipeline.build(write(tmp_path, CHAINED, "chain"), tmp_path, deliver=False)
+    crowding = [w for w in report["warnings"] if w["check"] == "arrow-crowding"]
+    assert len(crowding) == 1 and all(a in crowding[0]["detail"] for a in ("airflow -> bronze", "flink -> bronze", "dbt -> gold"))
 
 
 def test_yaml_triggers(tmp_path):
@@ -604,6 +612,8 @@ def test_the_report_opens_with_whether_the_plate_may_be_delivered():
     assert "review" in findings.readiness(dict(clean, review=[{"path": "x.png"}]))["next"]
     sheets = findings.readiness(dict(clean, review=[{"path": "o.png"}, {"path": "/w/s1.png"}, {"path": "/w/s2.png"}]))["next"]
     assert "these 2 images" in sheets and "/w/s1.png /w/s2.png" in sheets  # named, so none is skipped
+    # A warning kept for a reason still leaves crops to read: in an eval round, every run that kept one skipped them
+    assert "crop" in findings.readiness(dict(holes, review=[{"path": "x.png"}]))["next"]
 
 
 def test_a_build_report_starts_with_ready_and_next(tmp_path):

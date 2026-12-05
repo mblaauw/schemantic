@@ -138,6 +138,45 @@ hedges, groups and manual work. `review.md` changed with them (questions 2, 5 an
 the new text before it is compared. What an agent does with a warning is not measured here: the build file now records the
 warnings a plate is delivered with, and `run_all.py` counts them.
 
+### Less to read, one command (5 December, later)
+
+After the agent-experience changes: SKILL.md rewritten (about 4,000 words before the first spec instead of 11,300),
+findings with line and name, review crops on sheets, the doctor's one command. `1-notes-nl`, three runs per model,
+judged blind, beside the Sonnet round earlier the same day:
+
+| | Sonnet before | Sonnet after | Haiku after |
+| --- | --- | --- | --- |
+| Tool calls per run | 18 (14 to 23) | 15 (12 to 18) | 20 (14 to 25) |
+| Minutes per run | 3.0 | 1.7 | 3.9 |
+| Warnings left per run | 0.67 | 0 | 1.67 (void 4, orphan 1) |
+| Judged pass | 1/3 | 0/3 | 0/3 |
+| Defects per plate | 2.33 | 2.67 | 3.33 |
+
+The runs are cheaper and end clean; the plates are judged no better, and at three runs the difference is noise. Every
+Haiku run finished, with a plate and no errors. Two kinds of defect remain: holes (cards stretched to their row's height
+with an empty lower half, a tall panel leaving its neighbours short) and claims the sources do not make (a report request
+turned into an open question, an arrow between two cards the notes never join). Two things changed after this round and
+are not measured yet: on a clean build, `next` now names the review images to open (all three Sonnet runs read only the
+overview), and a short panel's `void` names the panel that sets its row's height and what to change in it.
+
+### Warnings at delivery (5 December)
+
+A small round for issues #53 and #54, after the build report opened with `ready` and `next` and SKILL.md said what to do
+with a warning that stays: `1-notes-nl`, Sonnet 5.5, three runs, judged blind. Set beside the run of the same case on
+`main` at 592baf3, before those changes:
+
+| | Before (1 run) | After (3 runs) |
+| --- | --- | --- |
+| Warnings left per run | 2 (void 2) | 0.67 (void 1 on each of 2 runs) |
+| Judged pass | 0/1 | 1/3 |
+
+All three runs read the build's first lines, and the two that kept a `void` said in their reply which one and why. None read
+every crop: the `next` line asked for the crops only on a ready plate, so a run that kept a warning was never told; it now
+is. One plate was faulted for three routes running together in one gutter, and `arrow-crowding` was quiet, because no
+stretch had all three side by side: C ran beside 3 at the top, 5 beside 3 lower down. The check now finds such a chain.
+Replayed on the five judged plates of both rounds, it fires on two, and on both the judge named the same arrows (once as a
+path defect); it is quiet on the other three. Three runs is a direction, not a measurement.
+
 ### Corrections
 
 `evals/corrections.py`: a delivered plate, one sentence from the user, graded by code. Six cases, two models, two runs each.

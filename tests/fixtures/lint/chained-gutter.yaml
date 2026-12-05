@@ -1,0 +1,80 @@
+# A plate from eval case 1-notes-nl (Sonnet, judged fail): routes C, 3 and 5 crowd the gutter between Inname and
+# Lakehouse as a chain; C beside 3 at the top, 5 beside 3 lower down, never all three at once.
+brief:
+  message: "Kassa's en webshop landen in Bronze; analisten gebruiken alleen Gold."
+  reader: "Datateam en stakeholders: hoe data van winkel en webshop bij de rapportage komt, en wat nog openstaat"
+  why: "column-flow: de vraag is hoe data van bron naar rapport komt"
+  left_out: ["Namen van de aanwezigen: geen architectuur", "Schema's per domein in Gold staan in de notitie van Gold, niet als eigen kaarten"]
+  assumptions: ["Airflow haalt de exports van de SFTP-server en dbt leest Bronze: de notulen zeggen het niet letterlijk (pijlen gestippeld)"]
+sources:
+  - {id: notes, kind: notes, ref: "Overleg datateam, 14 mei"}
+
+canvas: {size: landscape-4x3, lang: nl}
+topic: "Dataplatform winkels en webshop"
+title: "Kassa en webshop landen in Bronze; analisten gebruiken alleen Gold"
+subtitle: "Exports en events gaan naar Bronze, dbt bouwt Gold, Power BI leest Gold"
+
+archetype: column-flow
+
+layout:
+  areas:
+    - "bron inname lakehouse"
+    - "bron gebruik gebruik"
+
+panels:
+  - id: bron
+    title: "Bronnen"
+    role: external
+    assumed: "de notulen zeggen niet wie de bronnen beheert"
+    cards:
+      - {id: webshop, icon: shopping-cart, name: "Webshop", note: "bestellingen realtime als events", refs: ["notes: De webshop stuurt bestellingen realtime als events naar Kafka"]}
+      - {id: kassa, icon: cash-register, name: "Kassasystemen", note: "40 winkels, nachtelijke export", refs: ["notes: De kassasystemen in de 40 winkels sturen elke nacht een export"]}
+  - id: inname
+    title: "Inname"
+    role: platform
+    assumed: "de notulen zeggen niet wie dit beheert"
+    cards:
+      - {id: kafka, icon: topology-star, name: "Kafka", refs: ["notes: realtime als events naar Kafka"]}
+      - {id: flink, icon: bolt, name: "Flink", note: "streaming-job voor Kafka-events", refs: ["notes: streaming-job (Flink)"]}
+      - {id: sftp, icon: server, name: "SFTP-server", note: "ontvangt de exports; blijft voorlopig", refs: ["notes: export naar de SFTP-server. Dat blijft voorlopig zo"]}
+      - {id: airflow, icon: wind, name: "Airflow", note: "ingest-job haalt de kassa-exports op", refs: ["notes: Een ingest-job in Airflow haalt de kassa-exports op"]}
+    chips:
+      - {kind: warning, text: "Nachtelijke exports houden, of kassa's ook events naar Kafka laten sturen?", refs: ["notes: blijven de nachtelijke kassa-exports, of moeten de kassa's ook events naar Kafka sturen"]}
+  - id: lakehouse
+    title: "Lakehouse"
+    role: data
+    cards:
+      - {id: bronze, icon: database, name: "Bronze", note: "ruwe data van kassa en webshop", refs: ["notes: in de Bronze-laag van het lakehouse"]}
+      - {id: dbt, icon: hammer, name: "dbt", note: "bouwt Silver en Gold", refs: ["notes: dbt bouwt Silver en Gold"]}
+      - {id: silver, icon: database, name: "Silver", note: "geen rapporten op bouwen", refs: ["notes: niemand bouwt rapporten op Silver"]}
+      - {id: gold, icon: database, name: "Gold", note: "schema per domein: verkoop, voorraad, klanten", refs: ["notes: Gold heeft per domein een schema: verkoop, voorraad, klanten"]}
+  - id: gebruik
+    title: "Gebruik"
+    role: platform
+    assumed: "de notulen zeggen niet wie Power BI en de rapportage beheert"
+    cards:
+      - {id: powerbi, icon: chart-bar, name: "Power BI", note: "analisten werken hier, alleen op Gold", refs: ["notes: Analisten gebruiken alleen Gold, via Power BI"]}
+      - {id: voorraad, icon: report, name: "Voorraadrapportage", note: "dagelijks per winkel, uit Gold", refs: ["notes: dagelijkse voorraadrapportage per winkel; die komt uit Gold"]}
+
+flows_mean: data
+flows:
+  - {from: kassa, to: sftp, refs: ["notes: sturen elke nacht een export naar de SFTP-server"]}
+  - {from: webshop, to: kafka, refs: ["notes: stuurt bestellingen realtime als events naar Kafka"]}
+  - {from: sftp, to: airflow, assumed: "Airflow haalt de exports op; de notulen noemen de SFTP-server daar niet"}
+  - {from: kafka, to: flink, refs: ["notes: Kafka-events gaan via een streaming-job (Flink)"]}
+  - {from: airflow, to: bronze, refs: ["notes: zet ze in de Bronze-laag"]}
+  - {from: flink, to: bronze, refs: ["notes: ook naar Bronze"]}
+  - {from: bronze, to: dbt, assumed: "dbt bouwt Silver en Gold; de bron wordt niet genoemd"}
+  - {from: dbt, to: silver, refs: ["notes: dbt bouwt Silver en Gold"]}
+  - {from: dbt, to: gold, refs: ["notes: dbt bouwt Silver en Gold"]}
+  - {from: gold, to: powerbi, refs: ["notes: Analisten gebruiken alleen Gold, via Power BI"]}
+  - {from: gold, to: voorraad, refs: ["notes: die komt uit Gold"]}
+stories:
+  - {name: "Van kassa naar Power BI", path: [kassa, sftp, airflow, bronze, dbt, gold, powerbi], draw: true}
+  - {name: "Van webshop naar Bronze", path: [webshop, kafka, flink, bronze], draw: true}
+
+footer:
+  principles:
+    - "Niemand bouwt rapporten op Silver; analisten gebruiken alleen Gold."
+    - "Alle pipelines staan in Git en gaan via CI naar productie; handmatige wijzigingen in productie zijn niet toegestaan."
+  open_questions: {from_chips: true}
