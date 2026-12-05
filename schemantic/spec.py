@@ -152,6 +152,7 @@ def layout_errors(spec: dict, arche: archetypes.Archetype) -> list[dict]:
         out.append(finding("layout", n, "panel is placed more than once in layout"))
     for p in card_panels(spec):  # a placement key this layout does not read would still move the card
         refused = arche.card_keys if p["id"] != "footer.context" else frozenset()
+        verdicts = p["id"] != "footer.context" and arche.panel_defaults(spec, p).get("verdicts")
         for i, c in enumerate(p.get("cards", [])):
             stray = sorted({"col", "row", "span"} & set(c) - refused)
             if stray:
@@ -159,6 +160,9 @@ def layout_errors(spec: dict, arche: archetypes.Archetype) -> list[dict]:
                 where = "in the footer" if p["id"] == "footer.context" else f"on a {spec['archetype']}"
                 out.append(finding("layout", card_id(p, i, c), f"{keys} does not place a card {where}, which places its "
                                    "cards itself: drop it"))
+            if c.get("decides") and not verdicts:
+                out.append(finding("layout", card_id(p, i, c), "`decides` marks a verdict that settles the choice; only a "
+                                   "comparison's criteria have verdicts"))
     out += arche.validate(spec)
     if out:
         return out

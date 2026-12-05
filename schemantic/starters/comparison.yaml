@@ -6,6 +6,7 @@ layout:
   criteria: [first, second]                             # one row per criterion, top first
 
 # One card per option per criterion; `col` says which option. The icon is the verdict: circle-check, alert-triangle, circle-x.
+# `decides: true` marks a verdict that settles the choice (one that rules an option out).
 panels:
   - id: first
     title: "TODO: a criterion (1)"

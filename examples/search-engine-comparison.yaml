@@ -29,7 +29,7 @@ panels:
     role: data
     cards:
       - {icon: circle-check, name: "None", note: "already runs", col: 1, refs: ["review: effort"]}
-      - {icon: circle-x, name: "High", note: "one engineer, on call", col: 2, refs: ["review: effort"]}
+      - {icon: circle-x, name: "High", note: "one engineer, on call", col: 2, decides: true, refs: ["review: effort"]}
       - {icon: circle-check, name: "Low", note: "an integration, then upgrades", col: 3, refs: ["review: effort"]}
   - id: cost
     title: "Yearly cost"
@@ -42,7 +42,7 @@ panels:
     title: "Biggest risk"
     role: data
     cards:
-      - {icon: circle-x, name: "Slow pages", note: "search loads the order database", col: 1, refs: ["review: risk"]}
+      - {icon: circle-x, name: "Slow pages", note: "search loads the order database", col: 1, decides: true, refs: ["review: risk"]}
       - {icon: alert-triangle, name: "Key person", note: "one engineer knows it", col: 2, refs: ["review: risk"]}
       - {icon: alert-triangle, name: "Lock-in", note: "export is possible, a rewrite is not", col: 3, refs: ["review: risk"]}
 footer:

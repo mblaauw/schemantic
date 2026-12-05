@@ -236,9 +236,13 @@ layout:
 ```
 
 - Every criterion has one card per option; `col` names the option. The name is the verdict, the note the reason.
-- The icon carries the verdict: `circle-check`, `alert-triangle`, `circle-x`. A verdict is a judgement, so the legend says
-  whose: yours ("our reading of the sources") unless the sources give the verdicts themselves, and then you say so with
-  `verdicts: "The review board's verdict"`. Panel colours mean nothing here and stay out of the legend.
+- The icon carries the verdict: `circle-check` meets it, `alert-triangle` meets it with a catch, `circle-x` falls short;
+  the legend lists each one used. A verdict is a judgement, so the legend also says whose: yours ("our reading of the
+  sources") unless the sources give the verdicts themselves, and then you say so with
+  `verdicts: "The review board's verdicts"`. Panel colours mean nothing here and stay out of the legend.
+- `decides: true` on a card marks the verdict that settles the choice, such as the one that rules an option out: an
+  outline in the verdict's colour, and a legend entry. Mark the one or two cells the argument turns on, not every ✗.
+- The criteria sit close together, as rows of one table: no arrow runs between them.
 - Nothing decided yet? Leave out `pick`, and put the choice in a flag: the plate still shows the trade-off.
 - Example: `examples/search-engine-comparison.yaml`.
 

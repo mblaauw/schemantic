@@ -49,7 +49,11 @@ legend:
   status_removed: "Removed in this phase"
   status_assumed: "Assumed: the sources do not say so"
   focus: "The point of this plate"
-  verdict: "Verdict: our reading of the sources"
+  verdict: "Verdicts are our reading of the sources"
+  verdict_good: "Meets it"
+  verdict_mixed: "Meets it, with a catch"
+  verdict_bad: "Falls short"
+  decides: "Settles the choice"
 status:
   assumed: "assumed"
   start: "start"

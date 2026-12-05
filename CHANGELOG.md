@@ -23,6 +23,10 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 - A `hierarchy` marks a line of its tree as assumed: `layout.assumed: {<panel>: <why>}` draws the line to that panel's parent
   amber and dashed. The tree's arrows follow from `children`, so until now a reporting line the sources only suggest could be
   admitted in the brief alone; two hierarchy plates in the last eval were faulted for it.
+- A `comparison` argues its case: its criteria sit 12 px apart as rows of one table (they were spaced for arrows a
+  comparison never draws), the legend says what each verdict icon means, and `decides: true` outlines the verdict that
+  settles the choice in that verdict's colour, with a legend entry. On a fixed-height canvas the spare height now goes
+  above and under the footer, not between the criteria.
 - A `comparison` says in its legend whose verdicts its icons give: "our reading of the sources", or `layout.verdicts` when
   the sources rate the options themselves. Half the comparison plates in the last eval were faulted for drawing their own
   reading as fact, admitted only in the brief.
