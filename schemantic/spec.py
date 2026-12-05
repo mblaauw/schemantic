@@ -612,9 +612,27 @@ def source_quotes(spec: dict, base: Path) -> list[dict]:
     return out
 
 
+# Schema complaints about a value that leave the spec's shape intact: the semantic checks can still run beside them.
+LEAF = frozenset({"maxLength", "minLength", "maxItems", "minItems", "enum", "pattern", "additionalProperties", "propertyNames",
+                  "maximum", "minimum", "const", "format"})
+
+
 def check(spec: dict, theme_css: str = "") -> list[dict]:
-    """Schema first; semantic checks only on a spec that has the right shape."""
-    return schema_errors(spec) or placeholders(spec) + semantic_errors(spec, theme_css)
+    """Schema first. When every schema finding is about a value (too long, a typo, a key too many), the semantic checks
+    run too, so one build names every mistake instead of one kind per round; a spec of the wrong shape stops at the
+    schema."""
+    found = schema_errors(spec)
+    if not found:
+        return placeholders(spec) + semantic_errors(spec, theme_css)
+    validator = jsonschema.Draft202012Validator(schema())
+    if any(e.validator not in LEAF for e in validator.iter_errors(spec)):
+        return found
+    try:
+        more = semantic_errors(spec, theme_css)
+    except Exception:  # noqa: BLE001 - a value the schema refused can still trip a check; the schema findings stand
+        return found
+    seen = {(f["check"], f["id"], f["detail"]) for f in found}
+    return found + [f for f in more if (f["check"], f["id"], f["detail"]) not in seen]
 
 
 # Characters outside XML 1.0's Char production: an SVG cannot carry them. Text pasted from PDFs and Word brings them.

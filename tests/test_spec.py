@@ -640,3 +640,16 @@ def test_a_schema_finding_gives_the_limit_and_the_nearest_key(example):
     many = sp.load_spec(ROOT / "examples" / "orderplatform-toegang.yaml")
     many["subtitle"] = None
     assert len(" ".join(e["detail"] for e in errors(many))) < 200
+
+
+def test_one_build_names_every_mistake_when_the_shape_is_right(example):
+    """A schema finding about a value (too long, a typo, a key too many) no longer hides the semantic ones: four
+    mistakes took two rounds."""
+    example["title"] = "x" * 130
+    example["flows"][1]["to"] = "gatewax"
+    found = sp.check(example)
+    assert {f["check"] for f in found} == {"schema", "flow"}
+    example["panels"][0].pop("role")  # a required key gone: the shape is wrong, so the schema speaks alone
+    assert {f["check"] for f in sp.check(example)} == {"schema"}
+    example["archetype"] = "no-such-layout"
+    assert {f["check"] for f in sp.check(example)} == {"schema"}

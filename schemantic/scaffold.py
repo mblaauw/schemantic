@@ -46,4 +46,4 @@ def new(archetype: str, path: str | Path, lang: str = "en") -> dict:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return {"errors": [], "path": str(path), "archetype": archetype, "todo": len(placeholders(yaml.safe_load(text))),
-            "next": f"replace every TODO with what the sources say, then build: schemantic build {path}"}
+            "next": f"Replace every TODO: with what the sources say (none may be left), then build {path} with --review"}
