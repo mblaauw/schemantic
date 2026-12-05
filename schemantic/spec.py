@@ -560,6 +560,32 @@ def quote_found(quote: str, source: Path, texts: list[str]) -> bool:
     return any(all(part in f" {text} " for part in parts) for text in texts)
 
 
+def nearest_line(quote: str, source: Path) -> str:
+    """The line of the source closest to a quote that is not in it, to paste instead: most of the quote's words, in
+    a line of about its length. '' when no line shares half of them. Read only for a quote that failed."""
+    words = set(plain(quote).split())
+    if len(words) < 2:
+        return ""
+    files = [source] if source.is_file() else sorted(f for f in source.rglob("*") if f.is_file() and not f.is_symlink())[:SOURCE_FILES_MAX]
+    best, where = 0.0, ""
+    for f in files:
+        try:
+            if f.stat().st_size >= QUOTE_FILE_MAX:
+                continue
+            lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        for n, line in enumerate(lines, 1):
+            have = set(plain(line).split())
+            if not have:
+                continue
+            score = len(words & have) / len(words) - 0.002 * abs(len(have) - len(words))
+            if score > best:
+                name = f.name if source.is_file() else f.relative_to(source).as_posix()
+                best, where = score, f'"{line.strip()[:140]}" ({name}:{n})'
+    return where if best >= 0.5 else ""
+
+
 def source_quotes(spec: dict, base: Path) -> list[dict]:
     """A source with a `path` can be read, so a ref that quotes it can be checked: the words must be there."""
     sources = {s["id"]: base / s["path"] for s in spec.get("sources", []) if s.get("path")}
@@ -579,7 +605,9 @@ def source_quotes(spec: dict, base: Path) -> list[dict]:
             sid, _, quote = ref.partition(":")
             sid = sid.strip()
             if sid in texts and not quote_found(quote, sources[sid], texts[sid]):
-                out.append(finding("traceability", where, f"{what}: '{quote.strip()}' is not in source '{sid}'", level="warning",
+                near = nearest_line(quote, sources[sid])
+                out.append(finding("traceability", where, f"{what}: '{quote.strip()}' is not in source '{sid}'"
+                                   + (f"; nearest line: {near}" if near else ""), level="warning",
                                    hint="Quote the source word for word; if it does not say this, mark it `assumed` with why, or drop it."))
     return out
 

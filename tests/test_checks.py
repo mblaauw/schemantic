@@ -277,6 +277,17 @@ def test_a_quote_must_be_in_the_source_it_names(tmp_path):
     assert found() == ["sources/notes"]
 
 
+def test_a_quote_not_in_the_source_comes_with_the_nearest_line(tmp_path):
+    (tmp_path / "notulen.md").write_text("# Overleg\n\nEen ingest-job in Airflow haalt elke nacht de kassa-exports op.\nVerder niets.\n",
+                                         encoding="utf-8")
+    spec = traced(path="notulen.md")
+    spec["flows"][0]["refs"] = ["notes: Airflow haalt de kassa-exports op"]  # a word left out: not a quote
+    detail = sp.source_quotes(spec, tmp_path)[0]["detail"]
+    assert 'nearest line: "Een ingest-job in Airflow haalt elke nacht de kassa-exports op." (notulen.md:3)' in detail
+    spec["flows"][0]["refs"] = ["notes: something else entirely"]
+    assert "nearest" not in sp.source_quotes(spec, tmp_path)[0]["detail"]
+
+
 def test_a_ref_into_a_folder_may_name_a_file(tmp_path):
     (tmp_path / "repo").mkdir()
     (tmp_path / "repo" / "compose.yml").write_text("services: {api: {}}\n", encoding="utf-8")
