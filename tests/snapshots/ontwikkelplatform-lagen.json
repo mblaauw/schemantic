@@ -10,229 +10,229 @@
    40,
    152,
    1560,
-   952
+   960
   ],
   "experience": [
    376,
    152,
    1224,
-   308
+   310
   ],
   "experience.card0": [
    390,
    222,
    588,
-   294
+   296
   ],
   "experience.card1": [
    596,
    222,
    796,
-   294
+   296
   ],
   "experience.card2": [
    804,
    222,
    1004,
-   294
+   296
   ],
   "experience.card3": [
    1012,
    222,
    1210,
-   294
+   296
   ],
   "delivery": [
    376,
-   352,
+   354,
    1224,
-   508
+   512
   ],
   "delivery.card0": [
    390,
-   422,
+   424,
    588,
-   494
+   498
   ],
   "delivery.card1": [
    596,
-   422,
+   424,
    796,
-   494
+   498
   ],
   "delivery.card2": [
    804,
-   422,
+   424,
    1004,
-   494
+   498
   ],
   "delivery.card3": [
    1012,
-   422,
+   424,
    1210,
-   494
+   498
   ],
   "runtime": [
    376,
-   552,
+   556,
    1224,
-   708
+   714
   ],
   "admission": [
    390,
-   622,
+   626,
    588,
-   694
+   700
   ],
   "runtime.card1": [
    596,
-   622,
+   626,
    796,
-   694
+   700
   ],
   "runtime.card2": [
    804,
-   622,
+   626,
    1004,
-   694
+   700
   ],
   "runtime.card3": [
    1012,
-   622,
+   626,
    1210,
-   694
+   700
   ],
   "infra": [
    376,
-   752,
+   758,
    1224,
-   952
+   960
   ],
   "infra.card0": [
    390,
-   822,
+   828,
    588,
-   894
+   902
   ],
   "infra.card1": [
    596,
-   822,
+   828,
    796,
-   894
+   902
   ],
   "infra.card2": [
    804,
-   822,
+   828,
    1004,
-   894
+   902
   ],
   "infra.card3": [
    1012,
-   822,
+   828,
    1210,
-   894
+   902
   ],
   "infra.chip0": [
    390,
-   904,
+   912,
    1210,
-   940
+   948
   ],
   "security": [
    40,
    152,
    328,
-   952
+   960
   ],
   "security.card0": [
    54,
    222,
    316,
-   348
+   352
   ],
   "security.card1": [
    54,
-   422,
+   424,
    316,
-   512
+   518
   ],
   "policy": [
    54,
-   622,
+   626,
    316,
-   712
+   718
   ],
   "security.card3": [
    54,
-   720,
+   726,
    316,
-   846
+   856
   ],
   "security.chip0": [
    54,
-   904,
+   894,
    316,
-   940
+   948
   ],
   "observability": [
    1272,
    152,
    1560,
-   952
+   960
   ],
   "observability.card0": [
    1284,
    222,
    1548,
-   296
+   298
   ],
   "observability.card1": [
    1284,
-   422,
+   424,
    1548,
-   512
+   518
   ],
   "observability.card2": [
    1284,
-   622,
+   626,
    1548,
-   694
+   700
   ],
   "observability.card3": [
    1284,
-   822,
+   828,
    1548,
-   878
+   884
   ],
   "observability.chip0": [
    1284,
-   904,
+   912,
    1548,
-   940
+   948
   ],
   "footer": [
    40,
-   970,
+   978,
    1560,
-   1080
+   1090
   ],
   "footer.principles": [
    40,
-   970,
+   978,
    876,
-   1052
+   1062
   ],
   "footer.open_questions": [
    904,
-   970,
+   978,
    1560,
-   1014
+   1022
   ],
   "footer.legend": [
    40,
-   1062,
+   1072,
    1560,
-   1080
+   1090
   ]
  },
  "text": [
@@ -268,12 +268,12 @@
   ],
   [
    432,
-   262,
+   264,
    "één ingang voor alle"
   ],
   [
    432,
-   280,
+   282,
    "teams"
   ],
   [
@@ -283,12 +283,12 @@
   ],
   [
    640,
-   262,
+   264,
    "eigenaar en status per"
   ],
   [
    640,
-   280,
+   282,
    "service"
   ],
   [
@@ -298,12 +298,12 @@
   ],
   [
    848,
-   262,
+   264,
    "templates voor een"
   ],
   [
    848,
-   280,
+   282,
    "nieuwe service"
   ],
   [
@@ -313,207 +313,212 @@
   ],
   [
    1054,
-   262,
+   264,
    "naast de code, in de"
   ],
   [
    1054,
-   280,
+   282,
    "portal"
   ],
   [
    390,
-   378,
+   380,
    "Delivery"
   ],
   [
    390,
-   396,
+   398,
    "Van commit naar een gedeployde release"
   ],
   [
    432,
-   446,
+   448,
    "CI pipelines"
   ],
   [
    432,
-   462,
-   "build en test per commit"
+   466,
+   "build en test per"
+  ],
+  [
+   432,
+   484,
+   "commit"
   ],
   [
    640,
-   446,
+   448,
    "Artifact registry"
   ],
   [
    640,
-   462,
+   466,
    "images en packages,"
   ],
   [
    640,
-   480,
+   484,
    "gesigneerd"
   ],
   [
    848,
-   446,
+   448,
    "GitOps"
   ],
   [
    848,
-   462,
+   466,
    "gewenste staat staat in"
   ],
   [
    848,
-   480,
+   484,
    "Git"
   ],
   [
    1054,
-   446,
+   448,
    "Feature flags"
   ],
   [
    1054,
-   462,
+   466,
    "uitrol los van deploy"
   ],
   [
    390,
-   578,
+   582,
    "Runtime"
   ],
   [
    390,
-   596,
+   600,
    "Waar de services draaien"
   ],
   [
    432,
-   646,
+   650,
    "Admission control"
   ],
   [
    432,
-   662,
+   668,
    "weigert wat niet aan"
   ],
   [
    432,
-   680,
+   686,
    "policy voldoet"
   ],
   [
    640,
-   646,
+   650,
    "Kubernetes clusters"
   ],
   [
    640,
-   662,
+   668,
    "één per omgeving"
   ],
   [
    848,
-   646,
+   650,
    "Service mesh"
   ],
   [
    848,
-   662,
+   668,
    "mTLS tussen alle"
   ],
   [
    848,
-   680,
+   686,
    "services"
   ],
   [
    1054,
-   646,
+   650,
    "Secrets"
   ],
   [
    1054,
-   662,
+   668,
    "korte levensduur, nooit"
   ],
   [
    1054,
-   680,
+   686,
    "in Git"
   ],
   [
    390,
-   778,
+   784,
    "Infrastructuur"
   ],
   [
    390,
-   796,
+   802,
    "Beheerd als code"
   ],
   [
    432,
-   846,
+   852,
    "Cloud accounts"
   ],
   [
    432,
-   862,
+   870,
    "per team en omgeving"
   ],
   [
    640,
-   846,
+   852,
    "Netwerk"
   ],
   [
    640,
-   862,
+   870,
    "private endpoints, geen"
   ],
   [
    640,
-   880,
+   888,
    "publieke IP's"
   ],
   [
    848,
-   846,
+   852,
    "Managed databases"
   ],
   [
    848,
-   862,
+   870,
    "back-ups en patches"
   ],
   [
    848,
-   880,
+   888,
    "door de provider"
   ],
   [
    1054,
-   846,
+   852,
    "Object storage"
   ],
   [
    1054,
-   862,
+   870,
    "buckets per domein"
   ],
   [
    404,
-   926,
+   934,
    "V1"
   ],
   [
    430,
-   926,
+   934,
    "Eén cloud account per team, of per team en omgeving?"
   ],
   [
@@ -528,103 +533,108 @@
   ],
   [
    96,
-   262,
+   264,
    "SSO voor mensen en pipelines"
   ],
   [
    106,
-   280,
+   282,
    "workload identity in plaats van"
   ],
   [
    106,
-   298,
+   302,
    "keys"
   ],
   [
    106,
-   316,
+   320,
    "rollen per team, beheerd in de"
   ],
   [
    106,
-   334,
+   338,
    "portal"
   ],
   [
    96,
-   446,
+   448,
    "Scanning"
   ],
   [
    96,
-   462,
+   466,
    "images en dependencies"
   ],
   [
    106,
-   480,
+   484,
    "blokkeert bij kritieke CVE's"
   ],
   [
    106,
-   498,
+   502,
    "een SBOM per image"
   ],
   [
    96,
-   646,
+   650,
    "Policy as code"
   ],
   [
    96,
-   662,
+   668,
    "regels in Git"
   ],
   [
    106,
-   680,
+   686,
    "getest in CI, net als code"
   ],
   [
    106,
-   698,
+   704,
    "afgedwongen bij admission"
   ],
   [
    96,
-   744,
+   750,
    "Pentests"
   ],
   [
    96,
-   760,
+   768,
    "twee keer per jaar, door een"
   ],
   [
    96,
-   778,
+   786,
    "externe partij"
   ],
   [
    106,
-   796,
+   804,
    "bevindingen worden tickets bij"
   ],
   [
    106,
-   814,
+   822,
    "het team"
   ],
   [
    106,
-   830,
+   840,
    "hertest binnen een maand"
   ],
   [
    90,
-   924,
-   "Uitzonderingen via een pull request"
+   916,
+   "Uitzonderingen via een pull"
+  ],
+  [
+   90,
+   934,
+   "request"
   ],
   [
    1284,
@@ -638,147 +648,147 @@
   ],
   [
    1328,
-   262,
+   264,
    "naar het team dat eigenaar is"
   ],
   [
    1338,
-   280,
+   282,
    "routing via de service catalog"
   ],
   [
    1328,
-   446,
+   448,
    "Metrics"
   ],
   [
    1328,
-   462,
+   466,
    "SLO's per service"
   ],
   [
    1338,
-   480,
+   484,
    "een op error budget houdt de"
   ],
   [
    1338,
-   498,
+   502,
    "deploy tegen"
   ],
   [
    1328,
-   646,
+   650,
    "Traces"
   ],
   [
    1328,
-   662,
+   668,
    "door de mesh heen"
   ],
   [
    1338,
-   680,
+   686,
    "10% sampling, fouten altijd"
   ],
   [
    1328,
-   846,
+   852,
    "Logs"
   ],
   [
    1328,
-   862,
+   870,
    "centraal, 30 dagen, met trace-id"
   ],
   [
    1322,
-   924,
+   934,
    "Golden paths leveren alerts mee"
   ],
   [
    40,
-   984,
+   992,
    "Belangrijke uitgangspunten"
   ],
   [
    50,
-   1008,
+   1018,
    "Een team komt via de portal binnen, niet via een ticket bij het platformteam."
   ],
   [
    50,
-   1028,
+   1038,
    "Alles wat draait, is gedeployed via GitOps; handmatige wijzigingen worden teruggedraaid."
   ],
   [
    50,
-   1048,
+   1058,
    "Security en observability zitten in het platform, niet in elke service apart."
   ],
   [
    904,
-   984,
+   992,
    "Open vragen"
   ],
   [
    908,
-   1010,
+   1018,
    "V1"
   ],
   [
-   930,
-   1008,
+   932,
+   1018,
    "Eén cloud account per team, of per team en omgeving?"
   ],
   [
    40,
-   1074,
+   1086,
    "Legenda"
   ],
   [
    142,
-   1074,
+   1086,
    "Platformcomponent"
   ],
   [
-   306,
-   1074,
+   312,
+   1086,
    "Data en opslag"
   ],
   [
-   444,
-   1074,
+   452,
+   1086,
    "Stuurt aan"
   ],
   [
-   556,
-   1074,
+   566,
+   1086,
    "Asynchroon: event of bericht"
   ],
   [
-   750,
-   1076,
+   766,
+   1086,
    "V1"
   ],
   [
-   774,
-   1074,
+   794,
+   1086,
    "Open keuze of frictie"
   ],
   [
-   946,
-   1074,
+   970,
+   1086,
    "Toelichting"
   ],
   [
    808,
-   334,
+   336,
    "scaffolding"
   ],
   [
    808,
-   534,
+   538,
    "uitrol via Git"
   ]
  ],
@@ -790,11 +800,11 @@
    "points": [
     [
      800,
-     314
+     316
     ],
     [
      800,
-     344
+     346
     ]
    ],
    "label": "scaffolding"
@@ -806,11 +816,11 @@
    "points": [
     [
      800,
-     514
+     518
     ],
     [
      800,
-     544
+     548
     ]
    ],
    "label": "uitrol via Git"
@@ -822,11 +832,11 @@
    "points": [
     [
      800,
-     714
+     720
     ],
     [
      800,
-     744
+     750
     ]
    ],
    "label": null
@@ -838,11 +848,11 @@
    "points": [
     [
      322,
-     658
+     664
     ],
     [
      382,
-     658
+     664
     ]
    ],
    "label": null
@@ -854,11 +864,11 @@
    "points": [
     [
      1230,
-     630
+     634
     ],
     [
      1264,
-     630
+     634
     ]
    ],
    "label": null

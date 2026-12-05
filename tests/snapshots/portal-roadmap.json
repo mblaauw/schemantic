@@ -10,7 +10,7 @@
    40,
    152,
    1560,
-   698
+   702
   ],
   "identity": [
    40,
@@ -34,7 +34,7 @@
    40,
    322,
    1560,
-   402
+   404
   ],
   "profile": [
    564,
@@ -50,9 +50,9 @@
   ],
   "mobile": [
    40,
-   446,
+   448,
    1560,
-   574
+   576
   ],
   "app": [
    906,
@@ -64,31 +64,31 @@
    224,
    526,
    1548,
-   560
+   562
   ],
   "platform": [
    40,
-   618,
+   620,
    1560,
-   698
+   702
   ],
   "platform.card0": [
    224,
-   630,
+   632,
    866,
-   686
+   688
   ],
   "platform.card1": [
    906,
-   630,
+   632,
    1206,
-   686
+   688
   ],
   "platform.card2": [
    1246,
-   630,
+   632,
    1548,
-   686
+   688
   ],
   "band.periods": [
    40,
@@ -98,27 +98,27 @@
   ],
   "footer": [
    40,
-   716,
+   720,
    1560,
-   808
+   810
   ],
   "footer.principles": [
    40,
-   716,
+   720,
    876,
-   778
+   782
   ],
   "footer.open_questions": [
    904,
-   716,
+   720,
    1560,
-   760
+   764
   ],
   "footer.legend": [
    40,
-   788,
+   792,
    1560,
-   808
+   810
   ]
  },
  "text": [
@@ -144,7 +144,7 @@
   ],
   [
    52,
-   242,
+   244,
    "One sign-in for"
   ],
   [
@@ -174,7 +174,7 @@
   ],
   [
    948,
-   248,
+   250,
    "for changes to bank details"
   ],
   [
@@ -184,12 +184,12 @@
   ],
   [
    52,
-   368,
+   370,
    "What customers no"
   ],
   [
    52,
-   384,
+   386,
    "longer phone about"
   ],
   [
@@ -199,7 +199,7 @@
   ],
   [
    608,
-   374,
+   376,
    "changed by the customer"
   ],
   [
@@ -209,17 +209,17 @@
   ],
   [
    948,
-   374,
+   376,
    "download, pay, set up a mandate"
   ],
   [
    52,
-   506,
+   508,
    "Mobile app"
   ],
   [
    52,
-   524,
+   526,
    "Replaces the old app"
   ],
   [
@@ -229,62 +229,62 @@
   ],
   [
    1022,
-   482,
+   484,
    "new"
   ],
   [
    948,
-   500,
+   502,
    "the portal's features, on the same sign-in"
   ],
   [
    238,
-   546,
+   548,
    "Q1"
   ],
   [
    264,
-   546,
+   548,
    "Build the app ourselves, or hand it to the agency?"
   ],
   [
    52,
-   654,
+   656,
    "Platform"
   ],
   [
    52,
-   672,
+   676,
    "Underneath all of it"
   ],
   [
    266,
-   654,
+   656,
    "Customer API"
   ],
   [
    266,
-   670,
+   674,
    "one source for profile and invoices"
   ],
   [
    948,
-   654,
+   656,
    "Notifications"
   ],
   [
    948,
-   670,
+   674,
    "e-mail and push from one service"
   ],
   [
    1288,
-   654,
+   656,
    "Usage dashboards"
   ],
   [
    1288,
-   670,
+   674,
    "which self-service gets used"
   ],
   [
@@ -314,102 +314,102 @@
   ],
   [
    40,
-   730,
+   732,
    "Key principles"
   ],
   [
    50,
-   756,
+   760,
    "A feature reaches the app only after it works in the portal."
   ],
   [
    50,
-   774,
+   778,
    "Every quarter ends with something a customer can use."
   ],
   [
    904,
-   730,
+   732,
    "Open questions"
   ],
   [
    908,
-   756,
+   760,
    "Q1"
   ],
   [
-   930,
-   756,
+   932,
+   760,
    "Build the app ourselves, or hand it to the agency?"
   ],
   [
    40,
-   802,
+   806,
    "Legend"
   ],
   [
    134,
-   802,
+   806,
    "Platform component"
   ],
   [
-   302,
-   802,
+   308,
+   806,
    "Data and storage"
   ],
   [
-   452,
-   802,
+   460,
+   806,
    "Comes before"
   ],
   [
-   560,
-   802,
+   572,
+   806,
    "1"
   ],
   [
-   578,
-   802,
+   592,
+   806,
    "Sign-on first, then self-service, then the app"
   ],
   [
-   864,
-   802,
+   888,
+   806,
    "new"
   ],
   [
-   900,
-   802,
+   926,
+   806,
    "New in this phase"
   ],
   [
-   1030,
-   802,
+   1058,
+   806,
    "changed"
   ],
   [
-   1090,
-   802,
+   1124,
+   806,
    "Changed in this phase"
   ],
   [
-   1244,
-   802,
+   1282,
+   806,
    "Q1"
   ],
   [
-   1268,
-   802,
+   1308,
+   806,
    "Open choice or friction"
   ],
   [
    508,
-   314,
+   316,
    "1"
   ],
   [
    848,
-   440,
+   442,
    "2"
   ]
  ],
@@ -441,7 +441,7 @@
    "points": [
     [
      848,
-     396
+     398
     ],
     [
      848,

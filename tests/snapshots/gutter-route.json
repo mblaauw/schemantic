@@ -10,31 +10,31 @@
    40,
    152,
    1560,
-   598
+   606
   ],
   "web": [
    40,
    152,
    384,
-   372
+   392
   ],
   "webapp": [
    54,
    222,
    372,
-   296
+   316
   ],
   "web.card1": [
    54,
-   304,
+   324,
    372,
-   358
+   380
   ],
   "booking": [
    432,
    152,
    776,
-   416
+   418
   ],
   "api": [
    446,
@@ -46,13 +46,13 @@
    446,
    286,
    764,
-   340
+   342
   ],
   "booking.chip0": [
    446,
-   350,
+   352,
    764,
-   402
+   406
   ],
   "data": [
    824,
@@ -70,61 +70,61 @@
    838,
    268,
    1156,
-   322
+   324
   ],
   "notify": [
    1216,
    152,
    1560,
-   324
+   328
   ],
   "notifier": [
    1230,
    204,
    1548,
-   312
+   314
   ],
   "outside": [
    40,
-   460,
+   462,
    1560,
-   598
+   606
   ],
   "clinics": [
    54,
-   530,
+   538,
    796,
-   586
+   594
   ],
   "messaging": [
    804,
-   530,
+   538,
    1548,
-   586
+   594
   ],
   "footer": [
    40,
-   616,
+   624,
    1560,
-   730
+   754
   ],
   "footer.principles": [
    40,
-   616,
+   624,
    876,
-   678
+   688
   ],
   "footer.open_questions": [
    904,
-   616,
+   624,
    1560,
-   700
+   708
   ],
   "footer.legend": [
    40,
-   710,
+   718,
    1560,
-   730
+   754
   ]
  },
  "text": [
@@ -160,32 +160,37 @@
   ],
   [
    96,
-   262,
+   264,
    "customer front end, calls the API"
   ],
   [
    106,
-   280,
-   "container image bookings/web, port 8080"
+   282,
+   "container image bookings/web, port"
+  ],
+  [
+   106,
+   302,
+   "8080"
   ],
   [
    96,
-   328,
+   348,
    "CloudFront and S3"
   ],
   [
    224,
-   328,
+   348,
    "(bookings-web)"
   ],
   [
    340,
-   326,
+   346,
    "Q1"
   ],
   [
    96,
-   344,
+   364,
    "static hosting declared in Terraform"
   ],
   [
@@ -205,7 +210,7 @@
   ],
   [
    488,
-   262,
+   264,
    "handles bookings and availability"
   ],
   [
@@ -215,22 +220,22 @@
   ],
   [
    488,
-   326,
+   328,
    "reads clinic calendars every 300 seconds"
   ],
   [
    460,
-   372,
+   374,
    "Q2"
   ],
   [
    488,
-   372,
+   374,
    "Move sync from polling to the clinics'"
   ],
   [
    488,
-   388,
+   392,
    "webhooks?"
   ],
   [
@@ -245,7 +250,7 @@
   ],
   [
    880,
-   244,
+   246,
    "joins the API and the notifier"
   ],
   [
@@ -255,7 +260,7 @@
   ],
   [
    880,
-   308,
+   310,
    "bookings; read by the API and sync"
   ],
   [
@@ -270,167 +275,167 @@
   ],
   [
    1272,
-   244,
+   246,
    "sends confirmation e-mails and SMS"
   ],
   [
    1282,
-   262,
+   264,
    "takes messages from the queue"
   ],
   [
    1282,
-   280,
+   282,
    "has no database setting in compose"
   ],
   [
    1282,
-   298,
+   300,
    "calls the messaging provider's API"
   ],
   [
    52,
-   486,
+   488,
    "Outside the team"
   ],
   [
    52,
-   504,
+   512,
    "External APIs we call"
   ],
   [
    96,
-   554,
+   562,
    "Clinic scheduling"
   ],
   [
    216,
-   554,
+   562,
    "(v2 API)"
   ],
   [
    96,
-   570,
+   580,
    "source of the clinics' calendars"
   ],
   [
    848,
-   554,
+   562,
    "Messaging provider"
   ],
   [
    848,
-   570,
+   580,
    "delivers the e-mail and SMS"
   ],
   [
    40,
-   630,
+   638,
    "Key principles"
   ],
   [
    50,
-   656,
+   664,
    "The notifier sends confirmations; the API only queues them."
   ],
   [
    50,
-   674,
+   684,
    "Sync reads clinic calendars on a timer, not on request."
   ],
   [
    904,
-   630,
+   638,
    "Open questions"
   ],
   [
    908,
-   656,
+   664,
    "Q1"
   ],
   [
-   930,
-   656,
+   932,
+   664,
    "Is the web app served from its own container or from S3 and CloudFront?"
   ],
   [
    908,
-   676,
+   684,
    "Q2"
   ],
   [
-   932,
-   676,
+   934,
+   684,
    "Move sync from polling to the clinics' webhooks?"
   ],
   [
    908,
-   696,
+   704,
    "Q3"
   ],
   [
    934,
-   696,
+   704,
    "Does the API publish and the notifier consume? Compose shows a shared queue only."
   ],
   [
    40,
-   724,
+   732,
    "Legend"
   ],
   [
    134,
-   724,
+   732,
    "Platform component"
   ],
   [
-   302,
-   724,
+   308,
+   732,
    "Data and storage"
   ],
   [
-   452,
-   724,
+   490,
+   732,
    "Clients and external systems"
   ],
   [
-   670,
-   724,
+   714,
+   732,
    "Direction of data"
   ],
   [
-   820,
-   724,
+   868,
+   732,
    "Asynchronous: event or message"
   ],
   [
-   1042,
-   724,
+   1098,
+   732,
    "1"
   ],
   [
-   1060,
-   724,
+   1118,
+   732,
    "A confirmation, from the web app to the provider"
   ],
   [
-   1370,
-   724,
+   108,
+   750,
    "Q1"
   ],
   [
-   1396,
-   724,
+   136,
+   750,
    "Open choice or friction"
   ],
   [
    408,
-   254,
+   256,
    "1"
   ],
   [
    800,
-   244,
+   246,
    "2"
   ],
   [
@@ -440,12 +445,12 @@
   ],
   [
    1388,
-   424,
+   430,
    "4"
   ],
   [
-   354,
-   428,
+   350,
+   432,
    "calendars"
   ]
  ],
@@ -473,11 +478,11 @@
    "points": [
     [
      770,
-     240
+     242
     ],
     [
      830,
-     240
+     242
     ]
    ],
    "label": null
@@ -505,11 +510,11 @@
    "points": [
     [
      1388,
-     318
+     322
     ],
     [
      1388,
-     524
+     530
     ]
    ],
    "label": null
@@ -545,11 +550,11 @@
    "points": [
     [
      770,
-     304
+     306
     ],
     [
      830,
-     304
+     306
     ]
    ],
    "label": null
@@ -561,15 +566,15 @@
    "points": [
     [
      418,
-     524
+     530
     ],
     [
      418,
-     324
+     326
     ],
     [
      438,
-     324
+     326
     ]
    ],
    "label": "calendars"

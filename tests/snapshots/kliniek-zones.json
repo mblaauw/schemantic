@@ -10,25 +10,25 @@
    40,
    152,
    1560,
-   810
+   814
   ],
   "zone.dc": [
    40,
    152,
    600,
-   794
+   802
   ],
   "zone.dmz": [
    56,
    190,
    586,
-   490
+   492
   ],
   "proxy": [
    70,
    228,
    570,
-   476
+   478
   ],
   "mtls": [
    84,
@@ -40,73 +40,73 @@
    84,
    344,
    558,
-   398
+   400
   ],
   "proxy.card2": [
    84,
-   406,
+   408,
    558,
-   462
+   464
   ],
   "zone.internal": [
    56,
-   506,
+   508,
    586,
-   778
+   786
   ],
   "ehr": [
    70,
-   544,
+   546,
    296,
-   764
+   772
   ],
   "patient_records": [
    84,
-   614,
+   620,
    284,
-   670
+   676
   ],
   "ehr.card1": [
    84,
-   678,
+   684,
    284,
-   750
+   758
   ],
   "records": [
    344,
-   544,
+   546,
    570,
-   764
+   772
   ],
   "records.card0": [
    358,
-   596,
+   598,
    558,
-   668
+   672
   ],
   "records.card1": [
    358,
-   676,
+   680,
    558,
-   748
+   754
   ],
   "zone.cloud": [
    648,
    152,
    1208,
-   810
+   814
   ],
   "zone.cluster": [
    664,
    190,
    1194,
-   794
+   798
   ],
   "zone.portal-ns": [
    678,
    228,
    1178,
-   464
+   466
   ],
   "portal": [
    694,
@@ -124,37 +124,37 @@
    706,
    382,
    1150,
-   436
+   438
   ],
   "zone.integration-ns": [
    678,
-   480,
+   482,
    1178,
-   780
+   784
   ],
   "integration": [
    694,
-   518,
+   520,
    1164,
-   764
+   768
   ],
   "records_api": [
    706,
    572,
    1150,
-   626
+   628
   ],
   "integration.card1": [
    706,
-   634,
+   636,
    1150,
-   690
+   692
   ],
   "integration.chip0": [
    706,
-   700,
+   702,
    1150,
-   752
+   756
   ],
   "patients": [
    1256,
@@ -172,37 +172,37 @@
    1256,
    564,
    1560,
-   686
+   690
   ],
   "insurers.card0": [
    1270,
-   616,
+   620,
    1548,
-   672
+   676
   ],
   "footer": [
    40,
-   828,
+   832,
    1560,
-   936
+   940
   ],
   "footer.principles": [
    40,
-   828,
+   832,
    876,
-   890
+   896
   ],
   "footer.open_questions": [
    904,
-   828,
+   832,
    1560,
-   872
+   876
   ],
   "footer.legend": [
    40,
-   900,
+   906,
    1560,
-   936
+   940
   ]
  },
  "text": [
@@ -227,7 +227,7 @@
    "on-premises"
   ],
   [
-   130,
+   136,
    176,
    "Clinic datacentre"
   ],
@@ -237,7 +237,7 @@
    "network"
   ],
   [
-   122,
+   126,
    214,
    "DMZ"
   ],
@@ -253,7 +253,7 @@
   ],
   [
    126,
-   320,
+   322,
    "only the integration API may connect"
   ],
   [
@@ -263,97 +263,97 @@
   ],
   [
    126,
-   384,
+   386,
    "kept for one year"
   ],
   [
    126,
-   430,
+   432,
    "Allow list"
   ],
   [
    126,
-   448,
+   450,
    "only the cloud's outbound addresses"
   ],
   [
    70,
-   532,
+   534,
    "network"
   ],
   [
-   122,
-   532,
+   126,
+   534,
    "Internal network"
   ],
   [
    84,
-   570,
+   572,
    "Records system"
   ],
   [
    84,
-   588,
+   596,
    "Bought, run by the clinic"
   ],
   [
    126,
-   638,
+   644,
    "Patient records"
   ],
   [
    126,
-   656,
+   662,
    "the source of truth"
   ],
   [
    126,
-   702,
+   708,
    "Appointments"
   ],
   [
    126,
-   718,
+   726,
    "booked by staff and the"
   ],
   [
    126,
-   736,
+   744,
    "portal"
   ],
   [
    356,
-   570,
+   572,
    "Records database"
   ],
   [
    400,
-   620,
+   622,
    "PostgreSQL"
   ],
   [
    400,
-   636,
+   640,
    "replicated to a second"
   ],
   [
    400,
-   654,
+   658,
    "room"
   ],
   [
    400,
-   700,
+   704,
    "Nightly backup"
   ],
   [
    400,
-   718,
+   722,
    "kept for 30 days,"
   ],
   [
    400,
-   734,
+   740,
    "encrypted"
   ],
   [
@@ -362,7 +362,7 @@
    "account"
   ],
   [
-   714,
+   718,
    176,
    "Cloud, production"
   ],
@@ -372,7 +372,7 @@
    "cluster"
   ],
   [
-   722,
+   726,
    214,
    "Kubernetes"
   ],
@@ -382,7 +382,7 @@
    "namespace"
   ],
   [
-   762,
+   768,
    252,
    "portal"
   ],
@@ -392,8 +392,8 @@
    "Patient portal"
   ],
   [
-   1122,
-   286,
+   1120,
+   288,
    "new"
   ],
   [
@@ -403,7 +403,7 @@
   ],
   [
    748,
-   358,
+   360,
    "appointments and letters"
   ],
   [
@@ -413,7 +413,7 @@
   ],
   [
    748,
-   422,
+   424,
    "same API as the web app"
   ],
   [
@@ -422,13 +422,13 @@
    "namespace"
   ],
   [
-   762,
+   768,
    506,
    "integration"
   ],
   [
    706,
-   544,
+   546,
    "Integration API"
   ],
   [
@@ -438,32 +438,32 @@
   ],
   [
    748,
-   612,
+   614,
    "reads only what the portal shows"
   ],
   [
    748,
-   658,
+   660,
    "Client certificate"
   ],
   [
    748,
-   674,
+   678,
    "rotated every 90 days"
   ],
   [
    720,
-   722,
+   724,
    "Q1"
   ],
   [
-   746,
-   720,
+   748,
+   724,
    "Cache appointments in the cloud, or always ask the records"
   ],
   [
-   746,
-   738,
+   748,
+   742,
    "system?"
   ],
   [
@@ -478,7 +478,7 @@
   ],
   [
    1312,
-   368,
+   370,
    "log in with the national e-ID"
   ],
   [
@@ -488,122 +488,122 @@
   ],
   [
    1312,
-   640,
+   644,
    "Claims portal"
   ],
   [
    1312,
-   658,
+   662,
    "checks claim status"
   ],
   [
    40,
-   840,
+   844,
    "Key principles"
   ],
   [
    50,
-   866,
+   872,
    "Patient records are stored only in the clinic's datacentre."
   ],
   [
    50,
-   886,
+   892,
    "The cloud reaches the records system only through the integration API, with a client certificate."
   ],
   [
    904,
-   840,
+   844,
    "Open questions"
   ],
   [
    908,
-   866,
+   872,
    "Q1"
   ],
   [
-   930,
-   866,
+   932,
+   872,
    "Cache appointments in the cloud, or always ask the records system?"
   ],
   [
    40,
-   912,
+   918,
    "Legend"
   ],
   [
    134,
-   912,
+   918,
    "Platform component"
   ],
   [
-   302,
-   912,
+   338,
+   918,
    "Clients and external systems"
   ],
   [
-   520,
-   912,
+   562,
+   918,
    "Data and storage"
   ],
   [
-   670,
-   912,
+   714,
+   918,
    "People and teams"
   ],
   [
-   822,
-   912,
+   872,
+   918,
    "Direction of requests"
   ],
   [
-   970,
-   914,
+   1026,
+   918,
    "1"
   ],
   [
-   990,
-   912,
+   1046,
+   918,
    "From the portal to the records system"
   ],
   [
-   1236,
-   912,
+   1300,
+   918,
    "new"
   ],
   [
-   1272,
-   912,
+   1338,
+   918,
    "New in this phase"
   ],
   [
-   1426,
-   912,
+   134,
+   936,
    "The point of this plate"
   ],
   [
-   108,
-   930,
+   290,
+   936,
    "Q1"
   ],
   [
-   134,
-   930,
+   316,
+   936,
    "Open choice or friction"
   ],
   [
    656,
-   476,
+   478,
    "1"
   ],
   [
    624,
-   462,
+   464,
    "2"
   ],
   [
    20,
-   478,
+   482,
    "3"
   ]
  ],
@@ -631,11 +631,11 @@
    "points": [
     [
      1248,
-     624
+     628
     ],
     [
      1170,
-     624
+     628
     ]
    ],
    "label": null
@@ -671,11 +671,11 @@
    "points": [
     [
      700,
-     598
+     600
     ],
     [
      624,
-     598
+     600
     ],
     [
      624,
@@ -703,11 +703,11 @@
     ],
     [
      20,
-     630
+     636
     ],
     [
      76,
-     630
+     636
     ]
    ],
    "label": null
@@ -719,11 +719,11 @@
    "points": [
     [
      304,
-     654
+     658
     ],
     [
      336,
-     654
+     658
     ]
    ],
    "label": null

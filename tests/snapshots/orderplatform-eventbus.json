@@ -10,181 +10,181 @@
    40,
    152,
    1560,
-   748
+   774
   ],
   "bus": [
    40,
-   316,
+   334,
    1168,
-   584
+   610
   ],
   "bus.matrix0": [
    54,
-   388,
+   406,
    434,
-   524
+   550
   ],
   "bus.card0": [
    446,
-   388,
+   406,
    796,
-   460
+   484
   ],
   "bus.card1": [
    804,
-   388,
+   406,
    1154,
-   460
+   484
   ],
   "bus.card2": [
    446,
-   468,
+   492,
    796,
-   524
+   550
   ],
   "dlq": [
    804,
-   468,
+   492,
    1154,
-   524
+   550
   ],
   "bus.chip0": [
    54,
-   534,
+   560,
    1154,
-   570
+   596
   ],
   "ops": [
    1216,
    152,
    1560,
-   748
+   774
   ],
   "ops.card0": [
    1230,
-   236,
+   240,
    1548,
-   326
+   332
   ],
   "oncall": [
    1230,
-   346,
+   356,
    1548,
-   438
+   448
   ],
   "ops.card2": [
    1230,
-   458,
+   472,
    1548,
-   548
+   566
   ],
   "ops.card3": [
    1230,
-   570,
+   590,
    1548,
-   660
+   682
   ],
   "ops.chip0": [
    1230,
-   684,
+   708,
    1548,
-   736
+   762
   ],
   "orders": [
    40,
    152,
    384,
-   272
+   290
   ],
   "orders.card0": [
    54,
    204,
    372,
-   260
+   278
   ],
   "payments": [
    432,
    152,
    776,
-   272
+   290
   ],
   "payments.card0": [
    446,
    204,
    764,
-   260
+   278
   ],
   "shipping": [
    824,
    152,
    1168,
-   272
+   290
   ],
   "shipping.card0": [
    838,
    204,
    1156,
-   260
+   278
   ],
   "search": [
    40,
-   628,
+   654,
    384,
-   748
+   774
   ],
   "search.card0": [
    54,
-   680,
+   706,
    372,
-   736
+   762
   ],
   "analytics": [
    432,
-   628,
+   654,
    776,
-   748
+   774
   ],
   "analytics.card0": [
    446,
-   680,
+   706,
    764,
-   736
+   762
   ],
   "notify": [
    824,
-   628,
+   654,
    1168,
-   748
+   774
   ],
   "notify.card0": [
    838,
-   680,
+   706,
    1156,
-   736
+   762
   ],
   "footer": [
    40,
-   766,
+   792,
    1560,
-   876
+   904
   ],
   "footer.principles": [
    40,
-   766,
+   792,
    876,
-   848
+   876
   ],
   "footer.open_questions": [
    904,
-   766,
+   792,
    1560,
-   810
+   836
   ],
   "footer.legend": [
    40,
-   858,
+   886,
    1560,
-   876
+   904
   ]
  },
  "text": [
@@ -210,117 +210,117 @@
   ],
   [
    54,
-   344,
+   362,
    "Event bus"
   ],
   [
    54,
-   362,
+   380,
    "Managed Kafka, one topic per event type"
   ],
   [
    68,
-   408,
+   428,
    "Who reads which topic"
   ],
   [
    172,
-   426,
+   448,
    "orders.*"
   ],
   [
-   250,
-   426,
+   246,
+   448,
    "payments.*"
   ],
   [
-   342,
-   426,
+   336,
+   448,
    "parcels.*"
   ],
   [
    68,
-   448,
+   470,
    "Search"
   ],
   [
    68,
-   470,
+   492,
    "Analytics"
   ],
   [
    68,
-   490,
+   514,
    "Notifications"
   ],
   [
    82,
-   512,
+   538,
    "reads all events"
   ],
   [
-   192,
-   512,
+   200,
+   538,
    "reads some"
   ],
   [
-   282,
-   512,
+   294,
+   538,
    "does not read"
   ],
   [
    488,
-   412,
+   430,
    "Topics"
   ],
   [
    488,
-   428,
+   448,
    "orders.placed, payments.captured,"
   ],
   [
    488,
-   446,
+   466,
    "parcels.shipped"
   ],
   [
    848,
-   412,
+   430,
    "Schema registry"
   ],
   [
    848,
-   428,
+   448,
    "every event has a versioned schema"
   ],
   [
    488,
-   492,
+   516,
    "Replay"
   ],
   [
    488,
-   510,
+   532,
    "consumers rewind up to 14 days"
   ],
   [
    848,
-   492,
+   516,
    "Dead-letter queue"
   ],
   [
    848,
-   510,
+   532,
    "events no consumer could handle"
   ],
   [
    68,
-   556,
+   582,
    "Q1"
   ],
   [
-   94,
-   556,
+   96,
+   582,
    "Is 14 days of retention enough to rebuild the search index?"
   ],
   [
@@ -335,92 +335,92 @@
   ],
   [
    1272,
-   260,
+   264,
    "Dashboards"
   ],
   [
    1272,
-   276,
+   280,
    "consumer lag per topic"
   ],
   [
    1282,
-   294,
+   300,
    "alert when lag passes five minutes"
   ],
   [
    1282,
-   312,
+   318,
    "one board per consumer group"
   ],
   [
    1272,
-   370,
+   380,
    "On-call"
   ],
   [
    1272,
-   388,
+   398,
    "paged on dead letters"
   ],
   [
    1282,
-   406,
+   416,
    "first responder replays or skips"
   ],
   [
    1282,
-   422,
+   434,
    "fixes go back to the owning domain"
   ],
   [
    1272,
-   482,
+   496,
    "Runbooks"
   ],
   [
    1272,
-   500,
+   514,
    "next to the bus configuration in Git"
   ],
   [
    1282,
-   516,
+   532,
    "replay a topic from a timestamp"
   ],
   [
    1282,
-   534,
+   552,
    "skip one poison message"
   ],
   [
    1272,
-   594,
+   614,
    "Capacity"
   ],
   [
    1272,
-   610,
+   632,
    "partitions and brokers"
   ],
   [
    1282,
-   628,
+   650,
    "partition count reviewed every quarter"
   ],
   [
    1282,
-   646,
+   668,
    "brokers scale ahead of peak season"
   ],
   [
    1266,
-   704,
+   730,
    "Domains run their consumers; operations"
   ],
   [
    1266,
-   722,
+   748,
    "runs the bus"
   ],
   [
@@ -435,8 +435,13 @@
   ],
   [
    96,
-   244,
-   "publishes OrderPlaced and OrderCancelled"
+   246,
+   "publishes OrderPlaced and"
+  ],
+  [
+   96,
+   262,
+   "OrderCancelled"
   ],
   [
    444,
@@ -450,7 +455,7 @@
   ],
   [
    488,
-   244,
+   246,
    "publishes PaymentCaptured"
   ],
   [
@@ -465,127 +470,127 @@
   ],
   [
    880,
-   244,
+   246,
    "publishes ParcelShipped"
   ],
   [
    52,
-   654,
+   680,
    "Search"
   ],
   [
    96,
-   704,
+   730,
    "Search index"
   ],
   [
    96,
-   720,
+   748,
    "rebuilt from replay, updated live"
   ],
   [
    444,
-   654,
+   680,
    "Analytics"
   ],
   [
    488,
-   704,
+   730,
    "Lakehouse ingest"
   ],
   [
    488,
-   720,
+   748,
    "lands every event in Bronze"
   ],
   [
    836,
-   654,
+   680,
    "Notifications"
   ],
   [
    880,
-   704,
+   730,
    "Notification service"
   ],
   [
    880,
-   720,
+   748,
    "e-mail and push on status changes"
   ],
   [
    40,
-   780,
+   806,
    "Key principles"
   ],
   [
    50,
-   806,
+   832,
    "An event is a fact that already happened; it is never changed afterwards."
   ],
   [
    50,
-   824,
+   852,
    "The producing domain owns the schema; consumers adapt to new versions."
   ],
   [
    50,
-   844,
+   872,
    "No consumer calls a producer directly to fetch what an event already carries."
   ],
   [
    904,
-   780,
+   806,
    "Open questions"
   ],
   [
    908,
-   806,
+   832,
    "Q1"
   ],
   [
-   930,
-   806,
+   932,
+   832,
    "Is 14 days of retention enough to rebuild the search index?"
   ],
   [
    40,
-   870,
+   900,
    "Legend"
   ],
   [
    134,
-   870,
+   900,
    "Platform component"
   ],
   [
-   302,
-   870,
+   308,
+   900,
    "Data and storage"
   ],
   [
-   452,
-   870,
+   460,
+   900,
    "Direction of data"
   ],
   [
-   602,
-   870,
+   614,
+   900,
    "Asynchronous: event or message"
   ],
   [
-   820,
-   872,
+   842,
+   900,
    "Q1"
   ],
   [
-   846,
-   870,
+   868,
+   900,
    "Open choice or friction"
   ],
   [
-   1030,
-   870,
+   1058,
+   900,
    "Note"
   ]
  ],
@@ -597,11 +602,11 @@
    "points": [
     [
      212,
-     280
+     298
     ],
     [
      212,
-     310
+     328
     ]
    ],
    "label": null
@@ -613,11 +618,11 @@
    "points": [
     [
      604,
-     280
+     298
     ],
     [
      604,
-     310
+     328
     ]
    ],
    "label": null
@@ -629,11 +634,11 @@
    "points": [
     [
      996,
-     280
+     298
     ],
     [
      996,
-     310
+     328
     ]
    ],
    "label": null
@@ -645,11 +650,11 @@
    "points": [
     [
      212,
-     590
+     616
     ],
     [
      212,
-     620
+     646
     ]
    ],
    "label": null
@@ -661,11 +666,11 @@
    "points": [
     [
      604,
-     590
+     616
     ],
     [
      604,
-     620
+     646
     ]
    ],
    "label": null
@@ -677,11 +682,11 @@
    "points": [
     [
      996,
-     590
+     616
     ],
     [
      996,
-     620
+     646
     ]
    ],
    "label": null
@@ -693,19 +698,19 @@
    "points": [
     [
      1160,
-     484
+     508
     ],
     [
      1192,
-     484
+     508
     ],
     [
      1192,
-     422
+     432
     ],
     [
      1222,
-     422
+     432
     ]
    ],
    "label": null

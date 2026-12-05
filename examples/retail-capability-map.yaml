@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=../schemantic/schema/plate.schema.json
 # Fictional example: a capability map, rows of domains with the gaps showing as planned.
 canvas: {size: landscape-4x3, lang: en}
+topic: "Retail platform capabilities, spring review"
 title: "Selling is covered; the gaps are all in after-sales"
 subtitle: "What the retail platform can do today, by domain, after the spring review"
 archetype: capability-map

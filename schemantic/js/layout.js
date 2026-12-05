@@ -39,13 +39,15 @@ schemantic.layout = () => {
   };
 
   // A box's background and borders: one stroked rect when all four borders match (inset by half the stroke, as
-  // CSS paints it), else a filled rect and a line per border.
+  // CSS paints it), else a filled rect and a line per border. Chromium paints boxes on whole pixels (it snaps each
+  // edge), so the SVG takes the same edges: a box at a fractional position otherwise has its border half a pixel off,
+  // which a theme with a strong outline on a dark header shows as a parity band.
   const box = (el, cs, out) => {
     const r = el.getBoundingClientRect();
-    const x = r.left - P.left;
-    const y = r.top - P.top;
-    const w = r.width;
-    const h = r.height;
+    const x = Math.round(r.left - P.left);
+    const y = Math.round(r.top - P.top);
+    const w = Math.round(r.right - P.left) - x;
+    const h = Math.round(r.bottom - P.top) - y;
     if (w < 0.5 || h < 0.5) return;
     const sides = ["Top", "Right", "Bottom", "Left"];
     const bw = sides.map((s) => (cs[`border${s}Style`] === "none" ? 0 : num(cs[`border${s}Width`])));

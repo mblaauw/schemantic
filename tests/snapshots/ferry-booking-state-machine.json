@@ -10,7 +10,7 @@
    40,
    152,
    1560,
-   350
+   354
   ],
   "requested": [
    40,
@@ -34,37 +34,37 @@
    40,
    290,
    450,
-   350
+   354
   ],
   "cancelled": [
    594,
    290,
    1006,
-   350
+   354
   ],
   "boarded": [
    1150,
    290,
    1560,
-   350
+   354
   ],
   "footer": [
    40,
-   368,
+   372,
    1560,
-   440
+   444
   ],
   "footer.principles": [
    40,
-   368,
+   372,
    1560,
-   410
+   416
   ],
   "footer.legend": [
    40,
-   420,
+   426,
    1560,
-   440
+   444
   ]
  },
  "text": [
@@ -89,8 +89,8 @@
    "Requested"
   ],
   [
-   406,
-   172,
+   404,
+   174,
    "start"
   ],
   [
@@ -115,7 +115,7 @@
   ],
   [
    1164,
-   196,
+   198,
    "Paid for; the passenger has a ticket"
   ],
   [
@@ -124,13 +124,13 @@
    "Expired"
   ],
   [
-   412,
-   312,
+   410,
+   314,
    "end"
   ],
   [
    52,
-   334,
+   340,
    "The seat is released; nothing was paid"
   ],
   [
@@ -139,13 +139,13 @@
    "Cancelled"
   ],
   [
-   966,
-   312,
+   964,
+   314,
    "end"
   ],
   [
    608,
-   334,
+   340,
    "Money returned, minus the cancellation fee"
   ],
   [
@@ -155,67 +155,67 @@
   ],
   [
    1520,
-   312,
+   314,
    "end"
   ],
   [
    1162,
-   334,
+   340,
    "The ticket was used at the gate"
   ],
   [
    40,
-   380,
+   386,
    "Key principles"
   ],
   [
    50,
-   406,
+   412,
    "A seat is either held for one booking or free, never both."
   ],
   [
    40,
-   434,
+   440,
    "Legend"
   ],
   [
    134,
-   434,
+   440,
    "What moves one state to the next"
   ],
   [
-   380,
-   434,
+   388,
+   440,
    "The point of this plate"
   ],
   [
-   498,
+   496,
    174,
    "seat free"
   ],
   [
-   1066,
+   1064,
    200,
    "paid"
   ],
   [
-   1028,
+   1024,
    158,
    "payment reversed"
   ],
   [
-   760,
+   758,
    230,
    "hold extended"
   ],
   [
-   470,
-   242,
+   466,
+   244,
    "thirty minutes pass"
   ],
   [
-   1032,
-   242,
+   1028,
+   244,
    "refund approved"
   ],
   [
@@ -264,11 +264,11 @@
    "points": [
     [
      1142,
-     166
+     168
     ],
     [
      1012,
-     166
+     168
     ]
    ],
    "label": "payment reversed"
@@ -279,19 +279,19 @@
    "to": "held",
    "points": [
     [
-     740,
+     736,
      220
     ],
     [
-     740,
+     736,
      238
     ],
     [
-     860,
+     864,
      238
     ],
     [
-     860,
+     864,
      220
     ]
    ],

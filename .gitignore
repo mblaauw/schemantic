@@ -9,3 +9,8 @@ evals/runs/
 dist/
 build/
 *.egg-info/
+
+# Impeccable design skill (local only)
+.claude/skills/impeccable/
+.claude/agents/impeccable-*.md
+.claude/settings.json

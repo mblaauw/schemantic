@@ -5,6 +5,19 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- Two themes with a point of view, in `examples/themes/`: `drafting.css` sets titles and headers in the bundled IBM Plex
+  Sans Condensed (`--font-display`, a new token) with steel roles and the focus in red pencil; `candid.css` turns up the
+  assumed tags, assumed arrows and open questions, for a review plate where the gaps are the point.
+- A quieter footer when the readers know the conventions: `footer.legend: none` leaves the legend out, and
+  `open_questions: {list: false}` keeps each question's label in the body without listing it again. Lint refuses
+  `legend: none` on a plate that marks assumptions (`legend-off`): without the legend, a reader cannot tell them from facts.
+- A rail card placed level with its layer draws a faint dotted guide across the gutter to that layer, where no connector
+  runs. The rail's spacing reads as alignment instead of holes between its cards.
+- An external panel carries an external-link mark in its header and in the legend, so external and platform differ in
+  shape as well as tint.
+- `references/corrections.md` holds the correction procedure; `SKILL.md` points to it, checks the claim and layout with
+  the user before the spec when the user is there, says what to tell them when setup fails, and delivers the plate,
+  message and open questions before the file paths.
 - `<name>.build.json` records the warnings a plate was delivered with, and `evals/run_all.py` counts them per model. A check
   only helps when agents act on it, and the last round could not say how many warnings its plates still had.
 - A `hierarchy` marks a line of its tree as assumed: `layout.assumed: {<panel>: <why>}` draws the line to that panel's parent
@@ -31,6 +44,16 @@ All notable changes to this project. The format follows [Keep a Changelog](https
   judges said, so a new check is tried on a hundred judged plates before any agent runs.
 
 ### Changed
+- The type floor is 12 px (was 11): tags, field types, arrow labels and legend entries were about 10 px on a projected
+  slide. Body text is 13 px, connector labels 12.5 px; lint's `type-floor` follows.
+- Comparison verdicts are tinted by meaning (green, amber, red) as well as shaped, so a column scans at a glance.
+- Quadrant cards that share out a tall cell keep their content in the middle, instead of a name over an empty half.
+  The hierarchy example's group panels are headers with a subtitle instead of stub cards.
+- Nested zones deepen in steps of about 4% instead of 2%, and external panels are a step lighter than platform ones.
+- The SVG snaps box edges to whole pixels, as Chromium paints them. A theme with a strong outline on a dark header
+  showed the old half-pixel offset as a parity band.
+- The README opens on an English plate and on what to ask for and what comes back; the CLI comes after the gallery.
+- Examples: every plate has a topic line, and the sequence's refused token says when it happens.
 - Guidance for three defects no check can see, each found on several plates of the last eval: a hedge ("by our estimate") is
   not an open question; a thing stays in the group the sources give it (an event bus listed under Data is not a panel of its
   own); and on a `before-after`, work done by hand is a panel of people, who stay on the after side when they still do it.

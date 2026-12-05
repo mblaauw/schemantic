@@ -51,7 +51,8 @@ def test_licence_is_declared_and_present():
     assert licence.startswith("MIT License") and "Permission is hereby granted" in licence
     assert "Copyright (c) 2026" in licence
     assert "**Code:** MIT, see [`LICENSE`](LICENSE)." in (ROOT / "README.md").read_text(encoding="utf-8")
-    for notice in ("schemantic/icons/LICENSE-tabler-icons.txt", "schemantic/fonts/LICENSE-inter.txt", "schemantic/fonts/LICENSE-dejavu.txt"):
+    for notice in ("schemantic/icons/LICENSE-tabler-icons.txt", "schemantic/fonts/LICENSE-inter.txt", "schemantic/fonts/LICENSE-dejavu.txt",
+                   "schemantic/fonts/LICENSE-plex.txt"):
         assert (ROOT / notice).exists(), notice
 
 

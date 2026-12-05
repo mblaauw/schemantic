@@ -3,40 +3,39 @@
 **From meaning to structure to pixels.** Schemantic turns a description of a system into a finished one-page
 architecture plate: a small YAML spec in; a vector SVG, a PNG raster of it, and a text outline out.
 
-![An access and data-flow plate for a fictional order platform](assets/gallery/orderplatform-toegang.webp)
+![A plate showing where a fictional clinic portal runs: the records system in the clinic's datacentre, the portal in the cloud, one integration API between them](assets/gallery/kliniek-zones.webp)
+
+## What you ask, and what you get
+
+Schemantic is a Claude skill. Give Claude what you have and say what you want in plain words:
+
+- "Make an architecture plate of these meeting notes."
+- "Draw how a request gets from the web shop to the order service in this repository."
+- "One page for the steering group: what changes when we move off the nightly batch."
+
+Notes like these:
+
+> The portal goes to the cloud, but patient records stay in our own datacentre, full stop. The portal may only reach
+> the records system through the integration API, with a client certificate. Open point: do we cache appointments in
+> the cloud or always ask the records system?
+
+become the plate above. Its title is the claim the notes make, and the one question the notes leave open is marked
+where it applies and listed under the plate. When the sources are files, each element can cite the line it comes
+from, and lint checks that the quote is there (see below). You get the PNG, an
+SVG a designer can edit, the spec (so a correction is one sentence: "the backup is kept for 90 days"), and a text
+outline of the plate.
 
 ## Install as a skill
 
-The repository is a Claude skill: [`SKILL.md`](SKILL.md) takes Claude from notes, a design document, a repository
-or a process description to a lint-clean plate. Link the folder into your skills directory:
+[`SKILL.md`](SKILL.md) takes Claude from notes, a design document, a repository or a process description to a
+lint-clean plate. Link the folder into your skills directory:
 
 ```bash
 ln -s "$PWD" ~/.claude/skills/schemantic
 ```
 
-Then ask in plain words ("make an architecture plate of these meeting notes"). On first use the skill runs
-`scripts/doctor.py`, which uses a Python that already has the dependencies or creates a venv in
-`~/.cache/schemantic`. It never writes into the skill folder, so a read-only install works.
-
-## Quickstart
-
-```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]" && python -m playwright install chromium
-python -m schemantic build examples/orderplatform-toegang.yaml --out out
-```
-
-`build` checks the spec, lays the plate out in Chromium, routes the connectors, lints the result, and writes
-`out/<name>.svg`, `.png` and `.md` (the outline). It prints a JSON report and exits 1 on errors; every finding names
-an element, and a summary gives each check's count and first fix. Other commands: `new <archetype> <path>` (a starter spec with TODOs to fill),
-`lint`, `baseline` (keep a delivered plate before a correction; later builds report what differs), `series` (check the parts of a
-series against each other), `doctor`, `icons <word>`, `gallery`, `docs`, `offline`, `verify`, `smoke`; `--review` adds crops of the
-plate a model can read (after the first round, of the parts that changed). Print with `canvas.size: a3-landscape` and `--dpi 300`; hand off to a design tool with
-`--outline-text`; restyle with a theme (`canvas.theme` or `--theme`, see
-[`examples/themes/warm.css`](examples/themes/warm.css)).
-
-Rendering needs no network. For a machine without one, `schemantic offline <folder>` writes a kit (pinned and hashed
-wheels, Chromium, checksums, an installer with a smoke test); see [`docs/offline.md`](docs/offline.md).
+On first use the skill runs `scripts/doctor.py`, which uses a Python that already has the dependencies or creates a
+venv in `~/.cache/schemantic`. It never writes into the skill folder, so a read-only install works.
 
 ## Plates that say what they know
 
@@ -48,7 +47,8 @@ A correction is one sentence, not a new plate: the skill changes that element, a
 
 ## Gallery
 
-One plate per archetype, each built from a fictional spec in [`examples/`](examples/). [`docs/layouts.md`](docs/layouts.md)
+One plate per archetype, each built from a fictional spec in [`examples/`](examples/); the Dutch ones show the
+`nl` locale, where prose is Dutch and technical terms stay English. [`docs/layouts.md`](docs/layouts.md)
 draws every layout as a simple sketch, with when to use it.
 
 | | |
@@ -61,6 +61,31 @@ draws every layout as a simple sketch, with when to use it.
 | ![hierarchy](assets/gallery/platform-org-hierarchy.webp) **hierarchy**: a tree whose arrows follow from its children | ![quadrant](assets/gallery/migration-quadrant.webp) **quadrant**: a two-by-two, where the position is the message |
 | ![data-model](assets/gallery/tool-library-data-model.webp) **data-model**: entities with fields and keys, and how many on each side | ![state-machine](assets/gallery/ferry-booking-state-machine.webp) **state-machine**: states and what moves them on, back and round as well as forward |
 | ![decision-tree](assets/gallery/harbour-permit-decision-tree.webp) **decision-tree**: questions down to outcomes, with the answer on each arrow | |
+
+## Use it without Claude
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]" && python -m playwright install chromium
+python -m schemantic build examples/orderplatform-toegang.yaml --out out
+```
+
+`build` checks the spec, lays the plate out in Chromium, routes the connectors, lints the result, and writes
+`out/<name>.svg`, `.png` and `.md` (the outline). It prints a JSON report and exits 1 on errors; every finding names
+an element, and a summary gives each check's count and first fix. Other commands: `new <archetype> <path>` (a starter spec with TODOs to fill),
+`lint`, `baseline` (keep a delivered plate before a correction; later builds report what differs), `series` (check the parts of a
+series against each other), `doctor`, `icons <word>`, `gallery`, `docs`, `offline`, `verify`, `smoke`; `--review` adds crops of the
+plate a model can read (after the first round, of the parts that changed). Print with `canvas.size: a3-landscape` and `--dpi 300`;
+show it in a meeting with `canvas.size: landscape-16x9` and `canvas.profile: slide`; hand off to a design tool with `--outline-text`.
+
+Restyle with a theme (`canvas.theme` or `--theme`): [`warm.css`](examples/themes/warm.css) recolours and adds a role;
+[`drafting.css`](examples/themes/drafting.css) gives the plate the voice of an engineering drawing, with condensed
+headings and the focus in red pencil; [`candid.css`](examples/themes/candid.css) turns up what the sources leave open,
+for a review where the gaps are the point. A plate for readers who know the conventions can drop its legend
+(`footer.legend: none`) or keep its question labels without listing them again (`open_questions.list: false`).
+
+Rendering needs no network. For a machine without one, `schemantic offline <folder>` writes a kit (pinned and hashed
+wheels, Chromium, checksums, an installer with a smoke test); see [`docs/offline.md`](docs/offline.md).
 
 ## The spec in one look
 
@@ -131,6 +156,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md): setup, tests, the golden and gallery p
 
 - **Code:** MIT, see [`LICENSE`](LICENSE).
 - **Icons:** [Tabler Icons](https://tabler.io/icons) 3.19, MIT (`schemantic/icons/LICENSE-tabler-icons.txt`).
-- **Fonts:** [Inter](https://rsms.me/inter/) 4.1, SIL Open Font License (`schemantic/fonts/LICENSE-inter.txt`), and
-  [DejaVu Sans Mono](https://dejavu-fonts.github.io/) 2.37 (`schemantic/fonts/LICENSE-dejavu.txt`), unmodified; DejaVu
-  converted from TTF to WOFF2.
+- **Fonts:** [Inter](https://rsms.me/inter/) 4.1, SIL Open Font License (`schemantic/fonts/LICENSE-inter.txt`),
+  [DejaVu Sans Mono](https://dejavu-fonts.github.io/) 2.37 (`schemantic/fonts/LICENSE-dejavu.txt`), and
+  [IBM Plex Sans Condensed](https://github.com/IBM/plex) 3.001, SIL Open Font License
+  (`schemantic/fonts/LICENSE-plex.txt`), unmodified; DejaVu converted from TTF to WOFF2.

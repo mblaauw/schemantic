@@ -57,7 +57,8 @@ class Comparison(Swimlane):
         lay = spec["layout"]
         if panel["id"] not in lay["criteria"]:
             return {}
-        return {"lane": True, "role": "frame", "card_columns": len(lay["options"]), **({"now": lay["pick"]} if lay.get("pick") else {})}
+        return {"lane": True, "role": "frame", "verdicts": True, "card_columns": len(lay["options"]),
+                **({"now": lay["pick"]} if lay.get("pick") else {})}
 
 
 ARCHETYPE = Comparison()

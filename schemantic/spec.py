@@ -204,6 +204,10 @@ def semantic_errors(spec: dict, theme_css: str = "") -> list[dict]:
         for c in (c for c in warnings if c not in oq.get("extra", [])):
             out.append(finding("chip-mirror", "footer.open_questions", f"warning not repeated in open questions: '{c}'"))
 
+    if (spec.get("footer") or {}).get("legend") == "none" and assumed_items(spec):
+        out.append(finding("legend-off", "footer.legend", "legend: none on a plate that marks assumptions; without the "
+                           "legend a reader cannot tell an assumed element from a sourced one"))
+
     out += traceability(spec) + brief_only(spec)
 
     focused = [p["id"] for p in spec["panels"] if p.get("focus")]
@@ -548,10 +552,13 @@ def notes(spec: dict) -> list[dict]:
 
 
 def footer_panels(spec: dict) -> list[str]:
-    """The footer panels the template renders, in order; the legend is always there."""
+    """The footer panels the template renders, in order. The legend is there unless `legend: none`; open questions keep
+    their labels in the body with `list: false`, but are not listed again."""
     footer = spec.get("footer") or {}
+    listed = (footer.get("open_questions") or {}).get("list", True)
     present = [("context", bool(footer.get("context"))), ("principles", bool(footer.get("principles"))),
-               ("open_questions", bool(open_questions(spec))), ("notes", bool(notes(spec))), ("legend", True)]
+               ("open_questions", bool(open_questions(spec)) and listed), ("notes", bool(notes(spec))),
+               ("legend", footer.get("legend", "auto") != "none")]
     return [name for name, on in present if on]
 
 
