@@ -22,8 +22,9 @@ FOOTER_WEIGHTS = {"context": 1.5, "principles": 1.4, "open_questions": 1.1, "not
 # FOOTER_STACK_MAX items stack under another column instead of taking one of their own.
 FOOTER_MAX_COLUMNS = 3
 FOOTER_STACK_MAX = 2
-# What a starter spec marks for the author to fill in.
-PLACEHOLDER = re.compile(r"\bTODO\b")
+# What a starter spec marks for the author to fill in: text that starts with "TODO:". The word anywhere else ("TODO
+# app", docs/TODO.md) is the author's.
+PLACEHOLDER = re.compile(r"^\s*TODO:")
 # A source file past this size (bytes) is no text a ref can quote: a binary, a dump.
 QUOTE_FILE_MAX = 2_000_000
 # A source folder is read up to this many files and bytes: a quote check, not a crawl of the disk.
@@ -556,7 +557,8 @@ NOT_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 
 
 def placeholders(spec) -> list[dict]:
-    """Text a starter (`schemantic new`) left for the author: every string with TODO in it, by its path. Also text an
+    """Text a starter (`schemantic new`) left for the author: every string that starts with TODO:, and a ref that is
+    only `<source>: TODO`, by its path; a file path is never one. Also text an
     SVG cannot hold (control characters), by its path, so the build never fails on it later."""
     out = []
 
@@ -566,8 +568,10 @@ def placeholders(spec) -> list[dict]:
             out.append(finding("text-char", where or "(root)", f"contains {codes}, which an SVG cannot hold"))
             return
         # A ref may quote a TODO in its source; only the starter's bare "notes: TODO" is unfilled.
-        quoting = ("/refs/" in where or where.endswith("/status_ref")) and isinstance(v, str) and not re.fullmatch(r"[^:]*:\s*TODO", v)
-        if isinstance(v, str) and PLACEHOLDER.search(v) and not quoting:
+        ref = "/refs/" in where or where.endswith("/status_ref")
+        left = isinstance(v, str) and not where.endswith("/path") and (
+            re.fullmatch(r"[^:]*:\s*TODO", v) if ref else PLACEHOLDER.match(v))
+        if left:
             out.append(finding("placeholder", where or "(root)", f"still a placeholder: '{v}'"))
         elif isinstance(v, dict):
             for k, x in v.items():

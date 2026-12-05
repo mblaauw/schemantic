@@ -9,22 +9,22 @@ panels:
     title: "TODO: where it starts"
     role: external
     cards:
-      - {id: start, icon: user, name: "TODO: a thing with a name", note: "TODO: what it does in this story", refs: ["notes: TODO"]}
-      - {icon: device-desktop, name: "TODO: a thing with a name", note: "TODO: what it does in this story", refs: ["notes: TODO"]}
+      - {id: start, icon: user, name: "TODO: a thing with a name (1)", note: "TODO: what it does in this story", refs: ["notes: TODO"]}
+      - {icon: device-desktop, name: "TODO: a thing with a name (2)", note: "TODO: what it does in this story", refs: ["notes: TODO"]}
   - id: core
     title: "TODO: what handles it"
     role: platform
     cards:
-      - {id: handle, icon: server, name: "TODO: a thing with a name", note: "TODO: what it does in this story", refs: ["notes: TODO"]}
-      - {icon: shield-lock, name: "TODO: a thing with a name", note: "TODO: what it does in this story", refs: ["notes: TODO"]}
+      - {id: handle, icon: server, name: "TODO: a thing with a name (3)", note: "TODO: what it does in this story", refs: ["notes: TODO"]}
+      - {icon: shield-lock, name: "TODO: a thing with a name (4)", note: "TODO: what it does in this story", refs: ["notes: TODO"]}
     chips:
       - {kind: warning, text: "TODO: an open choice the sources leave", refs: ["notes: TODO"]}
   - id: store
     title: "TODO: where it ends up"
     role: data
     cards:
-      - {id: keep, icon: database, name: "TODO: a thing with a name", note: "TODO: what it does in this story", refs: ["notes: TODO"]}
-      - {icon: archive, name: "TODO: a thing with a name", note: "TODO: what it does in this story", refs: ["notes: TODO"]}
+      - {id: keep, icon: database, name: "TODO: a thing with a name (5)", note: "TODO: what it does in this story", refs: ["notes: TODO"]}
+      - {icon: archive, name: "TODO: a thing with a name (6)", note: "TODO: what it does in this story", refs: ["notes: TODO"]}
 
 flows_mean: request
 flows:

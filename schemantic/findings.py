@@ -25,7 +25,8 @@ CHECKS: dict[str, Check] = {
     "yaml": Check("spec", "the file is missing, is not valid YAML (the detail gives line and column) or holds no mapping",
                   "fix the file; quote strings that contain `: ` or start with a special character",
                   "Fix the YAML at the line and column in the detail."),
-    "placeholder": Check("spec", "text a starter left (`schemantic new`): a string with TODO in it",
+    "placeholder": Check("spec", "text a starter left (`schemantic new`): a string that starts with `TODO:`, or a ref "
+                         "that is only `<source>: TODO`",
                          "write what the sources say in its place, or drop the field or element; the id is its path",
                          "Replace the TODO at the path in `id` with what the sources say, or drop it."),
     "text-char": Check("spec", "text holds a control character (often pasted from a PDF or Word), which an SVG cannot carry",

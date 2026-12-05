@@ -6,30 +6,30 @@ layout:
 
 panels:
   - id: parent
-    title: "TODO: an entity the sources name"
+    title: "TODO: an entity the sources name (1)"
     role: data
     patterns:
       - type: fields
         refs: ["notes: TODO"]
         fields:
-          - {name: "TODO: a field", key: primary}
+          - {name: "TODO: a field (1)", key: primary}
   - id: child
-    title: "TODO: an entity the sources name"
+    title: "TODO: an entity the sources name (2)"
     role: data
     patterns:
       - type: fields
         refs: ["notes: TODO"]
         fields:
-          - {name: "TODO: a field", key: primary}
+          - {name: "TODO: a field (2)", key: primary}
           - {name: "TODO: the parent key", key: foreign}
   - id: other
-    title: "TODO: an entity the sources name"
+    title: "TODO: an entity the sources name (3)"
     role: external
     patterns:
       - type: fields
         refs: ["notes: TODO"]
         fields:
-          - {name: "TODO: a field", key: primary}
+          - {name: "TODO: a field (3)", key: primary}
 
 flows_mean: relation
 flows:
