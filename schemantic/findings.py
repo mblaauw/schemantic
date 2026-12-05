@@ -199,6 +199,9 @@ CHECKS: dict[str, Check] = {
                      "put the file next to the theme and use a relative path, or drop it: a plate loads nothing from the "
                      "network, so it builds the same on a machine without one",
                      "Bundle the font or image with the theme, or drop it; plates load nothing from the network."),
+    "browser": Check("layout", "Chromium did not start, or did not answer in time (a busy or sleeping machine, or a "
+                     "missing browser)", "build again; if it fails twice, run `schemantic doctor`, which says what is "
+                     "missing; it is not a spec problem", "Build again; if it fails twice, run the doctor. It is not a spec problem."),
     "internal": Check("layout", "Schemantic itself failed", "not a spec problem: report the detail and the spec",
                       "Report the detail and the spec; it is not a spec problem."),
 }

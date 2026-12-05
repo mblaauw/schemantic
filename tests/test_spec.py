@@ -561,3 +561,37 @@ def test_the_plain_outline_covers_the_footer():
     from schemantic.outline import lines
     out = lines(expanded("orderplatform-toegang"))
     assert "Rollen en samenwerking" in out and any(line.startswith("V1 ") for line in out)
+
+
+def test_a_spec_the_reader_cannot_take_is_a_yaml_finding(tmp_path):
+    text = (ROOT / "examples" / "harbour-permit-decision-tree.yaml").read_text(encoding="utf-8")
+    (tmp_path / "latin.yaml").write_bytes(("# café\n" + text).encode("latin-1", "replace"))
+    (tmp_path / "dup.yaml").write_text(text + "\ntitle: again\n", encoding="utf-8")
+    for name, said in (("latin.yaml", "UTF-8"), ("dup.yaml", "key 'title' is given twice"), (".", "is a folder")):
+        spec, found = sp.read_spec(tmp_path / name)
+        assert spec is None and found[0]["check"] == "yaml" and said in found[0]["detail"], found
+
+
+def test_a_bare_no_is_a_boolean_and_the_hint_says_to_quote_it(tmp_path):
+    import yaml
+    spec = yaml.safe_load((ROOT / "examples" / "harbour-permit-decision-tree.yaml").read_text(encoding="utf-8"))
+    spec["panels"][1]["id"] = False
+    found = sp.check(spec)
+    assert found[0]["check"] == "schema" and "Quote" in found[0]["hint"]
+    tree = sp.load_spec(ROOT / "examples" / "platform-org-hierarchy.yaml")
+    tree["layout"]["children"][False] = ["head"]
+    assert any("Quote" in f.get("hint", "") for f in sp.check(tree))  # no crash sorting a bool key among strings
+
+
+def test_a_browser_failure_is_the_machines_not_a_schemantic_bug():
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+    assert sp.internal_error(PlaywrightTimeout("Page.set_content: Timeout 30000ms exceeded"))["check"] == "browser"
+    assert sp.internal_error(KeyError("x"))["check"] == "internal"
+
+
+@pytest.mark.parametrize("dpi", ["0", "-5", "nan", "inf", "lots"])
+def test_dpi_must_be_a_positive_number(dpi, capsys):
+    from schemantic import cli
+    with pytest.raises(SystemExit) as exit_:
+        cli.parser().parse_args(["build", "x.yaml", "--dpi", dpi])
+    assert exit_.value.code == 2 and "positive" in capsys.readouterr().err

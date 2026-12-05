@@ -30,9 +30,23 @@ SOURCE_FILES_MAX, SOURCE_BYTES_MAX = 2_000, 50_000_000
 MAX_DRAWN = 2  # stories drawn on one plate: one numbered, one lettered
 
 
+class _SpecLoader(yaml.SafeLoader):
+    """safe_load, but a key given twice in one mapping is an error: plain YAML keeps the last one without a word."""
+
+    def construct_mapping(self, node, deep=False):
+        seen = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=deep)
+            if key in seen:
+                raise yaml.constructor.ConstructorError(None, None, f"key '{key}' is given twice in one mapping",
+                                                        key_node.start_mark)
+            seen.add(key)
+        return super().construct_mapping(node, deep=deep)
+
+
 def load_spec(path: str | Path) -> dict:
     with open(path, encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+        return yaml.load(fh, Loader=_SpecLoader)  # noqa: S506 - a SafeLoader subclass
 
 
 def read_spec(path: str | Path) -> tuple[dict | None, list[dict]]:
@@ -44,6 +58,12 @@ def read_spec(path: str | Path) -> tuple[dict | None, list[dict]]:
         spec = load_spec(path)
     except FileNotFoundError:
         return err(f"no such file: {path}")
+    except IsADirectoryError:
+        return err(f"{path} is a folder; give the spec's .yaml file")
+    except UnicodeDecodeError as e:
+        return err(f"not UTF-8 text (byte {e.start}): save the spec as UTF-8")
+    except OSError as e:
+        return err(f"cannot read {path}: {e.strerror or e}")
     except yaml.YAMLError as e:
         mark = getattr(e, "problem_mark", None)
         where = f" at line {mark.line + 1}, column {mark.column + 1}" if mark else ""
@@ -55,6 +75,11 @@ def read_spec(path: str | Path) -> tuple[dict | None, list[dict]]:
 
 
 def internal_error(exc: Exception) -> dict:
+    """An unexpected failure. One from the browser (a launch that fails, a page that times out) is the machine's,
+    not Schemantic's: it gets the browser check, which says to retry and run the doctor."""
+    if type(exc).__module__.startswith("playwright"):
+        first = str(exc).strip().splitlines()[0] if str(exc).strip() else ""
+        return finding("browser", "(plate)", f"{type(exc).__name__}: {first[:300]}")
     return finding("internal", "(plate)",
                    f"{type(exc).__name__}: {exc}. This is a Schemantic bug, not a spec problem; report it with the spec.")
 
@@ -73,9 +98,12 @@ def schema() -> dict:
 def schema_errors(spec: dict) -> list[dict]:
     validator = jsonschema.Draft202012Validator(schema())
     out = []
-    for err in sorted(validator.iter_errors(spec), key=lambda e: list(e.path)):
+    for err in sorted(validator.iter_errors(spec), key=lambda e: [str(p) for p in e.path]):
         where = "/".join(str(p) for p in err.path) or "(root)"
-        out.append(finding("schema", where, err.message))
+        # YAML 1.1 reads a bare yes, no, on or off as a boolean: `id: no` is natural for a decision's outcome.
+        quote = isinstance(err.instance, bool) or any(isinstance(k, bool) for k in (err.instance if isinstance(err.instance, dict) else ()))
+        out.append(finding("schema", where, err.message, **({"hint": "Quote the value or key ('no', 'yes', 'on', 'off'): "
+                                                                     "YAML reads it as true or false."} if quote else {})))
     return out
 
 
@@ -539,6 +567,9 @@ def placeholders(spec) -> list[dict]:
             out.append(finding("placeholder", where or "(root)", f"still a placeholder: '{v}'"))
         elif isinstance(v, dict):
             for k, x in v.items():
+                if isinstance(k, bool):
+                    out.append(finding("schema", f"{where}/{k}" if where else str(k), f"the key reads as {k}, not as a name",
+                                       hint="Quote the key ('no', 'yes', 'on', 'off'): YAML reads it as true or false."))
                 walk(x, f"{where}/{k}" if where else str(k))
         elif isinstance(v, list):
             for i, x in enumerate(v):

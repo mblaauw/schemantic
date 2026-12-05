@@ -95,7 +95,7 @@ LAYOUT_TRIGGERS = {
     "void": (lambda s: panel(s, "security").update(cards=[c for c in panel(s, "security")["cards"] if c.get("id") == "policy"],
                                                    chips=[]), "", LAYERS),
 }
-OTHER = {"yaml", "svg-parity", "internal", "series", "archetype"}  # series: test_series.py; archetype: test_scaffold.py
+OTHER = {"yaml", "svg-parity", "internal", "browser", "series", "archetype"}  # series: test_series.py; archetype: test_scaffold.py
 
 
 def test_every_check_is_triggered_and_documented():
