@@ -50,6 +50,7 @@ SPEC_TRIGGERS = {
     "slide-budget": lambda s: s["canvas"].update(profile="slide"),
     "role-fit": lambda s: panel(s, "services").update(role="actor"),
     "placeholder": lambda s: s.update(subtitle="TODO: how the plate makes the claim true"),
+    "text-char": lambda s: s["panels"][0]["cards"][0].update(name="Klant\x0bportaal"),
     "story": lambda s: s.update(stories=[{"name": "Straight to the services", "path": ["clients", "gateway"]}]),
     "route-end": lambda s: s.update(stories=[{"name": "Through the gateway", "path": ["clients", "gateway"]}]),
     "orphan": lambda s: s.update(flows=[f for f in s["flows"] if "services" not in (f["from"], f["to"])]),

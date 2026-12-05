@@ -466,11 +466,20 @@ def check(spec: dict, theme_css: str = "") -> list[dict]:
     return schema_errors(spec) or placeholders(spec) + semantic_errors(spec, theme_css)
 
 
+# Characters outside XML 1.0's Char production: an SVG cannot carry them. Text pasted from PDFs and Word brings them.
+NOT_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff￾￿]")
+
+
 def placeholders(spec) -> list[dict]:
-    """Text a starter (`schemantic new`) left for the author: every string with TODO in it, by its path."""
+    """Text a starter (`schemantic new`) left for the author: every string with TODO in it, by its path. Also text an
+    SVG cannot hold (control characters), by its path, so the build never fails on it later."""
     out = []
 
     def walk(v, where):
+        if isinstance(v, str) and (bad := NOT_XML.findall(v)):
+            codes = ", ".join(dict.fromkeys(f"U+{ord(c):04X}" for c in bad))
+            out.append(finding("text-char", where or "(root)", f"contains {codes}, which an SVG cannot hold"))
+            return
         # A ref may quote a TODO in its source; only the starter's bare "notes: TODO" is unfilled.
         quoting = ("/refs/" in where or where.endswith("/status_ref")) and isinstance(v, str) and not re.fullmatch(r"[^:]*:\s*TODO", v)
         if isinstance(v, str) and PLACEHOLDER.search(v) and not quoting:

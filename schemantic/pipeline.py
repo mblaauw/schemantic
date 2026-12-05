@@ -11,6 +11,7 @@ import platform
 import shutil
 from importlib.metadata import version
 from pathlib import Path
+from xml.etree import ElementTree
 
 from playwright.sync_api import sync_playwright
 
@@ -88,6 +89,10 @@ def write_svg(plate: dict, spec: dict, work: Path, name: str, outline_text: bool
     """Stage 3: the SVG and the structural snapshot, both from the layout document; parity checks the layout with real
     text, so with outline_text the deliverable has glyph paths and a text version stays in _work/ for the check."""
     svg, fonts = export_svg(plate["layout"], spec)
+    try:
+        ElementTree.fromstring(svg)  # never write an SVG a reader cannot parse; spec.check keeps unwritable text out
+    except ElementTree.ParseError as exc:
+        raise ValueError(f"the exported SVG is not well-formed XML: {exc}") from exc
     svg_path = work / f"{name}.svg"
     parity_svg = work / f"{name}.text.svg" if outline_text else svg_path
     parity_svg.write_text(svg, encoding="utf-8")

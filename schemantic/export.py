@@ -150,5 +150,5 @@ def export_svg(layout: dict, spec: dict) -> tuple[str, list[str]]:
 
 
 def esc_text(s: str) -> str:
-    """Element content: only & and < need escaping (as the title and desc always were)."""
-    return s.replace("&", "&amp;").replace("<", "&lt;")
+    """Element content: & and <, and > so a `]]>` in the text cannot make the document ill-formed."""
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
