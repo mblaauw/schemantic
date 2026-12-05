@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 
 def _positive(text: str) -> float:
@@ -130,8 +131,30 @@ def main(argv: list[str] | None = None) -> int:
         report, code = {"errors": [internal_error(exc)], "warnings": []}, 1
     if a.cmd == "doctor":
         code = 0 if report.get("ok") else 1
+    if a.cmd in ("build", "lint") and report.get("spec"):
+        report = compact(report, Path(a.out) / "_work" / f"{Path(a.spec).stem}.report.json")
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return code
+
+
+# Measurements an agent never acts on: they stay in the full report on disk, which the printed one names.
+NOISE = ("build", "density", "voids", "fonts", "flow_problems", "snapshot", "parity")
+FIRST = ("ready", "next", "summary", "errors", "warnings")
+
+
+def compact(report: dict, full: Path) -> dict:
+    """The report as printed: what to do first, then what was made. Empty fields and measurements are left out (a
+    clean build printed 2.5 KB, half of it nothing to act on); the whole report is written to `full`."""
+    try:
+        full.parent.mkdir(parents=True, exist_ok=True)
+        full.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    except OSError:
+        return report
+    findings = {k: [{x: v for x, v in f.items() if x != "level"} for f in report.get(k) or []] for k in ("errors", "warnings")}
+    out = {k: findings.get(k, report.get(k)) for k in FIRST}
+    out |= {k: v for k, v in report.items() if k not in FIRST and k not in NOISE}
+    out["report"] = str(full)
+    return {k: v for k, v in out.items() if k in ("ready", "next") or v not in (None, [], {}, "")}
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 """Load a spec and check it without a browser: the schema, then what the schema cannot express."""
 from __future__ import annotations
 
+import errno
 import json
 import re
 from functools import cache
@@ -79,6 +80,8 @@ def read_spec(path: str | Path) -> tuple[dict | None, list[dict]]:
 def internal_error(exc: Exception) -> dict:
     """An unexpected failure. One from the browser (a launch that fails, a page that times out) is the machine's,
     not Schemantic's: it gets the browser check, which says to retry and run the doctor."""
+    if isinstance(exc, OSError) and exc.errno in (errno.EACCES, errno.EPERM, errno.EROFS, errno.ENOSPC):
+        return finding("output", "(plate)", f"cannot write {exc.filename or 'the output'}: {exc.strerror}")
     if type(exc).__module__.startswith("playwright"):
         first = str(exc).strip().splitlines()[0] if str(exc).strip() else ""
         return finding("browser", "(plate)", f"{type(exc).__name__}: {first[:300]}")

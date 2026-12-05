@@ -583,6 +583,20 @@ def test_a_browser_failure_is_the_machines_not_a_schemantic_bug():
     assert sp.internal_error(KeyError("x"))["check"] == "internal"
 
 
+def test_an_output_folder_that_cannot_be_written_is_not_a_schemantic_bug(tmp_path):
+    from schemantic import cli
+    locked = tmp_path / "locked"
+    locked.mkdir()
+    locked.chmod(0o500)
+    try:
+        code = cli.main(["build", str(ROOT / "examples" / "orderplatform-eventbus.yaml"), "--out", str(locked / "out")])
+    finally:
+        locked.chmod(0o700)
+    assert code == 1
+    found = sp.internal_error(PermissionError(13, "Permission denied", "/x"))
+    assert found["check"] == "output" and "cannot write /x" in found["detail"]
+
+
 @pytest.mark.parametrize("dpi", ["0", "-5", "nan", "inf", "lots"])
 def test_dpi_must_be_a_positive_number(dpi, capsys):
     from schemantic import cli

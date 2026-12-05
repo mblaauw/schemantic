@@ -206,6 +206,9 @@ CHECKS: dict[str, Check] = {
     "browser": Check("layout", "Chromium did not start, or did not answer in time (a busy or sleeping machine, or a "
                      "missing browser)", "build again; if it fails twice, run `schemantic doctor`, which says what is "
                      "missing; it is not a spec problem", "Build again; if it fails twice, run the doctor. It is not a spec problem."),
+    "output": Check("layout", "a file could not be written: the output folder is read-only, not yours, or the disk is full",
+                    "give `--out` a folder you can write to, outside the skill's folder; it is not a spec problem",
+                    "Give --out a folder you can write to; it is not a spec problem."),
     "internal": Check("layout", "Schemantic itself failed", "not a spec problem: report the detail and the spec",
                       "Report the detail and the spec; it is not a spec problem."),
 }

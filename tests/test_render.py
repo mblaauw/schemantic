@@ -19,9 +19,21 @@ SNAPSHOTS = ROOT / "tests" / "snapshots"
 
 
 def run(cmd: str, *args) -> tuple[int, dict]:
-    """Run `python -m schemantic <cmd> ...` and parse its JSON."""
+    """Run `python -m schemantic <cmd> ...` and parse its JSON. A build prints a short report and writes the whole one,
+    which tests read; the printed one is under `printed`."""
     proc = subprocess.run([sys.executable, "-m", "schemantic", cmd, *map(str, args)], capture_output=True, text=True, cwd=ROOT)
-    return proc.returncode, json.loads(proc.stdout)
+    printed = json.loads(proc.stdout)
+    if cmd in ("build", "lint") and "report" in printed:
+        return proc.returncode, {**json.loads(Path(printed["report"]).read_text(encoding="utf-8")), "printed": printed}
+    return proc.returncode, printed
+
+
+def test_the_printed_report_leads_with_what_to_do(tmp_path):
+    code, report = run("build", ROOT / "examples" / "orderplatform-eventbus.yaml", "--out", tmp_path)
+    printed = report["printed"]
+    assert code == 0 and list(printed)[:2] == ["ready", "next"] and printed["ready"] is True
+    assert not {"build", "density", "voids", "fonts", "parity", "errors"} & set(printed) and len(json.dumps(printed)) < 1200
+    assert report["build"] and report["parity"]["pixels"] == 0  # all of it is still in the report on disk
 
 
 @pytest.fixture(scope="module")
