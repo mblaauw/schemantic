@@ -288,15 +288,24 @@ schemantic.lint = (cfg) => {
   }
   // Holes outside panels, which a reader sees as well: a panel that ends far above the tallest panel beside it in its
   // row (panels end with their content), and an empty run inside a zone frame.
-  const outside = (id, gap, where) => {
+  const outside = (id, gap, where, fix = "add real content, or move it next to a panel of its height") => {
     voids[`outside.${id}`] = Math.round(gap);
-    if (gap > cfg.voidBeside)
-      add(
-        "warning",
-        "void",
-        id,
-        `${Math.round(gap)}px of empty space ${where}; add real content, or move it next to a panel of its height`,
-      );
+    if (gap > cfg.voidBeside) add("warning", "void", id, `${Math.round(gap)}px of empty space ${where}; ${fix}`);
+  };
+  // What makes a row tall: the panel that sets its height. Stacking four or more cards in one column, it is the one to
+  // change, and every short panel beside it says so.
+  const cause = (tall) => {
+    const grid = tall.querySelector(":scope > .pb > .blocks > .cards");
+    const cards = grid ? [...grid.children].filter((el) => el.dataset.kind === "card") : [];
+    const columns = new Set(cards.map((el) => Math.round(rel(el).l))).size;
+    if (cards.length < 4 || columns !== 1)
+      return `add real content, or move it next to a panel nearer its height than '${tall.dataset.id}'`;
+    // Two columns of cards need the width for them; a narrow panel gets them squeezed, and its text runs over.
+    const roomy = rel(tall).r - rel(tall).l >= 2 * (S.px("--card-min") || 280);
+    const fix = roomy
+      ? "give it `card_columns: 2`"
+      : "widen its column (`layout.column_widths`) and give it `card_columns: 2`, put it in a row of its own";
+    return `'${tall.dataset.id}' sets the row's height with ${cards.length} cards in one column: ${fix}, or move a card out of it`;
   };
   const rowmates = [
     ...panels.filter(
@@ -311,12 +320,15 @@ schemantic.lint = (cfg) => {
     const beside = rowmates.filter(
       (o) => o !== p && o.parentElement === p.parentElement && Math.abs(rel(o).t - r.t) < 2,
     );
-    if (beside.length)
+    if (beside.length) {
+      const tall = beside.reduce((a, o) => (rel(o).b > rel(a).b ? o : a));
       outside(
         p.dataset.id,
-        Math.max(...beside.map((o) => rel(o).b)) - r.b,
+        rel(tall).b - r.b,
         `below it, next to the tallest ${p.dataset.kind} in its row`,
+        cause(tall),
       );
+    }
   }
   for (const z of plate.querySelectorAll('[data-kind="zone"]')) {
     const ib = inner(z);
