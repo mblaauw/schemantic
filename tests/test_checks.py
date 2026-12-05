@@ -15,6 +15,7 @@ from schemantic.lint import FOOTER_FLOOR_PX
 BASE = sp.load_spec(ROOT / "examples" / "orderplatform-toegang.yaml")
 LAYERS = sp.load_spec(ROOT / "examples" / "ontwikkelplatform-lagen.yaml")
 SKIP = sp.load_spec(ROOT / "tests" / "fixtures" / "skip-connection.yaml")  # its skip arrow must cross a down arrow
+CROWDED = sp.load_spec(ROOT / "tests" / "fixtures" / "lint" / "crowded-gutter.yaml")  # a judged-fail eval plate
 ROADMAP = sp.load_spec(ROOT / "examples" / "portal-roadmap.yaml")
 BEFORE_AFTER = sp.load_spec(ROOT / "examples" / "invoicing-before-after.yaml")
 
@@ -67,6 +68,7 @@ def skip_two_layers(s):
 
 
 LAYOUT_TRIGGERS = {
+    "arrow-crowding": (lambda s: None, "", CROWDED),
     "card-width": (lambda s: panel(s, "erp").update(card_columns=1), "", BEFORE_AFTER),
     "text-overflow": (lambda s: panel(s, "data")["patterns"][0]["tiers"][1].update(note="gestandaardiseerdeproductgegevens"), "", BASE),
     # Panels grow with their content, so only a theme that caps a panel's height can squeeze one.

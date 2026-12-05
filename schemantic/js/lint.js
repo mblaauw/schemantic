@@ -204,6 +204,46 @@ schemantic.lint = (cfg) => {
         );
   });
 
+  // Arrows crowding one gutter: three or more routes running side by side, a lane apart, over a common stretch. They
+  // never cross, so arrow-crossing is silent, but a finger can no longer tell them apart.
+  const lane = S.px("--arrow-lane") || 10;
+  const runs = [];
+  for (const s of cfg.segs)
+    for (let k = 0; k < s.points.length - 1; k++) {
+      const [p, q] = [s.points[k], s.points[k + 1]];
+      const v = Math.abs(p[0] - q[0]) < 0.5;
+      if (!v && Math.abs(p[1] - q[1]) >= 0.5) continue;
+      const [a, b] = v ? [p[1], q[1]] : [p[0], q[0]];
+      runs.push({ s, v, at: v ? p[0] : p[1], lo: Math.min(a, b), hi: Math.max(a, b) });
+    }
+  const crowds = new Map();
+  for (const r of runs) {
+    for (let y = r.lo + 2; y < r.hi - 2; y += 4) {
+      const near = runs.filter(
+        (o) => o.v === r.v && Math.abs(o.at - r.at) <= 2 * lane + 1 && o.lo <= y - 12 && o.hi >= y + 12,
+      );
+      const routes = [...new Map(near.map((o) => [o.s.i, o.s])).values()];
+      if (routes.length < 3) continue;
+      const key = routes
+        .map((o) => o.i)
+        .sort((a, b) => a - b)
+        .join(",");
+      if (!crowds.has(key)) crowds.set(key, routes);
+    }
+  }
+  const crowded = [...crowds.entries()].filter(
+    ([key]) => ![...crowds.keys()].some((k) => k !== key && key.split(",").every((i) => k.split(",").includes(i))),
+  );
+  for (const [, routes] of crowded) {
+    const sorted = routes.sort((a, b) => a.i - b.i);
+    add(
+      "warning",
+      "arrow-crowding",
+      `flows/${sorted[0].i}`,
+      `${sorted.length} arrows run side by side: ${sorted.map((o) => `${o.from} -> ${o.to}`).join(", ")}`,
+    );
+  }
+
   // Chips: at most two lines
   for (const ch of plate.querySelectorAll('[data-kind="chip"]')) {
     const t = ch.lastElementChild;

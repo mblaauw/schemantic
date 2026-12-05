@@ -136,7 +136,9 @@ CHECKS: dict[str, Check] = {
                       "Fix the colour pair in the theme so text reaches 4.5:1."),
     "arrow-routing": Check("layout", "no clear route, or a route crosses a panel or card",
                            "move the card to the side of its panel nearest the other end; place the two panels next to each "
-                           "other; only then join the panels, and say in your reply which cards the route means",
+                           "other; in a 2x2 grid of cards, a card joined to all three others leaves one diagonal no route "
+                           "can take, so put those cards in one row or column; only then join the panels, and say in your "
+                           "reply which cards the route means",
                            "Move the card nearer the other end, or the two panels next to each other, before joining panels."),
     "arrow-label": Check("layout", "no room for a label, or it touches a box",
                          "shorten the label, drop it, or explain the flow in a card note",
@@ -145,6 +147,13 @@ CHECKS: dict[str, Check] = {
                             "connect a card instead of its panel, or the other way round; swap the two panels so the "
                             "arrows run side by side; drop a flow the message does not need",
                             "Swap the two panels, or connect panels instead of cards, so the arrows no longer cross."),
+    "arrow-crowding": Check("layout", "three or more arrows run side by side in one gutter, a lane apart, so a finger "
+                            "cannot tell them apart (warning; they never cross, so arrow-crossing says nothing)",
+                            "put the panels the arrows join in one row; give a tall panel `card_columns: 2` so its cards "
+                            "line up with their neighbours; turn a card every route must reach into a panel subtitle; or "
+                            "end an arrow on its panel instead of a card",
+                            "Put the joined panels in one row, or give a tall panel card_columns: 2, so the arrows take "
+                            "separate gutters."),
     "print-size": Check("layout", "on paper the plate is scaled down to fit the sheet, and its smallest text would print below 6 pt",
                         "print on a3-landscape, or cut content so the plate is shorter; a4-landscape suits a plate of a "
                         "few panels",
