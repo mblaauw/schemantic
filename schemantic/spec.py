@@ -199,7 +199,10 @@ def semantic_errors(spec: dict, theme_css: str = "") -> list[dict]:
         if f.get("cardinality") and not arche.relations:
             out.append(finding("flow", f"flows/{i}", f"cardinality belongs on a data-model, not on a {spec['archetype']}; say it in a label"))
 
-    out += orphans(spec, arche) + story_findings(spec, known) + arche.advice(spec)
+    # A story may run along the arrows the layout draws itself (a hierarchy's tree), so it is checked on those too.
+    own = {(f["from"], f["to"]) for f in spec.get("flows", [])}
+    drawn = spec.get("flows", []) + [f for f in arche.expand(spec).get("flows", []) if (f["from"], f["to"]) not in own]
+    out += orphans(spec, arche) + story_findings({**spec, "flows": drawn}, known) + arche.advice(spec)
     out += [] if arche.ends_on_panels else route_ends(spec)
 
     canvas = spec["canvas"]
