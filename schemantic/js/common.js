@@ -14,16 +14,40 @@ window.schemantic = (() => {
   // Design tokens from tokens.css (and a theme), so visual values live in one place.
   S.token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   S.px = (name) => Number.parseFloat(S.token(name));
-  // A CSS colour as [r, g, b, a], or null when it is fully transparent or not an rgb() value.
+  // A CSS colour as sRGB [r, g, b, a], or null when it is fully transparent or not a colour (an SVG fill of none).
+  // Chromium reports rgb() for most colours but keeps oklch(), color-mix() and color() in their own syntax; those go
+  // through a 1x1 canvas, which converts them to sRGB.
+  let probe = null;
   S.rgba = (c) => {
-    const m = c?.match(/rgba?\(([^)]+)\)/);
-    if (!m) return null;
-    const p = m[1]
-      .split(/[\s,/]+/)
-      .filter(Boolean)
-      .map(Number);
-    const a = p.length > 3 ? p[3] : 1;
-    return a === 0 ? null : [p[0], p[1], p[2], a];
+    const s = (c || "").trim();
+    const m = s.match(/^rgba?\(([^)]+)\)$/);
+    let p;
+    if (m) {
+      p = m[1]
+        .split(/[\s,/]+/)
+        .filter(Boolean)
+        .map(Number);
+      if (p.length < 4) p.push(1);
+    } else {
+      if (!s || !CSS.supports("color", s)) return null;
+      if (!probe) {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 1;
+        probe = canvas.getContext("2d", { willReadFrequently: true });
+      }
+      probe.clearRect(0, 0, 1, 1);
+      probe.fillStyle = s;
+      probe.fillRect(0, 0, 1, 1);
+      const d = probe.getImageData(0, 0, 1, 1).data;
+      p = [d[0], d[1], d[2], d[3] / 255];
+    }
+    return p[3] === 0 ? null : p;
+  };
+  // Colour `top` composited over `bottom` (both [r, g, b, a]).
+  S.over = (top, bottom) => {
+    const a = top[3] + bottom[3] * (1 - top[3]);
+    if (!a) return [0, 0, 0, 0];
+    return [0, 1, 2].map((k) => (top[k] * top[3] + bottom[k] * bottom[3] * (1 - top[3])) / a).concat(a);
   };
   S.hex = (rgba) =>
     `#${rgba

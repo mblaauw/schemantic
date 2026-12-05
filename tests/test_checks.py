@@ -483,3 +483,28 @@ def test_the_grader_takes_an_assumed_card_and_a_second_name_as_the_judges_do():
              {"name": "Carrier shipments"}, {"name": "Label printer", "refs": ["plan: books shipments with the carrier"]}]
     assert grade.invented_cards(cards, inputs) == ["Order feed"]
     assert grade.missing(["serverless", "virtual machines|VMs", "Kubernetes"], "Serverless beats VMs on cost") == ["Kubernetes"]
+
+
+def lint_with(tmp_path, theme, base=BASE):
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    report = pipeline.build(write(tmp_path, base, "t"), tmp_path, deliver=False, theme_css=theme)
+    return report["errors"] + report["warnings"]
+
+
+def test_a_theme_in_modern_colour_syntax_lints(tmp_path):
+    """oklch() and color-mix() reach the page in their own syntax; the contrast lint converts them, never crashes."""
+    found = lint_with(tmp_path, ":root { --ink: oklch(30% 0.05 250); --muted: color-mix(in srgb, #4F5D6E 90%, black); }")
+    assert not {"internal", "contrast"} & {f["check"] for f in found}, found
+
+
+def test_a_translucent_background_is_composited_over_what_is_behind_it(tmp_path):
+    found = lint_with(tmp_path, ":root { --tag-new-bg: rgba(0, 0, 0, 0.04); }")
+    assert "contrast" not in {f["check"] for f in found}, found
+
+
+def test_text_the_router_draws_is_checked_for_contrast(tmp_path):
+    labels = lint_with(tmp_path / "labels", ":root { --muted: #E0E0E0; }")
+    assert any(f["check"] == "contrast" and f["id"].startswith("flows/") for f in labels), labels
+    swimlane = sp.load_spec(ROOT / "examples" / "incident-swimlane.yaml")
+    steps = lint_with(tmp_path / "steps", ":root { --step: #C8CDD2; }", swimlane)
+    assert any(f["check"] == "contrast" and f["id"].startswith("flows/") for f in steps), steps
