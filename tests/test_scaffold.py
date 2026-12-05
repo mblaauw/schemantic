@@ -85,13 +85,16 @@ def test_review_writes_a_readable_crop_of_every_part(tmp_path):
     code, report = run("lint", path, "--out", tmp_path, "--review")
     assert code == 0
     crops = report["review"]
-    parts = [c["part"].split(",")[0] for c in crops]
+    parts = [q.split(",")[0] for c in crops for q in c.get("parts", [c["part"]])]
     panels = [p["id"] for p in sp.load_spec(path)["panels"]]
     assert parts[:2] == ["the whole plate", "titleblock"] and parts[-1] == "footer" and set(panels) <= set(parts)
     for c in crops:
         size = Image.open(c["path"]).size
-        assert max(size) <= review.LONG_EDGE
-        assert c["part"] in ("the whole plate", "titleblock") or c["scale"] >= review.MIN_SCALE
+        assert max(size) <= (review.SHEET if "parts" in c else review.LONG_EDGE)
+        assert c["part"] in ("the whole plate", "titleblock") or "parts" in c or c["scale"] >= review.MIN_SCALE
+    # Packed on sheets, the parts take fewer reads than there are crops on disk
+    on_disk = list(Path(crops[0]["path"]).parent.glob("[0-9]*.png"))
+    assert len(crops) < len(on_disk) / 2
 
 
 def test_a_part_that_only_moved_is_unchanged():

@@ -24,7 +24,7 @@ from .findings import finding, grouped, readiness
 from .html import build_html
 from .images import image_diff, snapshot
 from .lint import dom_lint, layout_findings
-from .review import RASTER_SCALE, changed_parts, moved_parts, write_crops
+from .review import RASTER_SCALE, changed_parts, moved_parts, pack, write_crops
 from .route import draw_flows, problems_as_findings
 from .spec import assumed_items, check, number_story, read_spec, source_quotes
 
@@ -135,7 +135,8 @@ def review_crops(browser, layout: dict, spec: dict, svg: dict, work: Path, name:
     crops = write_crops(layout, spec, work / f"{name}.review.png", dest)
     last.write_text(json.dumps(svg["snap"], ensure_ascii=False), encoding="utf-8")
     keep = lambda c: changed is None or c is crops[0] or c["part"].split(",")[0] in changed  # noqa: E731
-    return {"crops": [c for c in crops if keep(c)], "unchanged": [c for c in crops if not keep(c)]}
+    shown = [c for c in crops if keep(c)]
+    return {"crops": shown[:1] + pack(shown[1:], dest), "unchanged": [c for c in crops if not keep(c)]}
 
 
 def deliverables(browser, spec: dict, made: dict, svg_path: Path, fit: dict | None, scale: float, work: Path, name: str,
