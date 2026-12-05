@@ -55,7 +55,7 @@ plate claiming it (lint: `brief-only`).
 
 ```yaml
 - id: dlq                         # optional; needed only when a flow starts or ends at this card
-  icon: alert-triangle            # find one with: plate.py icons <word>
+  icon: alert-triangle            # find one with: plate icons <word>
   name: "Dead-letter queue"       # 40
   qualifier: "managed"            # 40, optional, shown in brackets after the name
   note: "events no consumer could handle"   # 70, lowercase start, no full stop
@@ -190,8 +190,8 @@ sources leave open: a plate that marks something as assumed keeps its legend (`l
 The full Tabler outline set (4,879 icons) is bundled. Find one by name, tag or architecture word:
 
 ```bash
-"$PY" "$SKILL/scripts/plate.py" icons queue        # stack-2, list-details, inbox, arrows-right
-"$PY" "$SKILL/scripts/plate.py" icons user group   # every word must match
+plate icons queue                              # stack-2, list-details, inbox, arrows-right
+plate icons user group                          # every word must match
 ```
 
 An unknown icon in a spec is a lint error whose hint names the three closest icons.

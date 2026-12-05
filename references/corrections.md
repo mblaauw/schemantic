@@ -3,7 +3,7 @@
 A correction is an edit to the spec you have, never a new plate: "rename this, that arrow is wrong, drop that card."
 
 ```bash
-"$PY" "$SKILL/scripts/plate.py" baseline plates/<name>.yaml --out plates/out
+plate baseline plates/<name>.yaml
 ```
 
 1. Run this first, once per request. It keeps the plate as delivered; each build after it reports `since_baseline`.

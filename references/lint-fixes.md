@@ -63,4 +63,5 @@ Every finding names an element id (`gateway`, `services.card2`, `flows/3`, `foot
 | `font` | text uses a font family that is not bundled, or characters the bundled fonts lack (CJK, emoji, some symbols) | use Inter (or DejaVu Sans Mono for code) and write the word instead of the symbol or emoji; the SVG embeds only bundled fonts, so anything else looks different on another machine |
 | `network` | the plate tried to load something from the network (a theme with a remote font or image) | put the file next to the theme and use a relative path, or drop it: a plate loads nothing from the network, so it builds the same on a machine without one |
 | `browser` | Chromium did not start, or did not answer in time (a busy or sleeping machine, or a missing browser) | build again; if it fails twice, run `schemantic doctor`, which says what is missing; it is not a spec problem |
+| `output` | a file could not be written: the output folder is read-only, not yours, or the disk is full | give `--out` a folder you can write to, outside the skill's folder; it is not a spec problem |
 | `internal` | Schemantic itself failed | not a spec problem: report the detail and the spec |

@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -165,9 +166,20 @@ def diagnose(install: bool = True) -> dict:
     return report
 
 
+def plate_command(python: str) -> str:
+    """The one command every later step starts with, quoted for the shell this runs in: the Python that has the
+    dependencies, and the skill's entry point. An agent copies it instead of assembling $PY and $SKILL."""
+    args = [python, str(ROOT / "scripts" / "plate.py")]
+    if os.name == "nt":
+        return subprocess.list2cmdline(args)
+    return shlex.join(args)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--no-install", action="store_true", help="only look; never create a venv or download Chromium")
     report = diagnose(install=not ap.parse_args().no_install)
+    if report["ok"]:
+        report = {"ok": True, "plate": plate_command(report["python"]), **{k: v for k, v in report.items() if k != "ok"}}
     print(json.dumps(report, indent=2))
     return 0 if report["ok"] else 1

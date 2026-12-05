@@ -12,7 +12,7 @@ import json
 import math
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 from .spec import card_id
 
@@ -21,6 +21,9 @@ MIN_SCALE = 1.5         # a crop is cut into pieces rather than shown smaller th
 RASTER_SCALE = 2        # the raster the crops are cut from
 MARGIN = 24             # CSS px around a panel: arrow ends, labels and step badges in the gutter
 OVERLAP = 48            # CSS px shared by neighbouring pieces, so a card cut by one edge is whole in the other
+LABEL = 28              # px: the strip above a crop on a sheet that names its part
+GAP = 16                # px between crops on a sheet
+SHEET = LONG_EDGE + 32  # a sheet's side: two crops of a panel side by side, scaled down by 2% at most when read
 
 
 def part_names(spec: dict) -> list[str]:
@@ -113,4 +116,46 @@ def write_crops(layout: dict, spec: dict, raster: Path, dest: Path) -> list[dict
             label = name if len(cut) == 1 else f"{name}, piece {j} of {len(cut)}"
             suffix = "" if len(cut) == 1 else f"-{j}"
             save(plate.crop(tuple(round(v * k) for v in piece)), f"{i:02d}-{name}{suffix}", label)
+    return out
+
+
+def pack(crops: list[dict], dest: Path) -> list[dict]:
+    """Crops laid side by side and row under row on sheets of at most SHEET a side, each under a strip naming its
+    part, in reading order. Nothing is scaled: a sheet only saves the reads. Eight crops a round was half of an eval
+    agent's tool calls; four panels of a column flow fit on two sheets. Returns one entry per sheet, with its `parts`."""
+    try:
+        font = ImageFont.load_default(size=18)
+    except TypeError:  # Pillow < 10.1: the fixed bitmap face
+        font = ImageFont.load_default()
+    images = [(c, Image.open(c["path"]).convert("RGB")) for c in crops]
+    sheets: list[list[tuple[dict, Image.Image, int, int]]] = []
+    x = y = row = 0
+    for c, img in images:
+        w, h = img.size[0], img.size[1] + LABEL
+        if sheets and x + w <= SHEET and y + h <= SHEET:
+            pass
+        elif sheets and y + row + GAP + h <= SHEET and w <= SHEET:
+            x, y, row = 0, y + row + GAP, 0
+        else:
+            sheets.append([])
+            x = y = row = 0
+        sheets[-1].append((c, img, x, y))
+        x, row = x + w + GAP, max(row, h)
+    out = []
+    for n, sheet in enumerate(sheets, 1):
+        if len(sheet) == 1:
+            out.append(sheet[0][0])
+            continue
+        width = max(x + img.size[0] for _, img, x, _ in sheet)
+        height = max(y + img.size[1] + LABEL for _, img, _, y in sheet)
+        canvas = Image.new("RGB", (width, height), "white")
+        pen = ImageDraw.Draw(canvas)
+        for c, img, x, y in sheet:
+            pen.rectangle([x, y, x + img.size[0] - 1, y + LABEL - 4], fill=(232, 236, 241))
+            pen.text((x + 8, y + 4), c["part"], fill=(30, 41, 59), font=font)
+            canvas.paste(img, (x, y + LABEL))
+        path = dest / f"sheet-{n:02d}.png"
+        canvas.save(path, optimize=True)
+        out.append({"part": ", ".join(c["part"] for c, *_ in sheet), "parts": [c["part"] for c, *_ in sheet], "path": str(path),
+                    "scale": min(c["scale"] for c, *_ in sheet)})
     return out
