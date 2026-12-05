@@ -219,6 +219,8 @@ def traced(**extra):
             c.get("flag", {}).update(refs=["notes: line 1"])
         for pt in p.get("patterns", []):
             pt["refs"] = ["notes: line 1"]
+    for c in spec["footer"]["context"]["cards"]:  # context cards are claims too
+        c["refs"] = ["notes: line 1"]
     for f in spec["flows"]:
         f["refs"] = ["notes: line 1"]
     return spec
@@ -508,3 +510,44 @@ def test_text_the_router_draws_is_checked_for_contrast(tmp_path):
     swimlane = sp.load_spec(ROOT / "examples" / "incident-swimlane.yaml")
     steps = lint_with(tmp_path / "steps", ":root { --step: #C8CDD2; }", swimlane)
     assert any(f["check"] == "contrast" and f["id"].startswith("flows/") for f in steps), steps
+
+
+def test_a_context_card_is_held_to_the_same_rules_as_a_body_card():
+    spec = traced()
+    extra = {"name": "Unsourced claim", "status": "new", "rating": 3}
+    spec["footer"]["context"]["cards"].append(dict(extra))
+    found = {(f["check"], f["detail"].split(";")[0]) for f in sp.check(spec)}
+    assert ("rating", "the plate has ratings but does not say what 1 and 5 mean") in found
+    assert any(c == "traceability" and "Unsourced claim" in d for c, d in found), found
+    spec["footer"]["context"]["cards"][-1] = dict(extra, assumed="a guess", rating_ref="notes: line 1")
+    spec["rating_means"] = "1 weak, 5 strong"
+    assert "Unsourced claim: a guess" in sp.assumed_items(spec)
+
+
+def test_two_sources_cannot_share_an_id():
+    spec = traced()
+    spec["sources"].append({"id": "notes", "kind": "notes", "ref": "other notes"})
+    assert [(f["check"], f["id"]) for f in sp.check(spec)] == [("id", "sources/1")]
+
+
+def test_a_quote_is_whole_words_in_one_file(tmp_path):
+    (tmp_path / "repo").mkdir()
+    (tmp_path / "repo" / "a.md").write_text("The parser concatenates tokens.\n", encoding="utf-8")
+    (tmp_path / "repo" / "b.md").write_text("The cache is warm.\n", encoding="utf-8")
+    texts = sp.source_text(tmp_path / "repo")
+    assert sp.quote_found("concatenates tokens", tmp_path / "repo", texts)
+    assert not sp.quote_found("cat", tmp_path / "repo", texts)  # part of a word
+    assert not sp.quote_found("tokens ... cache is warm", tmp_path / "repo", texts)  # across two files
+    (tmp_path / "secret.md").write_text("x", encoding="utf-8")
+    assert not sp.quote_found("../secret.md", tmp_path / "repo", texts)  # a path outside the folder is no ref
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="no FIFOs")
+def test_a_source_that_is_no_regular_file_is_reported_not_read(tmp_path):
+    import os
+    os.mkfifo(tmp_path / "pipe")
+    spec = traced(path="pipe")
+    spec["flows"][0]["refs"] = ["notes: anything"]
+    found = sp.source_quotes(spec, tmp_path)  # reading a FIFO would block forever
+    assert [(f["id"], f["level"]) for f in found] == [("sources/notes", "warning")]
+    assert "not a regular file" in found[0]["detail"]

@@ -25,6 +25,8 @@ FOOTER_STACK_MAX = 2
 PLACEHOLDER = re.compile(r"\bTODO\b")
 # A source file past this size (bytes) is no text a ref can quote: a binary, a dump.
 QUOTE_FILE_MAX = 2_000_000
+# A source folder is read up to this many files and bytes: a quote check, not a crawl of the disk.
+SOURCE_FILES_MAX, SOURCE_BYTES_MAX = 2_000, 50_000_000
 MAX_DRAWN = 2  # stories drawn on one plate: one numbered, one lettered
 
 
@@ -104,6 +106,11 @@ def id_errors(spec: dict) -> list[dict]:
             out.append(finding("id", cid, f"{seen[cid]} and {where} both use id '{cid}'"))
         else:
             seen[cid] = where
+    sources: dict[str, int] = {}
+    for n, src in enumerate(spec.get("sources", [])):
+        if src["id"] in sources:
+            out.append(finding("id", f"sources/{n}", f"sources/{sources[src['id']]} and sources/{n} both use id '{src['id']}'"))
+        sources.setdefault(src["id"], n)
     return out
 
 
@@ -168,7 +175,7 @@ def semantic_errors(spec: dict, theme_css: str = "") -> list[dict]:
                         out.append(finding("pattern", p["id"], f"table row {n} has {len(r)} cells for {len(pt['columns'])} columns"))
             if pt["type"] == "metric" and not pt.get("refs") and not pt.get("assumed"):
                 out.append(finding("pattern", p["id"], "a metric states numbers; give its refs, or say why it is assumed"))
-    rated = [(p, i, c) for p in spec["panels"] for i, c in enumerate(p.get("cards", [])) if c.get("rating")]
+    rated = [(p, i, c) for p in card_panels(spec) for i, c in enumerate(p.get("cards", [])) if c.get("rating")]
     for p, i, c in rated:
         if not c.get("rating_ref") and not c.get("assumed"):
             out.append(finding("rating", card_id(p, i, c), f"rating on card '{c['name']}'; give its rating_ref, or say why it is assumed"))
@@ -349,6 +356,9 @@ def claims(spec: dict):
         for n, ch in enumerate(p.get("chips", [])):
             if ch["kind"] == "warning":
                 yield f"{p['id']}/chips/{n}", f"warning '{ch['text']}'", ch.get("refs", []), None
+        for n, pt in enumerate(p.get("patterns", [])):
+            yield f"{p['id']}.{pt['type']}{n}", f"{pt['type']} in panel '{p['title']}'", pt.get("refs", []), pt.get("assumed")
+    for p in card_panels(spec):  # the footer's context cards say as much as the body's
         for i, c in enumerate(p.get("cards", [])):
             cid = card_id(p, i, c)
             yield cid, f"card '{c['name']}'", c.get("refs", []), c.get("assumed")
@@ -358,8 +368,6 @@ def claims(spec: dict):
                 yield cid, f"rating {c['rating']} on card '{c['name']}'", [c["rating_ref"]] if c.get("rating_ref") else [], c.get("assumed")
             if c.get("flag", {}).get("kind") == "warning":
                 yield cid, f"warning '{c['flag']['text']}'", c["flag"].get("refs", []), None
-        for n, pt in enumerate(p.get("patterns", [])):
-            yield f"{p['id']}.{pt['type']}{n}", f"{pt['type']} in panel '{p['title']}'", pt.get("refs", []), pt.get("assumed")
     for n, f in enumerate(spec.get("flows", [])):
         yield f"flows/{n}", f"arrow {f['from']} to {f['to']}", f.get("refs", []), f.get("assumed")
 
@@ -367,10 +375,10 @@ def claims(spec: dict):
 def assumed_items(spec: dict) -> list[str]:
     """Everything the plate itself marks as assumed, and why."""
     panels = [(p["title"], p["assumed"]) for p in spec["panels"] if p.get("assumed")]
-    cards = [(c["name"], c["assumed"]) for p in spec["panels"] for c in p.get("cards", []) if c.get("assumed")]
+    cards = [(c["name"], c["assumed"]) for p in card_panels(spec) for c in p.get("cards", []) if c.get("assumed")]
     cards += [(f"{pt['type']} in {p['title']}", pt["assumed"]) for p in spec["panels"] for pt in p.get("patterns", []) if pt.get("assumed")]
     names = {p["id"]: p["title"] for p in spec["panels"]}
-    names |= {card_id(p, i, c): c["name"] for p in spec["panels"] for i, c in enumerate(p.get("cards", []))}
+    names |= {card_id(p, i, c): c["name"] for p in card_panels(spec) for i, c in enumerate(p.get("cards", []))}
     flows = [(f"{names.get(f['from'], f['from'])} -> {names.get(f['to'], f['to'])}", f["assumed"])
              for f in spec.get("flows", []) if f.get("assumed")]
     return [f"{what}: {why}" for what, why in panels + cards + flows]
@@ -390,7 +398,7 @@ def traceability(spec: dict) -> list[dict]:
             if ref.split(":", 1)[0].strip() not in ids:
                 out.append(finding("traceability", where, f"ref '{ref}' does not start with a declared source id ({', '.join(sorted(ids))})",
                                    level="warning"))
-    things = [c for p in spec["panels"] for c in p.get("cards", [])] + spec.get("flows", [])
+    things = [c for p in card_panels(spec) for c in p.get("cards", [])] + spec.get("flows", [])
     guessed = sum(bool(t.get("assumed")) for t in things)
     if guessed >= 3 and guessed * 3 > len(things):
         out.append(finding("traceability", "(plate)", f"{guessed} of {len(things)} cards and arrows are assumed: this plate says more "
@@ -429,20 +437,45 @@ def plain(text: str) -> str:
     return " ".join(re.findall(r"\w+", text.casefold()))
 
 
-def source_text(path: Path) -> str:
-    files = sorted(f for f in path.rglob("*") if f.is_file()) if path.is_dir() else [path]
-    return plain(" ".join(f.read_text(encoding="utf-8", errors="replace") for f in files if f.stat().st_size < QUOTE_FILE_MAX))
+def source_text(path: Path) -> list[str]:
+    """The source as text a quote is matched in, one entry per file (a quote never spans two files). Only regular
+    files are read (a pipe would block), a folder up to SOURCE_FILES_MAX files and SOURCE_BYTES_MAX bytes. Raises
+    OSError when the source cannot be read, ValueError when it is not a regular file or folder or is too large."""
+    if path.is_dir():
+        files = []
+        for f in sorted(path.rglob("*")):
+            if f.is_file() and not f.is_symlink():  # is_file is False for pipes, sockets and devices
+                files.append(f)
+            if len(files) > SOURCE_FILES_MAX:
+                raise ValueError(f"more than {SOURCE_FILES_MAX} files; point the source at the folder the refs quote")
+    elif path.is_file():
+        files = [path]
+    else:
+        raise ValueError("not a regular file or folder")
+    out, total = [], 0
+    for f in files:
+        size = f.stat().st_size
+        if size >= QUOTE_FILE_MAX:
+            continue
+        total += size
+        if total > SOURCE_BYTES_MAX:
+            raise ValueError(f"more than {SOURCE_BYTES_MAX // 1_000_000} MB of text; point the source at what the refs quote")
+        out.append(plain(f.read_text(encoding="utf-8", errors="replace")))
+    return out
 
 
-def quote_found(quote: str, source: Path, text: str) -> bool:
-    """A ref holds a quote, or points somewhere: a line ('line 12', 'L12') or, in a folder, a file ('compose.yml:12').
-    A quote may skip words with '...' or an ellipsis."""
+def quote_found(quote: str, source: Path, texts: list[str]) -> bool:
+    """A ref holds a quote, or points somewhere: a line ('line 12', 'L12') or, in a folder, a file in it
+    ('compose.yml:12'). A quote is whole words within one file, and may skip words with '...' or an ellipsis."""
     quote = quote.strip().strip("\"'“”‘’")
     if re.fullmatch(r"(lines?\s*|L)?\d+(\s*-\s*\d+)?", quote, re.I):
         return True
-    if quote and source.is_dir() and (source / quote.split()[0].split(":")[0]).exists():
-        return True
-    return all(plain(part) in text for part in re.split(r"\.\.\.|…", quote) if plain(part))
+    if quote and source.is_dir():
+        named = (source / quote.split()[0].split(":")[0]).resolve()
+        if named.is_relative_to(source.resolve()) and named.exists():
+            return True
+    parts = [f" {plain(part)} " for part in re.split(r"\.\.\.|…", quote) if plain(part)]
+    return any(all(part in f" {text} " for part in parts) for text in texts)
 
 
 def source_quotes(spec: dict, base: Path) -> list[dict]:
@@ -450,7 +483,15 @@ def source_quotes(spec: dict, base: Path) -> list[dict]:
     sources = {s["id"]: base / s["path"] for s in spec.get("sources", []) if s.get("path")}
     out = [finding("traceability", f"sources/{sid}", f"no such file or folder: {path}", level="warning")
            for sid, path in sources.items() if not path.exists()]
-    texts = {sid: source_text(path) for sid, path in sources.items() if path.exists()}
+    texts = {}
+    for sid, path in sources.items():
+        if not path.exists():
+            continue
+        try:
+            texts[sid] = source_text(path)
+        except (OSError, ValueError) as exc:
+            out.append(finding("traceability", f"sources/{sid}", f"cannot read {path}: {exc}", level="warning",
+                               hint="Point the source's path at the text file or folder the refs quote."))
     for where, what, refs, _ in claims(spec):
         for ref in refs:
             sid, _, quote = ref.partition(":")
@@ -467,7 +508,7 @@ def check(spec: dict, theme_css: str = "") -> list[dict]:
 
 
 # Characters outside XML 1.0's Char production: an SVG cannot carry them. Text pasted from PDFs and Word brings them.
-NOT_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff￾￿]")
+NOT_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 
 
 def placeholders(spec) -> list[dict]:
