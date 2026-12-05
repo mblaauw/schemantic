@@ -601,7 +601,9 @@ def test_the_report_opens_with_whether_the_plate_may_be_delivered():
     verdict = findings.readiness(holes)
     assert not verdict["ready"] and "void on bron, ingest" in verdict["next"] and "why" in verdict["next"]
     assert not findings.readiness(dict(clean, errors=[{"check": "flow", "id": "flows/0"}]))["ready"]
-    assert "crop" in findings.readiness(dict(clean, review=[{"path": "x.png"}]))["next"]
+    assert "review" in findings.readiness(dict(clean, review=[{"path": "x.png"}]))["next"]
+    sheets = findings.readiness(dict(clean, review=[{"path": "o.png"}, {"path": "/w/s1.png"}, {"path": "/w/s2.png"}]))["next"]
+    assert "these 2 images" in sheets and "/w/s1.png /w/s2.png" in sheets  # named, so none is skipped
 
 
 def test_a_build_report_starts_with_ready_and_next(tmp_path):

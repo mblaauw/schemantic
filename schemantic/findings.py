@@ -238,8 +238,12 @@ def readiness(report: dict) -> dict:
         return {"ready": False, "next": f"Not ready to deliver: fix {named}; or, if one cannot be fixed in the spec, tell the "
                                         "user in your reply which one stays and why."}
     if report.get("review"):
-        return {"ready": True, "next": "Read every crop under `review`, not only the first, and answer references/review.md "
-                                       "before delivering."}
+        # Eval agents read the overview and delivered; at that size a note is a blur. Name the images to open.
+        rest = [c["path"] for c in report["review"][1:]]
+        if not rest:
+            return {"ready": True, "next": "Read the overview under `review`, answer references/review.md, then deliver."}
+        return {"ready": True, "next": f"Not delivered yet: open these {len(rest)} images too, where the notes are legible (the "
+                                       f"overview is not enough), and answer references/review.md: {' '.join(rest)}"}
     return {"ready": True, "next": "Ready to deliver."}
 
 
