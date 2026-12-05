@@ -63,12 +63,13 @@ def test_gallery_is_current():
 
     manifest = json.loads((GALLERY / "manifest.json").read_text(encoding="utf-8"))
     examples = sorted(p.stem for p in (ROOT / "examples").glob("*.yaml"))
-    assert sorted(manifest) == examples, "run: python -m schemantic gallery"
+    assert sorted(k for k in manifest if not k.startswith("docs/")) == examples, "run: python -m schemantic gallery"
     for name in examples:
         snap = json.loads((ROOT / "tests" / "snapshots" / f"{name}.json").read_text(encoding="utf-8"))
         assert manifest[name] == digest(snap), f"{name}: run python -m schemantic gallery"
-    for plate in (ROOT / "docs" / "plates").glob("*.yaml"):  # rebuilt by the same command, shown in the docs
+    for plate in (ROOT / "docs" / "plates").glob("*.yaml"):  # rebuilt by the same command; test_lint_is_clean checks the digest
         assert (ROOT / "docs" / "img" / f"{plate.stem}.webp").exists(), f"{plate.stem}: run python -m schemantic gallery"
+        assert f"docs/{plate.stem}" in manifest, f"{plate.stem}: run python -m schemantic gallery"
 
 
 def test_docs_list_what_is_built():

@@ -19,16 +19,10 @@ def test_examples_are_valid(path):
     assert errors(sp.load_spec(path)) == []
 
 
-UNBUILT = [a for a in json.loads((ROOT / "schemantic" / "schema" / "plate.schema.json").read_text())["properties"]["archetype"]["enum"]
-           if a not in archetypes.BUILT]
-
-
-@pytest.mark.parametrize("archetype", UNBUILT)
-def test_unbuilt_archetype_is_refused(example, archetype):
-    example["archetype"] = archetype
-    found = errors(example)
-    assert [e["check"] for e in found] == ["archetype"]
-    assert archetype in found[0]["detail"]
+def test_the_schema_names_exactly_the_built_archetypes():
+    """The schema's archetype list and the registry agree, so no spec names a layout that cannot be drawn."""
+    enum = json.loads((ROOT / "schemantic" / "schema" / "plate.schema.json").read_text())["properties"]["archetype"]["enum"]
+    assert sorted(enum) == sorted(archetypes.BUILT)
 
 
 def test_unknown_archetype_fails_schema(example):

@@ -50,7 +50,7 @@ def test_language_numbering_and_arrows_must_agree(tmp_path):
     assert ("warning", "part3.yaml: flows_mean") in where(found)
 
 
-def test_the_examples_series_holds(tmp_path):
+def test_an_example_part_alone_names_only_its_missing_parts(tmp_path):
     found = series_findings([ROOT / "examples" / "orderplatform-toegang.yaml"])
     assert [f for f in found if f["level"] == "error"] == []
 
