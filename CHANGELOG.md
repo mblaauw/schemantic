@@ -5,6 +5,14 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- `build --pdf` writes a one-page vector PDF: the exact sheet for a paper plate, text that can be searched and copied.
+- Every finding names the spec `line` it is about and a `name` a reader knows (a card, an arrow's ends). Schema
+  findings give the limit and how far over, list the allowed keys with the nearest one for a typo, and never echo a
+  long value; an arrow to a missing id suggests the nearest id; a quote not in its source comes with the nearest line.
+- One build names every mistake when the spec's shape is right: a value the schema refuses no longer hides the
+  semantic findings until the next round.
+- Review crops are packed on labelled sheets: a first round of 11 to 13 images is now 4 to 6 reads.
+- The doctor prints `plate`, the one command every step starts with, quoted for the shell.
 - Two themes with a point of view, in `examples/themes/`: `drafting.css` sets titles and headers in the bundled IBM Plex
   Sans Condensed (`--font-display`, a new token) with steel roles and the focus in red pencil; `candid.css` turns up the
   assumed tags, assumed arrows and open questions, for a review plate where the gaps are the point.
@@ -48,6 +56,13 @@ All notable changes to this project. The format follows [Keep a Changelog](https
   judges said, so a new check is tried on a hundred judged plates before any agent runs.
 
 ### Changed
+- SKILL.md is rewritten for any harness and model: about 4,000 words to read before the first spec instead of 11,300.
+  It says which section of each reference to read, states what the first setup downloads, turns the audit into a
+  seven-line checklist, and says what to do in a harness that cannot read images.
+- `build` and `lint` print a short report (what to do, then what was made); the whole one is written to
+  `_work/<name>.report.json`. Without `--out`, the plate goes to `out/` beside the spec.
+- An output folder that cannot be written is the `output` check, not "a Schemantic bug".
+- `arrow-crowding` holds back `ready`, like the other warnings the judges fault.
 - The type floor is 12 px (was 11): tags, field types, arrow labels and legend entries were about 10 px on a projected
   slide. Body text is 13 px, connector labels 12.5 px; lint's `type-floor` follows.
 - Comparison verdicts are tinted by meaning (green, amber, red) as well as shaped, so a column scans at a glance.
