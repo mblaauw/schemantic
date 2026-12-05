@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 from importlib.metadata import version
 from pathlib import Path
@@ -54,6 +55,8 @@ def prepare(spec_path: Path, theme: str | Path | None, theme_css: str) -> tuple[
     if not issues:
         file_css, issues = load_theme(spec, spec_path, theme)
         theme_css = "\n".join(c for c in (file_css, theme_css) if c)
+        if re.search(r"</\s*style|<\s*script|<!--", theme_css, re.I):  # it goes into the page's <style> as it is
+            issues = [finding("canvas", "canvas.theme", "the theme holds markup (</style, <script or <!--); a theme is CSS only")]
     if not issues:
         issues = check(spec, theme_css)
     if not any(i["level"] == "error" for i in issues):

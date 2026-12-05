@@ -583,3 +583,10 @@ def test_the_report_opens_with_whether_the_plate_may_be_delivered():
 def test_a_build_report_starts_with_ready_and_next(tmp_path):
     report = pipeline.build(write(tmp_path, BASE, "r"), tmp_path, deliver=False)
     assert list(report)[1:3] == ["ready", "next"] and report["ready"], report["next"]
+
+
+@pytest.mark.parametrize("theme", ["</style><script>window.__x = 1</script><style>", "</STYLE >", ":root{} <!-- x"])
+def test_a_theme_is_css_only(theme, tmp_path):
+    report = pipeline.build(write(tmp_path, BASE, "t"), tmp_path, deliver=False, theme_css=theme)
+    assert [(f["check"], f["id"]) for f in report["errors"]] == [("canvas", "canvas.theme")]
+    assert report["svg"] is None and report["parity"] is None  # refused before a page is opened
