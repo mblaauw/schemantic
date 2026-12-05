@@ -31,11 +31,11 @@ from importlib import metadata
 from pathlib import Path
 
 from . import __version__
-from .config import ROOT
+from .config import PACKAGE, ROOT
 
 RUNTIME = ["SKILL.md", "README.md", "LICENSE", "CHANGELOG.md", "pyproject.toml", "requirements.txt", "schemantic",
            "scripts", "references", "examples", "docs"]
-SMOKE_SPEC = "examples/orderplatform-toegang.yaml"
+SMOKE_SPEC = "orderplatform-toegang.yaml"  # in schemantic/smoke/, so an installed package can run it; a copy of the example
 SUMS = "SHA256SUMS"
 SKIP = ("__pycache__", ".DS_Store")
 
@@ -127,7 +127,7 @@ def smoke(expect: str | None = None) -> dict:
     The digest is the same wherever Chromium lays the plate out the same, so it proves the target matches."""
     from .pipeline import build
     with tempfile.TemporaryDirectory() as tmp:
-        report = build(ROOT / SMOKE_SPEC, tmp, deliver=False)
+        report = build(PACKAGE / "smoke" / SMOKE_SPEC, tmp, deliver=False)
         snapshot = json.loads(Path(report["snapshot"]).read_text(encoding="utf-8")) if report["snapshot"] else None
     digest = hashlib.sha256(json.dumps(snapshot, sort_keys=True).encode()).hexdigest() if snapshot else None
     out = {"spec": SMOKE_SPEC, "errors": report["errors"], "parity": report["parity"], "digest": digest,

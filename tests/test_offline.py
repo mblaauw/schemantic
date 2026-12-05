@@ -52,3 +52,23 @@ def test_kit_ships_what_the_runtime_reads():
             for m in re.findall(r'ROOT / "[^"]+"(?: / "[^"]+")?', f.read_text(encoding="utf-8"))}
     shipped = lambda path: any(path == n or path.startswith(n + "/") for n in offline.RUNTIME)  # noqa: E731
     assert {p for p in read if not shipped(p)} == {"assets/gallery"}
+
+
+def test_doctor_and_smoke_run_from_an_installed_package(tmp_path):
+    """A wheel puts only the package in site-packages: no requirements.txt and no examples beside it."""
+    import shutil
+    import subprocess
+    import sys
+    site = tmp_path / "site"
+    shutil.copytree(ROOT / "schemantic", site / "schemantic", ignore=shutil.ignore_patterns("__pycache__"))
+    run = lambda *args: subprocess.run([sys.executable, *args], cwd=site, capture_output=True, text=True, timeout=300)  # noqa: E731
+    assert run("-c", "import schemantic.config as c; print(c.ROOT)").stdout.strip() == str(site)
+    doctor = json.loads(run("-m", "schemantic", "doctor", "--no-install").stdout)
+    assert doctor["ok"], doctor
+    smoke = json.loads(run("-m", "schemantic", "smoke").stdout)
+    assert smoke["ok"], smoke
+
+
+def test_the_smoke_spec_is_the_example():
+    assert (ROOT / "schemantic" / "smoke" / "orderplatform-toegang.yaml").read_bytes() == \
+        (ROOT / "examples" / "orderplatform-toegang.yaml").read_bytes()
