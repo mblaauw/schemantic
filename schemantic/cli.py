@@ -23,7 +23,7 @@ def _positive(text: str) -> float:
 def _spec_command(sub, name: str, help_: str, scale: bool):
     p = sub.add_parser(name, help=help_)
     p.add_argument("spec")
-    p.add_argument("--out", default="out", help="output folder (default: out)")
+    p.add_argument("--out", help="output folder (default: out/ beside the spec)")
     p.add_argument("--theme", help="a CSS file appended after tokens.css (overrides canvas.theme)")
     if scale:
         p.add_argument("--dpi", type=_positive, default=192, help="PNG resolution: 96 is 1 px per CSS px (default 192)")
@@ -45,7 +45,7 @@ def parser() -> argparse.ArgumentParser:
     _spec_command(sub, "lint", "build without writing deliverables; report only", scale=False)
     b = sub.add_parser("baseline", help="before a correction: keep the delivered plate; each later build says what differs from it")
     b.add_argument("spec")
-    b.add_argument("--out", default="out", help="the folder the plate was built into (default: out)")
+    b.add_argument("--out", help="the folder the plate was built into (default: out/ beside the spec)")
     r = sub.add_parser("series", help="check the parts of a series against each other: numbering, language, arrows, colours")
     r.add_argument("specs", nargs="+")
     d = sub.add_parser("doctor", help="find a Python with the dependencies and prove Chromium starts")
@@ -123,6 +123,8 @@ def run(a) -> tuple[dict, int]:
 
 def main(argv: list[str] | None = None) -> int:
     a = parser().parse_args(argv)
+    if hasattr(a, "out") and a.out is None and getattr(a, "spec", None):
+        a.out = str(Path(a.spec).parent / "out")  # beside the spec, wherever the agent runs from
     try:
         report, code = run(a)
     except Exception as exc:  # the skill reads JSON; a traceback would leave it guessing

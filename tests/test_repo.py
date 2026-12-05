@@ -150,3 +150,16 @@ def test_the_doctor_refreshes_an_outdated_requirement(monkeypatch):
     assert r["deps"] is False
     assert r["missing"][0].startswith("pyyaml ") and r["missing"][0].endswith("(needs >=999)")
     assert r["missing"][1:] == ["no-such-package-here"]
+
+
+def test_the_doctor_hands_over_one_command(capsys, monkeypatch):
+    """Every later step starts with the command the doctor prints: no $PY and $SKILL to assemble, quoted for the shell."""
+    import json
+
+    from schemantic import doctor
+    monkeypatch.setattr(doctor, "diagnose", lambda install: {"ok": True, "python": "/a b/python", "steps": []})
+    monkeypatch.setattr("sys.argv", ["doctor"])
+    assert doctor.main() == 0
+    printed = json.loads(capsys.readouterr().out)
+    assert list(printed)[:2] == ["ok", "plate"] and printed["plate"].startswith("'/a b/python' ")
+    assert printed["plate"].endswith("plate.py")

@@ -28,6 +28,14 @@ def run(cmd: str, *args) -> tuple[int, dict]:
     return proc.returncode, printed
 
 
+def test_without_out_the_plate_goes_beside_the_spec(tmp_path):
+    spec = tmp_path / "plates" / "mine.yaml"
+    spec.parent.mkdir()
+    spec.write_text((ROOT / "examples" / "orderplatform-eventbus.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+    proc = subprocess.run([sys.executable, "-m", "schemantic", "build", str(spec)], capture_output=True, text=True, cwd=tmp_path)
+    assert proc.returncode == 0 and (spec.parent / "out" / "mine.png").exists() and not (tmp_path / "out").exists()
+
+
 def test_the_printed_report_leads_with_what_to_do(tmp_path):
     code, report = run("build", ROOT / "examples" / "orderplatform-eventbus.yaml", "--out", tmp_path)
     printed = report["printed"]
