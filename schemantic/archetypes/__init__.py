@@ -11,6 +11,26 @@ import importlib
 import pkgutil
 from dataclasses import dataclass, field
 
+from ..findings import finding
+
+
+def card_id(panel: dict, i: int, card: dict) -> str:
+    """A card's id: its own, or the automatic <panel>.card<n>. Every module names cards this way."""
+    return card.get("id") or f"{panel['id']}.card{i}"
+
+
+def panel_arrows(spec: dict, between: str, missing_label: str) -> list[dict]:
+    """Layouts whose arrows join panels by rule and say why (a decision's answer, a state's transition): an arrow from
+    or to a card is refused, and one without a label is asked for it. `between` says what the arrows join;
+    `missing_label` what the label must say, with {from} and {to}."""
+    ids, out = {p["id"] for p in spec["panels"]}, []
+    for i, f in enumerate(spec.get("flows", [])):
+        if f["from"] not in ids or f["to"] not in ids:
+            out.append(finding("layout", f"flows/{i}", between))
+        elif not f.get("label"):
+            out.append(finding("layout", f"flows/{i}", missing_label.format(**{"from": f["from"], "to": f["to"]})))
+    return out
+
 
 @dataclass
 class GridSpec:
@@ -34,7 +54,6 @@ class Archetype:
     required: frozenset[str] = frozenset()   # layout keys the archetype needs
     allowed: frozenset[str] = frozenset()    # layout keys it accepts (chips_at applies to every one)
     card_keys: frozenset[str] = frozenset()  # card placement keys it reads (col, row, span); others are refused
-    router_hints: dict = {}                   # reserved for layouts that prefer certain channels
     max_cards: int = 6                        # cards in one panel; a lifeline needs more, as it has one per moment
     legend_keys: dict = {}                    # legend locale keys this layout reads differently (a reply, not "async")
     legend_roles: bool = True                 # False when a panel's colour means nothing on this layout

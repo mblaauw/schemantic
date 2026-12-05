@@ -20,7 +20,7 @@ def _things(spec: dict) -> dict[str, tuple[str, str]]:
         role = arche.panel_defaults(spec, p).get("role", p["role"])
         out.setdefault(p["title"].strip().lower(), (role, p["id"]))
         for i, c in enumerate(p.get("cards", [])):
-            out.setdefault(c["name"].strip().lower(), (role, c.get("id") or f"{p['id']}.card{i}"))
+            out.setdefault(c["name"].strip().lower(), (role, archetypes.card_id(p, i, c)))
     return out
 
 

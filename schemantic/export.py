@@ -29,15 +29,22 @@ def font_css() -> str:
     return "\n".join(font_face(fam, w, (FONTS_DIR / file).read_bytes()) for fam, w, file in FONTS)
 
 
+def nearest_face(family: str, weight: str | int, fallback: str | None = None) -> tuple | None:
+    """The bundled face (family, weight, file) the browser would pick: the family's nearest weight. A family not
+    bundled gives the fallback family's, or None."""
+    family = family.split(",")[0].strip().strip("'\"")
+    faces = [f for f in FONTS if f[0] == family] or [f for f in FONTS if f[0] == fallback]
+    return min(faces, key=lambda f: abs(f[1] - int(float(weight or 400)))) if faces else None
+
+
 def subset_font_css(used: dict[str, str]) -> str:
     """@font-face rules holding only the glyphs each bundled face draws. `used` maps 'Family|weight' to text."""
     rules = []
     for key, text in used.items():
-        family, weight = key.split("|")
-        faces = [f for f in FONTS if f[0] == family]
-        if not faces:
+        face = nearest_face(*key.split("|"))
+        if not face:
             continue  # not bundled: the viewer's own fonts decide
-        _, w, file = min(faces, key=lambda f: abs(f[1] - int(weight)))  # nearest weight, as the browser picks
+        family, w, file = face
         rules.append(font_face(family, w, subset_face(file, frozenset(text))))
     return "\n".join(rules)
 

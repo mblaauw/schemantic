@@ -7,7 +7,7 @@ import re
 import unicodedata
 
 from .browser import call
-from .config import MM_PER_PX, PRINT_FLOOR_PT, SLIDE_FLOOR_PX, TYPE_FLOOR_PX
+from .config import MM_PER_PX, PRINT_FLOOR_PT, SLIDE_FLOOR_PX, TYPE_FLOOR_PX, unescape
 from .export import FONTS, covered, num
 from .findings import finding
 
@@ -66,7 +66,7 @@ def font_findings(layout: dict) -> list[dict]:
             elif it["kind"] == "svg":  # connector labels and step numbers, drawn by the router in each flow's group
                 for i, body in re.findall(r'<g id="flow-(\d+)"[^>]*>(.*?)</g>', it["svg"], re.S):
                     for family, text in re.findall(r'<text[^>]*font-family="([^"]*)"[^>]*>(.*?)</text>', body):
-                        add(family, f"flows/{i}", text.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&"))
+                        add(family, f"flows/{i}", unescape(text))
 
     def add(family, group, text):
         family = family.split(",")[0].strip().strip("'\"")

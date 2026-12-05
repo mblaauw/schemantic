@@ -4,7 +4,7 @@ swimlane: the same lanes and columns, read as time instead of steps."""
 from __future__ import annotations
 
 from ..findings import finding
-from . import GridSpec
+from . import GridSpec, card_id
 from .swimlane import Swimlane
 
 
@@ -28,7 +28,7 @@ class Roadmap(Swimlane):
                 continue
             taken: dict[int, str] = {}
             for i, c in enumerate(p.get("cards", [])):
-                where = c.get("id") or f"{p['id']}.card{i}"
+                where = card_id(p, i, c)
                 if not c.get("col"):
                     out.append(finding("layout", where, "a roadmap item needs `col`, the period it starts in"))
                     continue
@@ -45,7 +45,7 @@ class Roadmap(Swimlane):
     def backwards(self, spec: dict) -> list[dict]:
         """Time runs left to right, so an arrow that ends at an item starting earlier than its own reads backwards,
         whatever flows_mean says. Lanes (panels) have no period and are not judged."""
-        start = {c.get("id") or f"{p['id']}.card{i}": c.get("col") for p in spec["panels"] if p["id"] in spec["layout"]["lanes"]
+        start = {card_id(p, i, c): c.get("col") for p in spec["panels"] if p["id"] in spec["layout"]["lanes"]
                  for i, c in enumerate(p.get("cards", []))}
         return [finding("timeline", f"flows/{i}", f"the arrow from '{f['from']}' (period {start[f['from']]}) to '{f['to']}' "
                         f"(period {start[f['to']]}) points back in time", level="warning")

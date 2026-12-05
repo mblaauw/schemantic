@@ -12,6 +12,7 @@ import jsonschema
 import yaml
 
 from . import archetypes, icons, roles
+from .archetypes import card_id
 from .config import LOCALES, SCHEMA
 from .findings import finding
 
@@ -117,7 +118,7 @@ def id_errors(spec: dict) -> list[dict]:
             out.append(finding("id", p["id"], f"panels/{panels[p['id']]} and panels/{i} both use id '{p['id']}'"))
         else:
             panels[p["id"]] = i
-    auto = {f"{p['id']}.card{i}" for p in spec["panels"] for i in range(len(p.get("cards", [])))}
+    auto = {card_id({"id": p["id"]}, i, {}) for p in spec["panels"] for i in range(len(p.get("cards", [])))}
     context = ((spec.get("footer") or {}).get("context") or {}).get("cards", [])
     places = [(f"panels/{pi}/cards/{ci}", c) for pi, p in enumerate(spec["panels"]) for ci, c in enumerate(p.get("cards", []))]
     places += [(f"footer/context/cards/{ci}", c) for ci, c in enumerate(context)]
@@ -218,10 +219,13 @@ def semantic_errors(spec: dict, theme_css: str = "") -> list[dict]:
             out.append(finding("rating", card_id(p, i, c), f"rating on card '{c['name']}'; give its rating_ref, or say why it is assumed"))
     if rated and not spec.get("rating_means"):
         out.append(finding("rating", "rating_means", "the plate has ratings but does not say what 1 and 5 mean"))
+    owner = {card_id(p, i, c): p["id"] for p in spec["panels"] for i, c in enumerate(p.get("cards", []))}
     for i, f in enumerate(spec.get("flows", [])):
         for end in ("from", "to"):
             if f[end] not in known:
                 out.append(finding("flow", f"flows/{i}", f"endpoint '{f[end]}' does not exist"))
+        if owner.get(f["from"]) == f["to"] or owner.get(f["to"]) == f["from"]:
+            out.append(finding("flow", f"flows/{i}", "connects a card to its own panel; connect it to another box"))
         if f["from"] == f["to"] and not arche.self_loops:
             out.append(finding("flow", f"flows/{i}", f"from and to are the same element ('{f['from']}')"))
         if f.get("cardinality") and not arche.relations:
@@ -586,10 +590,6 @@ def slide_findings(spec: dict) -> list[dict]:
     n = {"panels": len(spec["panels"]), "cards": sum(len(p.get("cards", [])) for p in spec["panels"])}
     over = [f"{n[k]} {k} (a slide holds {v})" for k, v in SLIDE_BUDGET.items() if n[k] > v]
     return [finding("slide-budget", "canvas.profile", "; ".join(over), level="warning")] if over else []
-
-
-def card_id(panel: dict, i: int, card: dict) -> str:
-    return card.get("id") or f"{panel['id']}.card{i}"
 
 
 def card_panels(spec: dict) -> list[dict]:

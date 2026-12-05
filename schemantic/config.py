@@ -18,6 +18,11 @@ SCHEMA = PACKAGE / "schema" / "plate.schema.json"
 STARTERS = PACKAGE / "starters"
 JS_DIR = PACKAGE / "js"
 
+def unescape(text: str) -> str:
+    """Text as written into SVG markup, back to itself: the five entities the exporter and the router write."""
+    return text.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').replace("&#39;", "'").replace("&amp;", "&")
+
+
 # Without the first flag Linux Chromium hints glyphs and rounds their advances to whole pixels, so text runs a few
 # pixels wider than on macOS and lines wrap differently. Without the second it antialiases text with colour fringes
 # (subpixel, for LCD screens), which macOS headless does not; grey antialiasing makes the pixels match too.

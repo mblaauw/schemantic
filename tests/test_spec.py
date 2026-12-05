@@ -589,3 +589,15 @@ def test_dpi_must_be_a_positive_number(dpi, capsys):
     with pytest.raises(SystemExit) as exit_:
         cli.parser().parse_args(["build", "x.yaml", "--dpi", dpi])
     assert exit_.value.code == 2 and "positive" in capsys.readouterr().err
+
+
+def test_a_card_joined_to_its_own_panel_is_found_before_the_browser():
+    spec = sp.load_spec(ROOT / "examples" / "orderplatform-toegang.yaml")
+    panel = spec["panels"][1]
+    spec["flows"].append({"from": sp.card_id(panel, 0, panel["cards"][0]), "to": panel["id"]})
+    assert any(f["check"] == "flow" and "own panel" in f["detail"] for f in sp.check(spec))
+
+
+def test_svg_text_is_unescaped_the_same_everywhere():
+    from schemantic.config import unescape
+    assert unescape("a &lt; b &amp;&amp; &quot;c&quot; &#39;d&#39;") == "a < b && \"c\" 'd'"
