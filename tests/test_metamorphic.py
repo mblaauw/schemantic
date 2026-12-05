@@ -117,6 +117,6 @@ def test_a_role_colour_of_equal_lightness_changes_only_colour(base, tmp_path):
     report, snap = variant(tmp_path, lambda s: None, ":root { --external-head: #6A4454; }")  # lightness of #44546A
     assert report["errors"] == []
     assert snap == base[1]
-    diff = images.image_diff(Path(base[0]["snapshot"]).parent / "html.png", Path(report["snapshot"]).parent / "html.png",
+    diff = images.image_diff(Path(base[0]["snapshot"]).parent / "base.html.png", Path(report["snapshot"]).parent / "variant.html.png",
                              tmp_path / "mask.png")
     assert diff["fail"] and diff["colour_only"] > 0, diff["detail"]

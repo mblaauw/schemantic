@@ -110,13 +110,13 @@ def write_svg(plate: dict, spec: dict, work: Path, name: str, outline_text: bool
             "changed": changed_parts(previous, snap, spec)}
 
 
-def parity(page, browser, parity_svg: Path, work: Path, refused: list[str]) -> dict:
+def parity(page, browser, parity_svg: Path, work: Path, name: str, refused: list[str]) -> dict:
     """Stage 4: the page as laid out (connectors included) against the SVG rasterised at the same scale. Closes the
     page: nothing after this reads it."""
-    page.locator("#plate").screenshot(path=str(work / "html.png"))
+    page.locator("#plate").screenshot(path=str(work / f"{name}.html.png"))  # per plate: builds may share a folder
     page.close()
-    rasterise_svg(browser, parity_svg, work / "svg.png", scale=1, refused=refused)
-    return image_diff(work / "html.png", work / "svg.png", work / "parity-diff.png")
+    rasterise_svg(browser, parity_svg, work / f"{name}.svg.png", scale=1, refused=refused)
+    return image_diff(work / f"{name}.html.png", work / f"{name}.svg.png", work / f"{name}.parity-diff.png")
 
 
 def review_crops(browser, layout: dict, spec: dict, svg: dict, work: Path, name: str, refused: list[str], every: bool) -> dict:
@@ -130,8 +130,8 @@ def review_crops(browser, layout: dict, spec: dict, svg: dict, work: Path, name:
     changed = changed_parts(previous, svg["snap"], spec)
     for old in dest.glob("*.png"):
         old.unlink()  # a part renamed or cut differently leaves no stale crop behind
-    rasterise_svg(browser, svg["parity_svg"], work / "review.png", scale=RASTER_SCALE, refused=refused)
-    crops = write_crops(layout, spec, work / "review.png", dest)
+    rasterise_svg(browser, svg["parity_svg"], work / f"{name}.review.png", scale=RASTER_SCALE, refused=refused)
+    crops = write_crops(layout, spec, work / f"{name}.review.png", dest)
     last.write_text(json.dumps(svg["snap"], ensure_ascii=False), encoding="utf-8")
     keep = lambda c: changed is None or c is crops[0] or c["part"].split(",")[0] in changed  # noqa: E731
     return {"crops": [c for c in crops if keep(c)], "unchanged": [c for c in crops if not keep(c)]}
@@ -236,7 +236,7 @@ def build(spec_path: str | Path, out: str | Path, *, deliver: bool = True, scale
                 page, flows = open_routed(browser, html, spec, refused)
                 plate = lay_out(page, flows, spec, work, name)
                 svg = write_svg(plate, spec, work, name, outline_text)
-                par = parity(page, browser, svg["parity_svg"], work, refused)
+                par = parity(page, browser, svg["parity_svg"], work, name, refused)
                 if review:
                     shot = review_crops(browser, plate["layout"], spec, svg, work, name, refused, every=review == "all")
                     report.update(review=shot["crops"], review_unchanged=shot["unchanged"])

@@ -406,7 +406,7 @@ def test_outline_text_replaces_text_with_paths(tmp_path):
         chromium = browser.launch(p)
         browser.rasterise_svg(chromium, tmp_path / "orderplatform-eventbus.svg", tmp_path / "outlined.png", scale=1)
         chromium.close()
-    diff = images.image_diff(tmp_path / "_work" / "svg.png", tmp_path / "outlined.png", tmp_path / "mask.png")
+    diff = images.image_diff(tmp_path / "_work" / "orderplatform-eventbus.svg.png", tmp_path / "outlined.png", tmp_path / "mask.png")
     width, height = browser.svg_size(tmp_path / "orderplatform-eventbus.svg")
     assert diff["count"] < 0.0005 * width * height, diff["detail"]
 
@@ -612,3 +612,20 @@ def test_every_subcommand_prints_json_and_the_right_exit_code(args, code, keys, 
     """Each branch of cli.run, through the real entry point: the wiring, not the library function behind it."""
     got, report = run(*[a.replace("{tmp}", str(tmp_path)) for a in args])
     assert got == code and keys <= set(report), (got, report)
+
+
+def test_two_plates_built_at_once_into_one_folder_both_pass(tmp_path):
+    """Scratch images are named per plate, so the parts of a series can be built in parallel into one folder."""
+    from concurrent.futures import ThreadPoolExecutor
+    names = ["retail-capability-map", "incident-swimlane", "migration-quadrant"]
+    with ThreadPoolExecutor(len(names)) as pool:
+        results = list(pool.map(lambda n: run("lint", ROOT / "examples" / f"{n}.yaml", "--out", tmp_path), names))
+    assert [(code, r["errors"]) for code, r in results] == [(0, [])] * len(names)
+
+
+def test_a_font_subset_is_made_once_per_set_of_characters():
+    from schemantic.export import subset_face, subset_font_css
+    subset_face.cache_clear()
+    first = subset_font_css({"Inter|400": "Gateway", "Inter|600": "Orders"})
+    again = subset_font_css({"Inter|400": "yawetaG", "Inter|600": "Orders"})  # the same characters, in another order
+    assert first == again and subset_face.cache_info().hits == 2

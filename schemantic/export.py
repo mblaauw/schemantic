@@ -4,7 +4,7 @@ from __future__ import annotations
 import base64
 import io
 import re
-from functools import cache
+from functools import cache, lru_cache
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
@@ -38,17 +38,24 @@ def subset_font_css(used: dict[str, str]) -> str:
         if not faces:
             continue  # not bundled: the viewer's own fonts decide
         _, w, file = min(faces, key=lambda f: abs(f[1] - int(weight)))  # nearest weight, as the browser picks
-        opts = subset.Options()
-        opts.flavor = "woff2"
-        opts.drop_tables.append("FFTM")  # FontForge timestamp; fontTools cannot subset it and warns
-        sub = subset.Subsetter(opts)
-        font = subset.load_font(str(FONTS_DIR / file), opts)
-        sub.populate(text=text)
-        sub.subset(font)
-        buf = io.BytesIO()
-        subset.save_font(font, buf, opts)
-        rules.append(font_face(family, w, buf.getvalue()))
+        rules.append(font_face(family, w, subset_face(file, frozenset(text))))
     return "\n".join(rules)
+
+
+@lru_cache(maxsize=512)
+def subset_face(file: str, chars: frozenset[str]) -> bytes:
+    """One bundled face cut down to the characters drawn, as WOFF2. The subset depends only on which characters, so a
+    rebuild in the same process (a review round, the gallery, the tests) reuses it."""
+    opts = subset.Options()
+    opts.flavor = "woff2"
+    opts.drop_tables.append("FFTM")  # FontForge timestamp; fontTools cannot subset it and warns
+    sub = subset.Subsetter(opts)
+    font = subset.load_font(str(FONTS_DIR / file), opts)
+    sub.populate(text="".join(sorted(chars)))
+    sub.subset(font)
+    buf = io.BytesIO()
+    subset.save_font(font, buf, opts)
+    return buf.getvalue()
 
 
 @cache
