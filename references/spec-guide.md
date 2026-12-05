@@ -21,7 +21,7 @@ lint (`placeholder`) names each TODO left.
 | `topic` (60) | optional: what the plate is about, in a few words ("Order platform after phase 2"); a quiet line above the title, so the title is free to make the claim |
 | `title` (80) | the one message, as a claim. Not "Architecture overview": that is a topic. Lint warns when its last line is one word |
 | `subtitle` (120) | how the plate makes that claim true |
-| `sources` | where the content comes from: `{id, kind, ref, path}`. Once given, every card, pattern, arrow, status and warning names a source or says it is `assumed` (lint: `traceability`). `path`, relative to the spec, is the file or folder on disk: lint then checks that each quote is in it |
+| `sources` | where the content comes from: `{id, kind, ref, path}`. Once given, every card, pattern, arrow, status and warning names a source or says it is `assumed` (lint: `traceability`). `path`, relative to the spec, is the file or folder on disk: lint then checks that each quote is in it, as whole words within one file. Source ids are unique. Context cards in the footer count as claims too |
 | `archetype`, `layout` | see `archetypes.md` and the drawings in `docs/layouts.md`; `layout.chips_at: bottom` lines chips up at the bottom of a row |
 | `rating_means` | what a card's `rating` says, in the legend (48): `"Maturity: 1 ad hoc, 5 measured"`. Needed once any card has a rating |
 | `flows_mean` | what every arrow means: `data`, `request`, `dependency`, `control`, `sequence` (what comes before what, for a roadmap) `relation` (how entities relate, for a data-model), `decision` (which way, for a decision-tree) or `transition` (what moves a state on, for a state-machine); sets the legend (lint warns without it) |

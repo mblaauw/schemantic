@@ -1,6 +1,5 @@
 """The skill's own tools: starters (`schemantic new`) and review crops (`build --review`)."""
 import copy
-import itertools
 import json
 import re
 from pathlib import Path
@@ -13,15 +12,13 @@ from test_render import run, write
 
 from schemantic import review, scaffold
 
-NUMBER = itertools.count(1)
-
 
 def filled(v):
-    """A starter as an author fills it in: every TODO replaced by the guidance that follows it, each card named apart."""
+    """A starter as an author fills it in: every TODO replaced by the guidance that follows it, nothing else."""
     if isinstance(v, str):
         return re.sub(r"\bTODO:?\s*", "", v).strip() or "Filled"
     if isinstance(v, dict):
-        return {k: filled(x) + f" {next(NUMBER)}" if k in ("name", "title") else filled(x) for k, x in v.items()}
+        return {k: filled(x) for k, x in v.items()}
     if isinstance(v, list):
         return [filled(x) for x in v]
     return v
@@ -128,3 +125,24 @@ def test_a_second_review_crops_only_what_changed(tmp_path):
     assert spec["panels"][0]["id"] in others and Path(others[spec["panels"][0]["id"]]).exists()
     _, report = run("lint", path, "--out", tmp_path, "--review", "all")
     assert len(report["review"]) > 2 and report["review_unchanged"] == []
+
+
+def test_todo_inside_the_authors_own_text_is_not_a_placeholder():
+    spec = sp.load_spec(ROOT / "examples" / "kliniek-zones.yaml")
+    spec["panels"][1]["cards"][0]["name"] = "TODO app"
+    spec["sources"] = [{"id": "notes", "kind": "notes", "ref": "the backlog", "path": "docs/TODO.md"}]
+    assert [f for f in sp.check(spec) if f["check"] == "placeholder"] == []
+
+
+def test_a_new_spec_carries_no_absolute_path():
+    # Not tmp_path: CI puts it inside the checkout (--basetemp), where a spec does get a relative pointer.
+    elsewhere = Path(ROOT.anchor) / "elsewhere" / "plates" / "mine.yaml"
+    assert "$schema" not in scaffold.starter("column-flow", path=elsewhere)
+    inside = scaffold.starter("column-flow", path=ROOT / "docs" / "plates" / "mine.yaml")
+    assert "$schema=../../schemantic/schema/plate.schema.json" in inside.splitlines()[0]
+    assert str(ROOT) not in inside
+
+
+@pytest.mark.parametrize("name", archetypes.BUILT)
+def test_an_untouched_starter_gives_no_role_fit_warning(name):
+    assert [f for f in sp.check(yaml.safe_load(scaffold.starter(name))) if f["check"] == "role-fit"] == []

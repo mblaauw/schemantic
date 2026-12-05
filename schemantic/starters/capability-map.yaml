@@ -6,27 +6,27 @@ layout:
 # No arrows: status is the assessment. planned is a gap, deprecated is on its way out, no status is in place.
 panels:
   - id: first
-    title: "TODO: a domain"
+    title: "TODO: a domain (1)"
     role: platform
     cards:
-      - {icon: box, name: "TODO: a capability", refs: ["notes: TODO"]}
-      - {icon: box, name: "TODO: a capability", refs: ["notes: TODO"]}
-      - {icon: box, name: "TODO: a capability", refs: ["notes: TODO"]}
+      - {icon: box, name: "TODO: a capability (1)", refs: ["notes: TODO"]}
+      - {icon: box, name: "TODO: a capability (2)", refs: ["notes: TODO"]}
+      - {icon: box, name: "TODO: a capability (3)", refs: ["notes: TODO"]}
   - id: second
-    title: "TODO: a domain"
+    title: "TODO: a domain (2)"
     role: platform
     cards:
-      - {icon: box, name: "TODO: a capability", refs: ["notes: TODO"]}
-      - {icon: box, name: "TODO: a capability", status: deprecated, status_ref: "notes: TODO", refs: ["notes: TODO"]}
+      - {icon: box, name: "TODO: a capability (4)", refs: ["notes: TODO"]}
+      - {icon: box, name: "TODO: a capability (5)", status: deprecated, status_ref: "notes: TODO", refs: ["notes: TODO"]}
   - id: third
     title: "TODO: the domain with the gaps"
     role: platform
     cards:
-      - {icon: box, name: "TODO: a capability", refs: ["notes: TODO"]}
-      - {icon: box, name: "TODO: a capability that is missing", status: planned, status_ref: "notes: TODO", refs: ["notes: TODO"]}
+      - {icon: box, name: "TODO: a capability (6)", refs: ["notes: TODO"]}
+      - {icon: box, name: "TODO: a capability that is missing (1)", status: planned, status_ref: "notes: TODO", refs: ["notes: TODO"]}
       - id: gap
         icon: box
-        name: "TODO: a capability that is missing"
+        name: "TODO: a capability that is missing (2)"
         status: planned
         status_ref: "notes: TODO"
         refs: ["notes: TODO"]

@@ -11,8 +11,8 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
-from .config import FONTS_DIR
-from .export import FONTS
+from .config import FONTS_DIR, unescape
+from .export import nearest_face
 
 TEXT = re.compile(r"<text(?P<attrs>[^>]*)>(?P<body>.*?)</text>", re.S)
 ATTR = re.compile(r'([\w:-]+)="([^"]*)"')
@@ -34,13 +34,9 @@ def _font(file: str):
 
 
 def _face(family: str, weight: str) -> str:
-    family = family.split(",")[0].strip().strip("'\"")
-    faces = [f for f in FONTS if f[0] == family] or [f for f in FONTS if f[0] == "Inter"]
-    return min(faces, key=lambda f: abs(f[1] - int(float(weight or 400))))[2]
+    return nearest_face(family, weight, fallback="Inter")[2]
 
 
-def _unescape(t: str) -> str:
-    return t.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').replace("&amp;", "&")
 
 
 def _outline(attrs: dict, text: str) -> str:
@@ -69,6 +65,6 @@ def outline_text(svg: str) -> str:
     """The SVG with every <text> element replaced by a <path> of its glyphs, and no embedded fonts."""
     def repl(m):
         attrs = dict(ATTR.findall(m.group("attrs")))
-        return _outline(attrs, _unescape(m.group("body")))
+        return _outline(attrs, unescape(m.group("body")))
     svg = TEXT.sub(repl, svg)
     return re.sub(r"<defs><style>.*?</style></defs>\n", "", svg, flags=re.S)

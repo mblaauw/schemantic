@@ -32,6 +32,7 @@ can. Keep the run folders outside the repository, for the same reason.
 
 ```bash
 python evals/harness.py prepare <runs> --skill <skill copy> --repeats 3   # run folders and runs/prompts.json
+python evals/harness.py prepare <runs> --skill <skill copy> --repeats 3 --without   # and the baseline, without the skill
 ```
 
 Start one agent per entry in `prompts.json`, on the model it names, with its prompt and nothing else. When they are

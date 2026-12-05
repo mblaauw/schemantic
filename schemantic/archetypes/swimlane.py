@@ -3,13 +3,14 @@ phase columns that line up across lanes, handoffs as flows between cards. A band
 from __future__ import annotations
 
 from ..findings import finding
-from . import Archetype, GridSpec
+from . import Archetype, GridSpec, card_id
 
 
 class Swimlane(Archetype):
     name = "swimlane"
     required = frozenset({"lanes"})
     allowed = frozenset({"lanes", "columns", "chips_at"})
+    card_keys = frozenset({"col"})
     cards_are_things = False
 
     @staticmethod
@@ -25,6 +26,9 @@ class Swimlane(Archetype):
         for p in spec["panels"]:
             if p["id"] not in spec["layout"]["lanes"]:
                 continue
+            for i, c in enumerate(p.get("cards", [])):
+                if not c.get("col"):
+                    out.append(finding("layout", card_id(p, i, c), "a swimlane step needs `col`, the phase it happens in"))
             cols = [c["col"] for c in p.get("cards", []) if c.get("col")]
             if ncols and any(col > ncols for col in cols):
                 out.append(finding("layout", p["id"], f"a step's col is beyond the {ncols} columns in layout.columns"))

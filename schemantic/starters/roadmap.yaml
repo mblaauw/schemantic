@@ -7,16 +7,16 @@ layout:
 
 panels:
   - id: first
-    title: "TODO: a workstream"
+    title: "TODO: a workstream (1)"
     role: platform
     cards:
-      - {id: base, icon: package, name: "TODO: an item", note: "TODO: what it delivers", col: 1, refs: ["notes: TODO"]}
-      - {icon: tool, name: "TODO: an item", note: "TODO: what it delivers", col: 3, refs: ["notes: TODO"]}
+      - {id: base, icon: package, name: "TODO: an item (1)", note: "TODO: what it delivers", col: 1, refs: ["notes: TODO"]}
+      - {icon: tool, name: "TODO: an item (2)", note: "TODO: what it delivers", col: 3, refs: ["notes: TODO"]}
   - id: second
-    title: "TODO: a workstream"
+    title: "TODO: a workstream (2)"
     role: platform
     cards:
-      - {id: next, icon: rocket, name: "TODO: an item", note: "TODO: what it delivers", col: 2, span: 2, status: new, status_ref: "notes: TODO", refs: ["notes: TODO"]}
+      - {id: next, icon: rocket, name: "TODO: an item (3)", note: "TODO: what it delivers", col: 2, span: 2, status: new, status_ref: "notes: TODO", refs: ["notes: TODO"]}
     chips:
       - {kind: warning, text: "TODO: an open choice the sources leave", refs: ["notes: TODO"]}
 

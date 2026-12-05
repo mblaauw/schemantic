@@ -4,7 +4,7 @@ that reaches it, and any later arrow to it is drawn across the tree."""
 from __future__ import annotations
 
 from ..findings import finding
-from . import GridSpec
+from . import GridSpec, panel_arrows
 from .hierarchy import Hierarchy
 
 
@@ -32,13 +32,9 @@ class DecisionTree(Hierarchy):
         return tree
 
     def validate(self, spec: dict) -> list[dict]:
-        ids, out = {p["id"] for p in spec["panels"]}, []
-        for i, f in enumerate(spec.get("flows", [])):
-            if f["from"] not in ids or f["to"] not in ids:
-                out.append(finding("layout", f"flows/{i}", "an answer runs from a question to a panel, not to or from a card"))
-            elif not f.get("label"):
-                out.append(finding("layout", f"flows/{i}",
-                                   f"the arrow from '{f['from']}' to '{f['to']}' does not say which answer it is; give it a label"))
+        ids = {p["id"] for p in spec["panels"]}
+        out = panel_arrows(spec, "an answer runs from a question to a panel, not to or from a card",
+                           "the arrow from '{from}' to '{to}' does not say which answer it is; give it a label")
         if out:
             return out
         for pid in ids - set(self.placed(spec)):

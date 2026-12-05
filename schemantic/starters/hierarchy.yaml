@@ -12,17 +12,17 @@ panels:
     cards:
       - {icon: box, name: "TODO: what it does", refs: ["notes: TODO"]}
   - id: left
-    title: "TODO: a part"
+    title: "TODO: a part (1)"
     role: platform
     cards:
-      - {icon: box, name: "TODO: what it holds", refs: ["notes: TODO"]}
+      - {icon: box, name: "TODO: what it holds (1)", refs: ["notes: TODO"]}
   - id: right
-    title: "TODO: a part"
+    title: "TODO: a part (2)"
     role: platform
     cards:
       - id: doubt
         icon: box
-        name: "TODO: what it holds"
+        name: "TODO: what it holds (2)"
         refs: ["notes: TODO"]
         flag: {kind: warning, text: "TODO: an open choice the sources leave", refs: ["notes: TODO"]}
 

@@ -15,6 +15,7 @@ from schemantic.lint import FOOTER_FLOOR_PX
 BASE = sp.load_spec(ROOT / "examples" / "orderplatform-toegang.yaml")
 LAYERS = sp.load_spec(ROOT / "examples" / "ontwikkelplatform-lagen.yaml")
 SKIP = sp.load_spec(ROOT / "tests" / "fixtures" / "skip-connection.yaml")  # its skip arrow must cross a down arrow
+CROWDED = sp.load_spec(ROOT / "tests" / "fixtures" / "lint" / "crowded-gutter.yaml")  # a judged-fail eval plate
 ROADMAP = sp.load_spec(ROOT / "examples" / "portal-roadmap.yaml")
 BEFORE_AFTER = sp.load_spec(ROOT / "examples" / "invoicing-before-after.yaml")
 
@@ -51,6 +52,7 @@ SPEC_TRIGGERS = {
     "slide-budget": lambda s: s["canvas"].update(profile="slide"),
     "role-fit": lambda s: panel(s, "services").update(role="actor"),
     "placeholder": lambda s: s.update(subtitle="TODO: how the plate makes the claim true"),
+    "text-char": lambda s: s["panels"][0]["cards"][0].update(name="Klant\x0bportaal"),
     "story": lambda s: s.update(stories=[{"name": "Straight to the services", "path": ["clients", "gateway"]}]),
     "route-end": lambda s: s.update(stories=[{"name": "Through the gateway", "path": ["clients", "gateway"]}]),
     "orphan": lambda s: s.update(flows=[f for f in s["flows"] if "services" not in (f["from"], f["to"])]),
@@ -67,6 +69,7 @@ def skip_two_layers(s):
 
 
 LAYOUT_TRIGGERS = {
+    "arrow-crowding": (lambda s: None, "", CROWDED),
     "card-width": (lambda s: panel(s, "erp").update(card_columns=1), "", BEFORE_AFTER),
     "text-overflow": (lambda s: panel(s, "data")["patterns"][0]["tiers"][1].update(note="gestandaardiseerdeproductgegevens"), "", BASE),
     # Panels grow with their content, so only a theme that caps a panel's height can squeeze one.
@@ -93,7 +96,7 @@ LAYOUT_TRIGGERS = {
     "void": (lambda s: panel(s, "security").update(cards=[c for c in panel(s, "security")["cards"] if c.get("id") == "policy"],
                                                    chips=[]), "", LAYERS),
 }
-OTHER = {"yaml", "svg-parity", "internal", "series", "archetype"}  # series: test_series.py; archetype: test_scaffold.py
+OTHER = {"yaml", "svg-parity", "internal", "browser", "series", "archetype"}  # series: test_series.py; archetype: test_scaffold.py
 
 
 def test_every_check_is_triggered_and_documented():
@@ -230,6 +233,8 @@ def traced(**extra):
             c.get("flag", {}).update(refs=["notes: line 1"])
         for pt in p.get("patterns", []):
             pt["refs"] = ["notes: line 1"]
+    for c in spec["footer"]["context"]["cards"]:  # context cards are claims too
+        c["refs"] = ["notes: line 1"]
     for f in spec["flows"]:
         f["refs"] = ["notes: line 1"]
     return spec
@@ -494,3 +499,106 @@ def test_the_grader_takes_an_assumed_card_and_a_second_name_as_the_judges_do():
              {"name": "Carrier shipments"}, {"name": "Label printer", "refs": ["plan: books shipments with the carrier"]}]
     assert grade.invented_cards(cards, inputs) == ["Order feed"]
     assert grade.missing(["serverless", "virtual machines|VMs", "Kubernetes"], "Serverless beats VMs on cost") == ["Kubernetes"]
+
+
+def lint_with(tmp_path, theme, base=BASE):
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    report = pipeline.build(write(tmp_path, base, "t"), tmp_path, deliver=False, theme_css=theme)
+    return report["errors"] + report["warnings"]
+
+
+def test_a_theme_in_modern_colour_syntax_lints(tmp_path):
+    """oklch() and color-mix() reach the page in their own syntax; the contrast lint converts them, never crashes."""
+    found = lint_with(tmp_path, ":root { --ink: oklch(30% 0.05 250); --muted: color-mix(in srgb, #4F5D6E 90%, black); }")
+    assert not {"internal", "contrast"} & {f["check"] for f in found}, found
+
+
+def test_a_translucent_background_is_composited_over_what_is_behind_it(tmp_path):
+    found = lint_with(tmp_path, ":root { --tag-new-bg: rgba(0, 0, 0, 0.04); }")
+    assert "contrast" not in {f["check"] for f in found}, found
+
+
+def test_text_the_router_draws_is_checked_for_contrast(tmp_path):
+    labels = lint_with(tmp_path / "labels", ":root { --muted: #E0E0E0; }")
+    assert any(f["check"] == "contrast" and f["id"].startswith("flows/") for f in labels), labels
+    swimlane = sp.load_spec(ROOT / "examples" / "incident-swimlane.yaml")
+    steps = lint_with(tmp_path / "steps", ":root { --step: #C8CDD2; }", swimlane)
+    assert any(f["check"] == "contrast" and f["id"].startswith("flows/") for f in steps), steps
+
+
+def test_a_context_card_is_held_to_the_same_rules_as_a_body_card():
+    spec = traced()
+    extra = {"name": "Unsourced claim", "status": "new", "rating": 3}
+    spec["footer"]["context"]["cards"].append(dict(extra))
+    found = {(f["check"], f["detail"].split(";")[0]) for f in sp.check(spec)}
+    assert ("rating", "the plate has ratings but does not say what 1 and 5 mean") in found
+    assert any(c == "traceability" and "Unsourced claim" in d for c, d in found), found
+    spec["footer"]["context"]["cards"][-1] = dict(extra, assumed="a guess", rating_ref="notes: line 1")
+    spec["rating_means"] = "1 weak, 5 strong"
+    assert "Unsourced claim: a guess" in sp.assumed_items(spec)
+
+
+def test_two_sources_cannot_share_an_id():
+    spec = traced()
+    spec["sources"].append({"id": "notes", "kind": "notes", "ref": "other notes"})
+    assert [(f["check"], f["id"]) for f in sp.check(spec)] == [("id", "sources/1")]
+
+
+def test_a_quote_is_whole_words_in_one_file(tmp_path):
+    (tmp_path / "repo").mkdir()
+    (tmp_path / "repo" / "a.md").write_text("The parser concatenates tokens.\n", encoding="utf-8")
+    (tmp_path / "repo" / "b.md").write_text("The cache is warm.\n", encoding="utf-8")
+    texts = sp.source_text(tmp_path / "repo")
+    assert sp.quote_found("concatenates tokens", tmp_path / "repo", texts)
+    assert not sp.quote_found("cat", tmp_path / "repo", texts)  # part of a word
+    assert not sp.quote_found("tokens ... cache is warm", tmp_path / "repo", texts)  # across two files
+    (tmp_path / "secret.md").write_text("x", encoding="utf-8")
+    assert not sp.quote_found("../secret.md", tmp_path / "repo", texts)  # a path outside the folder is no ref
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="no FIFOs")
+def test_a_source_that_is_no_regular_file_is_reported_not_read(tmp_path):
+    import os
+    os.mkfifo(tmp_path / "pipe")
+    spec = traced(path="pipe")
+    spec["flows"][0]["refs"] = ["notes: anything"]
+    found = sp.source_quotes(spec, tmp_path)  # reading a FIFO would block forever
+    assert [(f["id"], f["level"]) for f in found] == [("sources/notes", "warning")]
+    assert "not a regular file" in found[0]["detail"]
+
+
+def test_a_swimlane_step_says_its_phase():
+    spec = sp.load_spec(ROOT / "examples" / "incident-swimlane.yaml")
+    card = next(c for p in spec["panels"] for c in p.get("cards", []) if c.get("id") == "ack")
+    card.pop("col")
+    assert [(f["check"], f["id"]) for f in sp.check(spec)] == [("layout", "ack")]
+
+
+@pytest.mark.parametrize("example", ["platform-org-hierarchy", "orderplatform-toegang"])
+def test_a_placement_key_is_refused_where_the_layout_does_not_read_it(example):
+    spec = sp.load_spec(ROOT / "examples" / f"{example}.yaml")
+    spec["panels"][0]["cards"][0].update(col=3, row=7, span=2)
+    found = [f for f in sp.check(spec) if f["check"] == "layout"]
+    assert found and "`col`, `row`, `span`" in found[0]["detail"], found
+
+
+def test_the_report_opens_with_whether_the_plate_may_be_delivered():
+    clean = {"errors": [], "warnings": [{"check": "flows-mean", "id": "(plate)"}], "review": None}
+    assert findings.readiness(clean) == {"ready": True, "next": "Ready to deliver."}
+    holes = dict(clean, warnings=[{"check": "void", "id": "bron"}, {"check": "void", "id": "ingest"}])
+    verdict = findings.readiness(holes)
+    assert not verdict["ready"] and "void on bron, ingest" in verdict["next"] and "why" in verdict["next"]
+    assert not findings.readiness(dict(clean, errors=[{"check": "flow", "id": "flows/0"}]))["ready"]
+    assert "crop" in findings.readiness(dict(clean, review=[{"path": "x.png"}]))["next"]
+
+
+def test_a_build_report_starts_with_ready_and_next(tmp_path):
+    report = pipeline.build(write(tmp_path, BASE, "r"), tmp_path, deliver=False)
+    assert list(report)[1:3] == ["ready", "next"] and report["ready"], report["next"]
+
+
+@pytest.mark.parametrize("theme", ["</style><script>window.__x = 1</script><style>", "</STYLE >", ":root{} <!-- x"])
+def test_a_theme_is_css_only(theme, tmp_path):
+    report = pipeline.build(write(tmp_path, BASE, "t"), tmp_path, deliver=False, theme_css=theme)
+    assert [(f["check"], f["id"]) for f in report["errors"]] == [("canvas", "canvas.theme")]
+    assert report["svg"] is None and report["parity"] is None  # refused before a page is opened

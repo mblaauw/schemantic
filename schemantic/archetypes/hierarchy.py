@@ -68,9 +68,11 @@ class Hierarchy(Archetype):
         return set(self.placed(spec))
 
     def expand(self, spec: dict) -> dict:
+        """The tree's arrows, parent to child, then the spec's own; an edge the spec draws itself is drawn once."""
         why = spec["layout"].get("assumed") or {}
+        own = {(f["from"], f["to"]) for f in spec.get("flows", [])}
         tree = [{"from": parent, "to": kid, **({"assumed": why[kid]} if kid in why else {})}
-                for parent, kids in spec["layout"]["children"].items() for kid in kids or []]
+                for parent, kids in spec["layout"]["children"].items() for kid in kids or [] if (parent, kid) not in own]
         return {**spec, "flows": tree + spec.get("flows", [])}
 
 

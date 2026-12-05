@@ -69,8 +69,27 @@ def venv_python(venv: Path) -> Path:
 
 
 def requirements() -> list[str]:
-    lines = (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()
-    return [line.strip() for line in lines if line.strip() and not line.startswith("#")]
+    """What a render needs: requirements.txt in a checkout or skill folder, else the installed package's metadata."""
+    path = ROOT / "requirements.txt"
+    if path.is_file():
+        lines = path.read_text(encoding="utf-8").splitlines()
+        return [line.strip() for line in lines if line.strip() and not line.startswith("#")]
+    from importlib import metadata
+    try:
+        return [r.replace(" ", "") for r in metadata.requires("schemantic") or [] if ";" not in r]  # extras have a marker
+    except metadata.PackageNotFoundError:
+        raise FileNotFoundError(f"no {path}, and schemantic is not installed: run the doctor from the skill folder, "
+                                "or install the package") from None
+
+
+def install_hint() -> str:
+    """The pip arguments for the requirements: the file where there is one, else the requirements themselves."""
+    if (ROOT / "requirements.txt").is_file():
+        return "-r requirements.txt"
+    try:
+        return " ".join(f"'{r}'" for r in requirements())
+    except FileNotFoundError:
+        return "schemantic"
 
 
 def probe(python: Path) -> dict:
@@ -122,7 +141,7 @@ def diagnose(install: bool = True) -> dict:
             # (an existing venv with missing or outdated requirements is updated in place by the install below)
             venv.parent.mkdir(parents=True, exist_ok=True)
             run([base, "-m", "venv", "--clear", str(venv)], steps, f"create venv {venv} with {base}")
-        if py.exists() and run([str(py), "-m", "pip", "install", "-q", "-r", str(ROOT / "requirements.txt")], steps, "install requirements"):
+        if py.exists() and run([str(py), "-m", "pip", "install", "-q", *requirements()], steps, "install requirements"):
             r = probe(py)
             found = (py, r) if r.get("deps") else None
 
@@ -139,7 +158,7 @@ def diagnose(install: bool = True) -> dict:
                              "newer Python (python.org or the system's package manager) and run the doctor again."
                              if not found and not base else
                              "No Python with the dependencies was found and none could be installed (no network?). "
-                             "Install them with: python3 -m pip install -r requirements.txt" if not found else
+                             "Install them with: python3 -m pip install " + install_hint() if not found else
                              "The dependencies are there, but Chromium does not start and could not be downloaded. "
                              "Run `python3 -m playwright install chromium` where there is network access, or set "
                              "PLAYWRIGHT_BROWSERS_PATH to a folder that holds a matching Chromium.")

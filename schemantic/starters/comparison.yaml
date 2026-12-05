@@ -9,19 +9,19 @@ layout:
 # `decides: true` marks a verdict that settles the choice (one that rules an option out).
 panels:
   - id: first
-    title: "TODO: a criterion"
+    title: "TODO: a criterion (1)"
     role: data
     cards:
-      - {icon: alert-triangle, name: "TODO: verdict", note: "TODO: why", col: 1, refs: ["notes: TODO"]}
-      - {icon: circle-check, name: "TODO: verdict", note: "TODO: why", col: 2, refs: ["notes: TODO"]}
+      - {icon: alert-triangle, name: "TODO: verdict (1)", note: "TODO: why", col: 1, refs: ["notes: TODO"]}
+      - {icon: circle-check, name: "TODO: verdict (2)", note: "TODO: why", col: 2, refs: ["notes: TODO"]}
   - id: second
-    title: "TODO: a criterion"
+    title: "TODO: a criterion (2)"
     role: data
     cards:
-      - {icon: circle-check, name: "TODO: verdict", note: "TODO: why", col: 1, refs: ["notes: TODO"]}
+      - {icon: circle-check, name: "TODO: verdict (3)", note: "TODO: why", col: 1, refs: ["notes: TODO"]}
       - id: doubt
         icon: alert-triangle
-        name: "TODO: verdict"
+        name: "TODO: verdict (4)"
         note: "TODO: why"
         col: 2
         refs: ["notes: TODO"]

@@ -5,7 +5,7 @@ from .browser import call
 from .findings import finding
 
 # Router problem kinds and the lint check each belongs to.
-FLOW_CHECKS = {"route": "arrow-routing", "label": "arrow-label", "endpoint": "flow", "self": "flow", "nested": "flow"}
+FLOW_CHECKS = {"route": "arrow-routing", "label": "arrow-label", "endpoint": "flow", "nested": "flow"}
 
 
 def draw_flows(page, spec: dict) -> dict:
