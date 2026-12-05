@@ -1,0 +1,10 @@
+/* Candid: the default look, with what the sources do not settle turned up. Assumed tags in full amber, assumed arrows
+   a step stronger, open questions in a deeper orange, so a reader sees what is still open before what is settled.
+   For a review plate, where the gaps are the point. Use: canvas.theme or --theme examples/themes/candid.css */
+:root {
+  --tag-assumed-bg: #F4B740; --tag-assumed-text: #3B2500;
+  --arrow-assumed: #C26A00;
+
+  --warn-bg: #FFE3CF; --warn-line: #E0802F; --warn-icon: #B3380B; --warn-text: #5C1E05;
+  --info-bg: #E8EEF5; --info-line: #A9B8C9;
+}

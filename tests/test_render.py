@@ -359,9 +359,9 @@ def test_a3_at_300_dpi(tmp_path):
     assert 'width="420mm" height="297mm"' in (tmp_path / "a3.svg").read_text(encoding="utf-8")[:400]
 
 
-# The A4 sheet is too small for the event bus plate: one finding says how small its text would print
+# The A4 sheet is too small for the access plate, the densest example: one finding says how small its text would print
 def test_a4_names_the_print_size(tmp_path):
-    spec = sp.load_spec(ROOT / "examples" / "orderplatform-eventbus.yaml")
+    spec = sp.load_spec(ROOT / "examples" / "orderplatform-toegang.yaml")
     spec["canvas"]["size"] = "a4-landscape"
     code, report = run("lint", write(tmp_path, spec, "a4"), "--out", tmp_path)
     found = [e for e in report["errors"] if e["check"] == "print-size"]

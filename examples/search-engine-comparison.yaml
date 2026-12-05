@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=../schemantic/schema/plate.schema.json
 # Fictional example: a comparison of options against criteria, with the recommended one marked.
 canvas: {size: landscape-4x3, lang: en}
+topic: "Shop search replacement"
 title: "Managed search is good and easy to run; only its price needs a decision"
 subtitle: "Three ways to replace the shop's search, against what the review asked for"
 archetype: comparison

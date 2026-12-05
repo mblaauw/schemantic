@@ -168,9 +168,14 @@ footer:
     card_columns: 2
     cards: [...]                   # up to 6
   principles: ["...", "..."]       # up to 5 decisions, each a full sentence
-  open_questions: {from_chips: true, extra: ["Event bus now or in phase 3?"]}
-  legend: auto
+  open_questions: {from_chips: true, extra: ["Event bus now or in phase 3?"]}   # list: false keeps the Q1 labels
+  legend: auto                     # none: no legend strip (refused when the plate marks assumptions)
 ```
+
+The footer is context, so a plate for readers who know its conventions can be quieter: `legend: none` leaves the
+legend out, and `open_questions: {list: false}` keeps each question's label on its chip or card without listing the
+questions again. Use them for a slide in a series whose first plate carries the full footer, not to hide what the
+sources leave open: a plate that marks something as assumed keeps its legend (`legend-off`).
 
 ## Writing rules
 

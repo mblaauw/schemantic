@@ -115,7 +115,7 @@ def test_a_second_review_crops_only_what_changed(tmp_path):
     spec = sp.load_spec(ROOT / "examples" / "orderplatform-toegang.yaml")
     path = write(tmp_path, spec, "plate")
     run("lint", path, "--out", tmp_path, "--review")
-    spec["panels"][1]["cards"][0]["note"] += " and more"
+    spec["panels"][1]["cards"][0]["note"] = spec["panels"][1]["cards"][0]["note"].replace("medewerkers", "werknemers")
     write(tmp_path, spec, "plate")
     _, report = run("lint", path, "--out", tmp_path, "--review")
     assert report["changed"] == [spec["panels"][1]["id"]]

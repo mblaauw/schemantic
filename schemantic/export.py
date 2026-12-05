@@ -16,7 +16,10 @@ from .config import FONTS_DIR, MM_PER_PX
 # Bundled faces, loaded through @font-face so layout never depends on installed fonts.
 FONTS = [("Inter", 400, "Inter-Regular.woff2"), ("Inter", 500, "Inter-Medium.woff2"),
          ("Inter", 600, "Inter-SemiBold.woff2"), ("Inter", 700, "Inter-Bold.woff2"),
-         ("Inter", 800, "Inter-ExtraBold.woff2"), ("DejaVu Sans Mono", 400, "DejaVuSansMono.woff2")]
+         ("Inter", 800, "Inter-ExtraBold.woff2"), ("DejaVu Sans Mono", 400, "DejaVuSansMono.woff2"),
+         # A display face for themes (--font-display): titles and panel headers only
+         ("IBM Plex Sans Condensed", 600, "IBMPlexSansCondensed-SemiBold.woff2"),
+         ("IBM Plex Sans Condensed", 700, "IBMPlexSansCondensed-Bold.woff2")]
 
 
 def font_face(family: str, weight: int, data: bytes) -> str:

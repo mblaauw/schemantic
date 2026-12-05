@@ -40,6 +40,7 @@ SPEC_TRIGGERS = {
     "pattern": lambda s: panel(s, "identity")["patterns"][0]["rows"][0]["cells"].append("full"),
     "flow": lambda s: s["flows"].append({"from": "gateway", "to": "billing"}),
     "canvas": lambda s: s["canvas"].update(part=4),
+    "legend-off": lambda s: (s["footer"].update(legend="none"), panel(s, "data").update(assumed="the notes do not name it")),
     "chip-mirror": lambda s: s["footer"].update(open_questions={"extra": ["Event bus nu of pas in fase 3?"]}),
     "brief-only": lambda s: s.update(brief={"assumptions": ["De klanten staan als extern getekend; de notulen zeggen niet wie ze beheert"]}),
     "icon": lambda s: s["panels"][0]["cards"][0].update(icon="unicorn"),
@@ -157,6 +158,17 @@ def test_theme_recolours_and_adds_a_role(tmp_path):
     assert report["errors"] == [], report["errors"]
     svg = (tmp_path / "warm.svg").read_text(encoding="utf-8").lower()
     assert "#8a1538" in svg and "#7a3412" in svg and "Beveiligingsmaatregelen" in (tmp_path / "warm.svg").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("name", ["drafting", "candid"])
+def test_shipped_themes_build_clean(name, tmp_path):
+    """Every theme in examples/themes passes lint (contrast, parity) on the gallery's densest plate; drafting's
+    display face is bundled, so the SVG embeds it."""
+    report = pipeline.build(write(tmp_path, copy.deepcopy(BASE), name), tmp_path, theme=ROOT / "examples" / "themes" / f"{name}.css")
+    assert report["errors"] == [] and report["warnings"] == [], report["errors"] + report["warnings"]
+    assert report["parity"]["pixels"] == 0
+    if name == "drafting":
+        assert any(f.startswith("IBM Plex Sans Condensed") for f in report["fonts"])
 
 
 def test_theme_path_in_the_spec_is_relative_to_it(tmp_path):

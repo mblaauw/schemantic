@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=../schemantic/schema/plate.schema.json
 # Fictional example: a sequence of one request, one lifeline per participant.
 canvas: {size: landscape-4x3, lang: en}
+topic: "Order platform, request authentication"
 title: "The gateway checks every token before a request reaches a service"
 subtitle: "An order request from the web shop; a refused token goes straight back and reaches no service"
 archetype: sequence
@@ -28,7 +29,7 @@ panels:
       - {id: take, icon: route, name: "Takes the request", row: 1, refs: ["design: gateway"]}
       - {id: ask, icon: shield-check, name: "Asks about the token", row: 2, refs: ["design: gateway"]}
       - {id: learn, icon: user-check, name: "Learns the customer", row: 3, refs: ["design: gateway"]}
-      - {id: refuse, icon: shield-x, name: "Refuses a bad token", row: 4, refs: ["design: refused token"]}
+      - {id: refuse, icon: shield-x, name: "Refuses a bad token", note: "only when step 2 fails", row: 4, refs: ["design: refused token"]}
       - {id: pass, icon: arrow-right, name: "Passes the order on", note: "adds the customer id", row: 5, refs: ["design: gateway"]}
       - {id: reply, icon: corner-down-left, name: "Returns the result", row: 6, refs: ["design: gateway"]}
   - id: identity

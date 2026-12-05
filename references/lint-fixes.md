@@ -24,6 +24,7 @@ Every finding names an element id (`gateway`, `services.card2`, `flows/3`, `foot
 | `route-end` | a route stops short of what it is about: a story through a panel that holds cards, an arrow labelled with a card's name that ends on the panel around it, or a card the title or subtitle names that no arrow reaches, or that no drawn route passes (warning) | give the cards ids and run the arrow to the card it is about; if the sources speak of the whole panel, say so in the label without a card's name. A card the title names belongs on a drawn route: draw a second story through it, or take it out of the title |
 | `series` | parts of one series disagree: numbering, `of`, language, what arrows mean, or one thing drawn in two colours (people in one part, a platform component in another) | make the parts agree: one language, and the same role for a thing wherever it appears (a panel's role, or the role of the panel a card sits in); arrows may mean different things per part when that is true, said in each subtitle |
 | `canvas` | `part` without `of` (or the reverse), `part` larger than `of`, or a theme file that does not exist | give both, with `1 ≤ part ≤ of`; check the theme path (relative to the spec) |
+| `legend-off` | `footer.legend: none` on a plate that marks something as assumed | keep the legend (`legend: auto`), or find a source for the assumption |
 | `role` | a panel role is neither built in nor defined by the theme, or the theme gives it no legend label in the plate's language | use platform, data, external or actor, or define the role and its label in the theme |
 | `slide-budget` | a slide (canvas.profile: slide) holds more than 5 panels or 18 cards (warning) | make it two slides, each with its own message, or cut the cards the message does not need |
 | `role-fit` | a panel's colour says people but its cards look like systems, or the reverse, or it mixes both (warning) | give the panel the role of what it holds (actor for people and teams, platform, data or external for systems), or split people and systems into two panels |
@@ -45,7 +46,7 @@ Every finding names an element id (`gateway`, `services.card2`, `flows/3`, `foot
 | `containment` | a block is taller or wider than its panel | fewer cards or bullets; move a card to another panel; split the plate |
 | `canvas-fit` | something extends past the canvas margin | cut content; a shorter footer (fewer principles); `landscape-4x3` instead of 16x9 |
 | `overlap` | two boxes overlap | usually follows from containment; fix that first |
-| `type-floor` | text below 11 px | only from theme overrides; restore the type ramp in `tokens.css` |
+| `type-floor` | text below 12 px | only from theme overrides; restore the type ramp in `tokens.css` |
 | `contrast` | text colour too close to its background | only from theme overrides; fix the token pair |
 | `arrow-routing` | no clear route, or a route crosses a panel or card | move the card to the side of its panel nearest the other end; place the two panels next to each other; in a 2x2 grid of cards, a card joined to all three others leaves one diagonal no route can take, so put those cards in one row or column; only then join the panels, and say in your reply which cards the route means |
 | `arrow-label` | no room for a label, or it touches a box | shorten the label, drop it, or explain the flow in a card note |
