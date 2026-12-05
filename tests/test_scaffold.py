@@ -134,8 +134,10 @@ def test_todo_inside_the_authors_own_text_is_not_a_placeholder():
     assert [f for f in sp.check(spec) if f["check"] == "placeholder"] == []
 
 
-def test_a_new_spec_carries_no_absolute_path(tmp_path):
-    assert "$schema" not in scaffold.starter("column-flow", path=tmp_path / "plates" / "mine.yaml")
+def test_a_new_spec_carries_no_absolute_path():
+    # Not tmp_path: CI puts it inside the checkout (--basetemp), where a spec does get a relative pointer.
+    elsewhere = Path(ROOT.anchor) / "elsewhere" / "plates" / "mine.yaml"
+    assert "$schema" not in scaffold.starter("column-flow", path=elsewhere)
     inside = scaffold.starter("column-flow", path=ROOT / "docs" / "plates" / "mine.yaml")
     assert "$schema=../../schemantic/schema/plate.schema.json" in inside.splitlines()[0]
     assert str(ROOT) not in inside
