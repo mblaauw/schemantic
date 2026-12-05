@@ -111,7 +111,7 @@ def test_layout_key_from_another_archetype(example):
     found = errors(example)
     assert {e["check"] for e in found} == {"schema"} and {e["id"] for e in found} == {"layout"}
     text = " ".join(e["detail"] for e in found)
-    assert "'hub' is a required property" in text and "'areas'" in text and "'column_widths'" in text
+    assert "'hub' is required here" in text and "key 'areas' does not belong here" in text and "'column_widths'" in text
 
 
 # B2 and B6: the registry and the schema agree
@@ -601,3 +601,28 @@ def test_a_card_joined_to_its_own_panel_is_found_before_the_browser():
 def test_svg_text_is_unescaped_the_same_everywhere():
     from schemantic.config import unescape
     assert unescape("a &lt; b &amp;&amp; &quot;c&quot; &#39;d&#39;") == "a < b && \"c\" 'd'"
+
+
+def test_a_finding_says_its_line_and_what_a_reader_calls_it(tmp_path):
+    from schemantic import locate
+    path = ROOT / "examples" / "orderplatform-toegang.yaml"
+    spec = sp.load_spec(path)
+    text = path.read_text(encoding="utf-8").splitlines()
+    found = locate.annotate([{"id": "flows/1"}, {"id": "gateway"}, {"id": "panels/0/cards/1/note"}, {"id": "footer.legend"}], spec, path)
+    flow, panel, note, legend = found
+    assert flow["name"] == f"{spec['flows'][1]['from']} -> {spec['flows'][1]['to']}" and "from:" in text[flow["line"] - 1]
+    assert "id: gateway" in text[panel["line"] - 1]
+    assert "note:" in text[note["line"] - 1] and note["name"] == spec["panels"][0]["cards"][1]["name"]
+    assert "footer" in text[legend["line"] - 1] or "legend" in text[legend["line"] - 1]  # a key left out: its parent
+    assert locate.annotate([{"id": "title"}], None, tmp_path / "missing.yaml") == [{"id": "title"}]
+
+
+def test_a_schema_finding_gives_the_limit_and_the_nearest_key(example):
+    example["title"] = "x" * 130
+    example["panels"][0]["rol"] = example["panels"][0].pop("role")
+    text = " ".join(e["detail"] for e in errors(example))
+    assert "130 characters; at most" in text and "x" * 41 not in text
+    assert "unknown key 'rol'; did you mean 'role'?" in text
+    many = sp.load_spec(ROOT / "examples" / "orderplatform-toegang.yaml")
+    many["subtitle"] = None
+    assert len(" ".join(e["detail"] for e in errors(many))) < 200

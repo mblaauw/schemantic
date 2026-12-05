@@ -11,7 +11,7 @@ from string import ascii_uppercase
 import jsonschema
 import yaml
 
-from . import archetypes, icons, roles
+from . import archetypes, icons, locate, roles
 from .archetypes import card_id
 from .config import LOCALES, SCHEMA
 from .findings import finding
@@ -104,9 +104,35 @@ def schema_errors(spec: dict) -> list[dict]:
         where = "/".join(str(p) for p in err.path) or "(root)"
         # YAML 1.1 reads a bare yes, no, on or off as a boolean: `id: no` is natural for a decision's outcome.
         quote = isinstance(err.instance, bool) or any(isinstance(k, bool) for k in (err.instance if isinstance(err.instance, dict) else ()))
-        out.append(finding("schema", where, err.message, **({"hint": "Quote the value or key ('no', 'yes', 'on', 'off'): "
-                                                                     "YAML reads it as true or false."} if quote else {})))
+        out.append(finding("schema", where, schema_message(err), **({"hint": "Quote the value or key ('no', 'yes', 'on', 'off'): "
+                                                                            "YAML reads it as true or false."} if quote else {})))
     return out
+
+
+def schema_message(err) -> str:
+    """The schema's complaint as a fix: the limit and how far over, the keys allowed and the nearest one, never the
+    whole value echoed back (a too-long list of cards was a kilobyte of report)."""
+    v, inst = err.validator, err.instance
+    if v in ("maxLength", "minLength") and isinstance(inst, str):
+        start = inst[:40] + ("..." if len(inst) > 40 else "")
+        return f"{len(inst)} characters; {'at most' if v == 'maxLength' else 'at least'} {err.validator_value}: '{start}'"
+    if v in ("maxItems", "minItems") and isinstance(inst, list):
+        return f"{len(inst)} items; {'at most' if v == 'maxItems' else 'at least'} {err.validator_value}"
+    if v == "additionalProperties" and isinstance(inst, dict):
+        allowed = sorted((err.schema.get("properties") or {}).keys())
+        extra = [k for k in inst if k not in allowed]
+        return "; ".join(f"unknown key '{k}'{locate.closest(k, allowed)}" for k in extra) + \
+            (f" Allowed here: {', '.join(allowed)}." if allowed else "")
+    if v == "enum" and "propertyNames" in err.schema_path:
+        keys = ", ".join(map(str, err.validator_value))
+        return f"key '{inst}' does not belong here{locate.closest(inst, err.validator_value)} Allowed keys: {keys}."
+    if v == "enum":
+        return f"'{inst}' is not one of {', '.join(map(str, err.validator_value))}{locate.closest(inst, err.validator_value)}"
+    if v == "required":
+        return err.message.replace("is a required property", "is required here")
+    if isinstance(inst, (dict, list)) and len(repr(inst)) > 120:
+        return re.sub(r"^.*? (is|was) ", r"this \1 ", err.message, count=1)[:200]
+    return err.message
 
 
 def id_errors(spec: dict) -> list[dict]:
@@ -228,7 +254,7 @@ def semantic_errors(spec: dict, theme_css: str = "") -> list[dict]:
     for i, f in enumerate(spec.get("flows", [])):
         for end in ("from", "to"):
             if f[end] not in known:
-                out.append(finding("flow", f"flows/{i}", f"endpoint '{f[end]}' does not exist"))
+                out.append(finding("flow", f"flows/{i}", f"{end} '{f[end]}' is no card or panel id{locate.closest(f[end], known)}"))
         if owner.get(f["from"]) == f["to"] or owner.get(f["to"]) == f["from"]:
             out.append(finding("flow", f"flows/{i}", "connects a card to its own panel; connect it to another box"))
         if f["from"] == f["to"] and not arche.self_loops:

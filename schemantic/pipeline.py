@@ -16,7 +16,7 @@ from xml.etree import ElementTree
 
 from playwright.sync_api import sync_playwright
 
-from . import __version__, archetypes, outline
+from . import __version__, archetypes, locate, outline
 from .browser import call, launch, on_sheet, open_plate, rasterise_svg
 from .config import FONTS_DIR, paper_fit
 from .export import export_svg, measure, on_paper
@@ -254,7 +254,7 @@ def build(spec_path: str | Path, out: str | Path, *, deliver: bool = True, scale
                       parity={"pixels": par["count"], "regions": par["regions"], "detail": par["detail"]},
                       flow_problems=[dict(flow=spec["flows"][x["i"]], check=x["check"], problem=x["problem"])
                                      for x in plate["flows"]["problems"]])
-    report.update(grouped(issues))
+    report.update(grouped(locate.annotate(issues, read_spec(spec_path)[0], spec_path)))
     report.update(readiness(report))
     if "manifest" in staged:
         # The plate goes out with the warnings its author chose to leave: the build file keeps them, so anyone can count them.
