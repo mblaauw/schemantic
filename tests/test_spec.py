@@ -519,3 +519,45 @@ def test_an_assumption_about_who_runs_a_thing_belongs_on_its_panel_not_only_in_t
     assert [f["id"] for f in hits] == ["brief/assumptions/0"] and "'Insurers'" in hits[0]["detail"]
     next(p for p in spec["panels"] if p["id"] == "insurers")["assumed"] = "the note does not say who runs them"
     assert not [f for f in sp.check(spec) if f["check"] == "brief-only"]
+
+
+def expanded(name: str) -> dict:
+    """An example as build hands it to the outline: the archetype's expansion applied, stories numbered."""
+    from schemantic.pipeline import number_story
+    spec = sp.load_spec(ROOT / "examples" / f"{name}.yaml")
+    return number_story(archetypes.get(spec["archetype"]).expand(spec))
+
+
+@pytest.mark.parametrize(("name", "line"), [
+    ("search-engine-comparison", "  Managed search (recommended): Good — tuned by the supplier"),
+    ("portal-roadmap", "  Q1 2027 (now): Single sign-on [changed] — one account for portal and app"),
+    ("portal-roadmap", "  Q3 2027–Q4 2027: Invoices and payments — download, pay, set up a mandate"),
+    ("incident-swimlane", "  Detect: Alert fires"),
+    ("migration-quadrant", "Move first (High value, Low risk) — This quarter (focus)"),
+])
+def test_the_outline_says_which_column_or_cell_a_card_answers_for(name, line):
+    from schemantic.outline import lines
+    assert any(got.startswith(line) for got in lines(expanded(name))), lines(expanded(name))
+
+
+def test_the_outline_lists_flows_in_the_order_the_plate_numbers_them():
+    from schemantic.outline import lines, markdown
+    spec = expanded("token-check-sequence")
+    spec["flows"].reverse()
+    numbered = [line for line in lines(spec) if line[:2] in ("1.", "2.", "3.", "4.", "5.", "A.")]
+    assert [line.split(".")[0] for line in numbered] == ["1", "2", "3", "4", "5", "A"]
+    assert "- 3. Says who it is → Learns the customer [async]" in markdown(spec)
+
+
+def test_a_two_way_arrow_reads_the_same_in_both_outlines():
+    from schemantic.outline import lines, markdown
+    spec = expanded("orderplatform-toegang")
+    spec["flows"][0]["both"] = True
+    assert " <-> " in next(line for line in lines(spec) if "->" in line)
+    assert " ↔ " in markdown(spec)
+
+
+def test_the_plain_outline_covers_the_footer():
+    from schemantic.outline import lines
+    out = lines(expanded("orderplatform-toegang"))
+    assert "Rollen en samenwerking" in out and any(line.startswith("V1 ") for line in out)
