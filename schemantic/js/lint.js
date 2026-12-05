@@ -231,6 +231,28 @@ schemantic.lint = (cfg) => {
       if (!crowds.has(key)) crowds.set(key, routes);
     }
   }
+  // A chain crowds a gutter too: within one band two lanes wide, A beside B at the top and B beside C lower down read as
+  // three lines in one gap, though no stretch has all three side by side.
+  for (const r of runs) {
+    const band = runs.filter((o) => o.v === r.v && o.at >= r.at && o.at - r.at <= 2 * lane + 1);
+    const shared = (a, b) => Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo) >= 24;
+    const reached = new Set([r]);
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const o of band)
+        if (!reached.has(o) && [...reached].some((x) => x.s.i !== o.s.i && shared(x, o))) {
+          reached.add(o);
+          grew = true;
+        }
+    }
+    const routes = [...new Map([...reached].map((o) => [o.s.i, o.s])).values()];
+    if (routes.length < 3) continue;
+    const key = routes
+      .map((o) => o.i)
+      .sort((a, b) => a - b)
+      .join(",");
+    if (!crowds.has(key)) crowds.set(key, routes);
+  }
   const crowded = [...crowds.entries()].filter(
     ([key]) => ![...crowds.keys()].some((k) => k !== key && key.split(",").every((i) => k.split(",").includes(i))),
   );
