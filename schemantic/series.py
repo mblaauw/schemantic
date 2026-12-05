@@ -5,15 +5,19 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .findings import finding
-from .spec import check, read_spec
+from . import archetypes
+from .findings import CHECKS, finding
 
 
 def _things(spec: dict) -> dict[str, tuple[str, str]]:
-    """Every named thing on a plate, by its name in lower case: (role it is drawn in, where it is)."""
+    """Every named thing on a plate, by its name in lower case: (role it is drawn in, where it is). A role as drawn:
+    the archetype may override it, and where a panel's colour carries no role (legend_roles False) there is none."""
+    arche = archetypes.get(spec["archetype"])
+    if not arche.legend_roles:
+        return {}
     out = {}
     for p in spec["panels"]:
-        role = p["role"]
+        role = arche.panel_defaults(spec, p).get("role", p["role"])
         out.setdefault(p["title"].strip().lower(), (role, p["id"]))
         for i, c in enumerate(p.get("cards", [])):
             out.setdefault(c["name"].strip().lower(), (role, c.get("id") or f"{p['id']}.card{i}"))
@@ -24,10 +28,19 @@ def series_findings(paths: list[str | Path]) -> list[dict]:
     """Findings for a set of spec files, grouped by `canvas.series`; ids are `<file>: <element>`."""
     parts: dict[str, list[tuple[str, dict]]] = {}
     out: list[dict] = []
+    from .pipeline import prepare  # checks a part as build does: its theme loaded, its archetype expanded
+
     for path in paths:
-        spec, issues = read_spec(path)
-        if spec is None or any(i["level"] == "error" for i in issues + check(spec)):
-            out.append(finding("series", f"{Path(path).name}: (file)", "the spec does not pass its own checks; build it first"))
+        spec, _, issues = prepare(Path(path), None, "")
+        errors = [i for i in issues if i["level"] == "error"]
+        if errors:
+            e = errors[0]
+            missing = e["check"] == "yaml" and e["detail"].startswith("no such file")
+            detail = e["detail"] if missing else \
+                f"fails its own checks ({len(errors)} error(s)), first {e['check']} at {e['id']}: {e['detail']}"
+            hint = "Check the file name and path." if missing else \
+                e.get("hint") or CHECKS[e["check"]].hint + " Then build the part on its own before the series check."
+            out.append(finding("series", f"{Path(path).name}: (file)", detail, hint=hint))
             continue
         canvas = spec["canvas"]
         if not canvas.get("series"):
