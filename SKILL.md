@@ -140,7 +140,8 @@ short version:
 
 One command checks the spec, lays the plate out, routes the connectors, lints the result and writes
 `plates/out/<name>.svg`, `.png` and `.md` (the outline). It prints JSON and exits 1 on errors; then it publishes
-nothing, and `preview` in the report names the unpublished files in `plates/out/_work/`. Start with `summary`: one
+nothing, and `preview` in the report names the unpublished files in `plates/out/_work/`. The report opens with
+`ready` and `next`: whether the plate may go to the user, and what to do now. Then read `summary`: one
 line per check, errors first, with its count and `hint` (the first fix to try); its first line is the one to fix
 first. Each finding under `errors` and `warnings` has `check`, `id` and `detail`; `references/lint-fixes.md` has
 the full table. `changed` names the parts your last edit changed, so you see whether it did what you meant. Fix
@@ -158,7 +159,9 @@ a hand edit. Stop after three review rounds; tell the user what is still imperfe
 
 ## 7. Deliver
 
-Give the user the PNG, SVG, spec and outline (`.md`) paths; the one message; the open questions; and the `assumptions`
+Deliver only when the last build said `ready: true` and you have read its crops. If a warning step 5 calls real
+cannot be fixed in the spec, you may deliver with it, but your reply lists each one that stays and why. Give the
+user the PNG, SVG, spec and outline (`.md`) paths; the one message; the open questions; and the `assumptions`
 in the report. If they ask for changes, go to step 8. For print, build with
 `canvas.size: a3-landscape` and `--dpi 300`; for a meeting, `landscape-16x9` with `canvas.profile: slide`; for hand-off to a design tool, add `--outline-text`.
 

@@ -566,3 +566,18 @@ def test_a_placement_key_is_refused_where_the_layout_does_not_read_it(example):
     spec["panels"][0]["cards"][0].update(col=3, row=7, span=2)
     found = [f for f in sp.check(spec) if f["check"] == "layout"]
     assert found and "`col`, `row`, `span`" in found[0]["detail"], found
+
+
+def test_the_report_opens_with_whether_the_plate_may_be_delivered():
+    clean = {"errors": [], "warnings": [{"check": "flows-mean", "id": "(plate)"}], "review": None}
+    assert findings.readiness(clean) == {"ready": True, "next": "Ready to deliver."}
+    holes = dict(clean, warnings=[{"check": "void", "id": "bron"}, {"check": "void", "id": "ingest"}])
+    verdict = findings.readiness(holes)
+    assert not verdict["ready"] and "void on bron, ingest" in verdict["next"] and "why" in verdict["next"]
+    assert not findings.readiness(dict(clean, errors=[{"check": "flow", "id": "flows/0"}]))["ready"]
+    assert "crop" in findings.readiness(dict(clean, review=[{"path": "x.png"}]))["next"]
+
+
+def test_a_build_report_starts_with_ready_and_next(tmp_path):
+    report = pipeline.build(write(tmp_path, BASE, "r"), tmp_path, deliver=False)
+    assert list(report)[1:3] == ["ready", "next"] and report["ready"], report["next"]

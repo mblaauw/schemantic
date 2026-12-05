@@ -201,6 +201,29 @@ def with_hint(finding: dict) -> dict:
     return {**finding, "hint": finding.get("hint") or check.hint} if check else finding
 
 
+# Warnings that name a real defect of the plate (SKILL.md step 5): a plate is not ready to deliver while one is open,
+# unless the reply tells the user why it stays.
+REAL_WARNINGS = ("void", "traceability", "route-end", "story", "brief-only", "role-fit")
+
+
+def readiness(report: dict) -> dict:
+    """The report's first answer: may this plate go to the user, and what to do next."""
+    if report["errors"]:
+        return {"ready": False, "next": "Fix the errors in the spec, starting with the first line of `summary`, and build again."}
+    open_ = {}
+    for w in report["warnings"]:
+        if w["check"] in REAL_WARNINGS:
+            open_.setdefault(w["check"], []).append(w["id"])
+    if open_:
+        named = "; ".join(f"{check} on {', '.join(dict.fromkeys(ids))}" for check, ids in open_.items())
+        return {"ready": False, "next": f"Not ready to deliver: fix {named}; or, if one cannot be fixed in the spec, tell the "
+                                        "user in your reply which one stays and why."}
+    if report.get("review"):
+        return {"ready": True, "next": "Read every crop under `review`, not only the first, and answer references/review.md "
+                                       "before delivering."}
+    return {"ready": True, "next": "Ready to deliver."}
+
+
 def grouped(issues: list[dict]) -> dict:
     """The report's findings: errors, warnings, and a summary of one line per check (errors first, in the order they
     were found, so the first line is the one to fix first) with its count and hint. A hint repeated by the same

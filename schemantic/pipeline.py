@@ -19,7 +19,7 @@ from . import __version__, archetypes, outline
 from .browser import launch, on_sheet, open_plate, rasterise_svg
 from .config import FONTS_DIR, paper_fit
 from .export import export_svg, measure, on_paper
-from .findings import finding, grouped
+from .findings import finding, grouped, readiness
 from .html import build_html
 from .images import image_diff, snapshot
 from .lint import dom_lint, layout_findings
@@ -213,9 +213,10 @@ def build(spec_path: str | Path, out: str | Path, *, deliver: bool = True, scale
     `since_baseline` says what differs from the plate `set_baseline` kept, if any."""
     spec_path, out = Path(spec_path), Path(out)
     name, work = spec_path.stem, Path(out) / "_work"
-    report = {"spec": str(spec_path), "summary": [], "errors": [], "warnings": [], "density": {}, "voids": {}, "parity": None,
-              "svg": None, "png": None, "outline": None, "snapshot": None, "fonts": [], "flow_problems": [], "build": None, "preview": None,
-              "changed": None, "review": None, "review_unchanged": None, "assumptions": [], "since_baseline": None}
+    report = {"spec": str(spec_path), "ready": False, "next": "", "summary": [], "errors": [], "warnings": [], "density": {},
+              "voids": {}, "parity": None, "svg": None, "png": None, "outline": None, "snapshot": None, "fonts": [],
+              "flow_problems": [], "build": None, "preview": None, "changed": None, "review": None, "review_unchanged": None,
+              "assumptions": [], "since_baseline": None}
     spec, theme_css, issues = prepare(spec_path, theme, theme_css)
     if not any(i["level"] == "error" for i in issues):
         report["assumptions"] = assumed_items(spec) + (spec.get("brief") or {}).get("assumptions", [])
@@ -250,6 +251,7 @@ def build(spec_path: str | Path, out: str | Path, *, deliver: bool = True, scale
                       flow_problems=[dict(flow=spec["flows"][x["i"]], check=x["check"], problem=x["problem"])
                                      for x in plate["flows"]["problems"]])
     report.update(grouped(issues))
+    report.update(readiness(report))
     if "manifest" in staged:
         # The plate goes out with the warnings its author chose to leave: the build file keeps them, so anyone can count them.
         report["build"]["warnings"] = [{"check": w["check"], "id": w["id"]} for w in report["warnings"]]
