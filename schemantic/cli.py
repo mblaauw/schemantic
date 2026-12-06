@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 
 def _positive(text: str) -> float:
@@ -22,11 +23,12 @@ def _positive(text: str) -> float:
 def _spec_command(sub, name: str, help_: str, scale: bool):
     p = sub.add_parser(name, help=help_)
     p.add_argument("spec")
-    p.add_argument("--out", default="out", help="output folder (default: out)")
+    p.add_argument("--out", help="output folder (default: out/ beside the spec)")
     p.add_argument("--theme", help="a CSS file appended after tokens.css (overrides canvas.theme)")
     if scale:
         p.add_argument("--dpi", type=_positive, default=192, help="PNG resolution: 96 is 1 px per CSS px (default 192)")
         p.add_argument("--outline-text", action="store_true", help="write text as glyph outlines (needs uharfbuzz)")
+        p.add_argument("--pdf", action="store_true", help="also write <name>.pdf: vector, one page of the plate's or sheet's size")
     p.add_argument("--review", nargs="?", const="changed", choices=["changed", "all"],
                    help="also write crops of the plate a model can read, to <out>/_work/review/<name>/: of the parts changed since "
                         "the last review (the first time, and with `--review all`, of every part)")
@@ -44,7 +46,7 @@ def parser() -> argparse.ArgumentParser:
     _spec_command(sub, "lint", "build without writing deliverables; report only", scale=False)
     b = sub.add_parser("baseline", help="before a correction: keep the delivered plate; each later build says what differs from it")
     b.add_argument("spec")
-    b.add_argument("--out", default="out", help="the folder the plate was built into (default: out)")
+    b.add_argument("--out", help="the folder the plate was built into (default: out/ beside the spec)")
     r = sub.add_parser("series", help="check the parts of a series against each other: numbering, language, arrows, colours")
     r.add_argument("specs", nargs="+")
     d = sub.add_parser("doctor", help="find a Python with the dependencies and prove Chromium starts")
@@ -116,12 +118,14 @@ def run(a) -> tuple[dict, int]:
         keep = ("spec", "ready", "next", "summary", "errors", "warnings", "changed", "density", "voids", "parity", "review", "review_unchanged",
                 "assumptions", "since_baseline")
         return {k: r[k] for k in keep}, 1 if r["errors"] else 0
-    r = build(a.spec, a.out, scale=a.dpi / 96, theme=a.theme, outline_text=a.outline_text, review=a.review)
+    r = build(a.spec, a.out, scale=a.dpi / 96, theme=a.theme, outline_text=a.outline_text, review=a.review, pdf=a.pdf)
     return r, 1 if r["errors"] else 0
 
 
 def main(argv: list[str] | None = None) -> int:
     a = parser().parse_args(argv)
+    if hasattr(a, "out") and a.out is None and getattr(a, "spec", None):
+        a.out = str(Path(a.spec).parent / "out")  # beside the spec, wherever the agent runs from
     try:
         report, code = run(a)
     except Exception as exc:  # the skill reads JSON; a traceback would leave it guessing
@@ -130,8 +134,30 @@ def main(argv: list[str] | None = None) -> int:
         report, code = {"errors": [internal_error(exc)], "warnings": []}, 1
     if a.cmd == "doctor":
         code = 0 if report.get("ok") else 1
+    if a.cmd in ("build", "lint") and report.get("spec"):
+        report = compact(report, Path(a.out) / "_work" / f"{Path(a.spec).stem}.report.json")
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return code
+
+
+# Measurements an agent never acts on: they stay in the full report on disk, which the printed one names.
+NOISE = ("build", "density", "voids", "fonts", "flow_problems", "snapshot", "parity")
+FIRST = ("ready", "next", "summary", "errors", "warnings")
+
+
+def compact(report: dict, full: Path) -> dict:
+    """The report as printed: what to do first, then what was made. Empty fields and measurements are left out (a
+    clean build printed 2.5 KB, half of it nothing to act on); the whole report is written to `full`."""
+    try:
+        full.parent.mkdir(parents=True, exist_ok=True)
+        full.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    except OSError:
+        return report
+    findings = {k: [{x: v for x, v in f.items() if x != "level"} for f in report.get(k) or []] for k in ("errors", "warnings")}
+    out = {k: findings.get(k, report.get(k)) for k in FIRST}
+    out |= {k: v for k, v in report.items() if k not in FIRST and k not in NOISE}
+    out["report"] = str(full)
+    return {k: v for k, v in out.items() if k in ("ready", "next") or v not in (None, [], {}, "")}
 
 
 if __name__ == "__main__":

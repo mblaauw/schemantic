@@ -16,15 +16,15 @@ from xml.etree import ElementTree
 
 from playwright.sync_api import sync_playwright
 
-from . import __version__, archetypes, outline
-from .browser import call, launch, on_sheet, open_plate, rasterise_svg
+from . import __version__, archetypes, locate, outline
+from .browser import call, launch, on_sheet, open_plate, print_pdf, rasterise_svg
 from .config import FONTS_DIR, paper_fit
 from .export import export_svg, measure, on_paper
 from .findings import finding, grouped, readiness
 from .html import build_html
 from .images import image_diff, snapshot
 from .lint import dom_lint, layout_findings
-from .review import RASTER_SCALE, changed_parts, moved_parts, write_crops
+from .review import RASTER_SCALE, changed_parts, moved_parts, pack, write_crops
 from .route import draw_flows, problems_as_findings
 from .spec import assumed_items, check, number_story, read_spec, source_quotes
 
@@ -135,11 +135,12 @@ def review_crops(browser, layout: dict, spec: dict, svg: dict, work: Path, name:
     crops = write_crops(layout, spec, work / f"{name}.review.png", dest)
     last.write_text(json.dumps(svg["snap"], ensure_ascii=False), encoding="utf-8")
     keep = lambda c: changed is None or c is crops[0] or c["part"].split(",")[0] in changed  # noqa: E731
-    return {"crops": [c for c in crops if keep(c)], "unchanged": [c for c in crops if not keep(c)]}
+    shown = [c for c in crops if keep(c)]
+    return {"crops": shown[:1] + pack(shown[1:], dest), "unchanged": [c for c in crops if not keep(c)]}
 
 
 def deliverables(browser, spec: dict, made: dict, svg_path: Path, fit: dict | None, scale: float, work: Path, name: str,
-                 refused: list[str]) -> dict[str, Path]:
+                 refused: list[str], pdf: bool = False) -> dict[str, Path]:
     """Stage 5: the outline, the manifest and the PNG, next to the SVG in _work/. A paper plate is rasterised at its
     paper scale and centred on the exact sheet at the requested dpi, and its SVG gets the sheet's size in mm. Returns
     the staged files, which publish() moves to <out>/ when the report is clean."""
@@ -152,7 +153,11 @@ def deliverables(browser, spec: dict, made: dict, svg_path: Path, fit: dict | No
         svg_path.write_text(on_paper(svg_path.read_text(encoding="utf-8"), fit), encoding="utf-8")
     else:
         rasterise_svg(browser, svg_path, png, scale=scale, refused=refused)
-    return {k: work / f"{name}.{ext}" for k, ext in (("svg", "svg"), ("png", "png"), ("outline", "md"), ("manifest", "build.json"))}
+    kinds = (("svg", "svg"), ("png", "png"), ("outline", "md"), ("manifest", "build.json"))
+    if pdf:
+        print_pdf(browser, svg_path, work / f"{name}.pdf", refused=refused)
+        kinds += (("pdf", "pdf"),)
+    return {k: work / f"{name}.{ext}" for k, ext in kinds}
 
 
 def page_findings(refused: list[str], par: dict) -> list[dict]:
@@ -206,7 +211,8 @@ def publish(staged: dict[str, Path], report: dict, out: Path) -> None:
 
 
 def build(spec_path: str | Path, out: str | Path, *, deliver: bool = True, scale: float = 2,
-          theme: str | Path | None = None, theme_css: str = "", outline_text: bool = False, review: bool | str = False) -> dict:
+          theme: str | Path | None = None, theme_css: str = "", outline_text: bool = False, review: bool | str = False,
+          pdf: bool = False) -> dict:
     """Run the whole pipeline. With deliver, writes <out>/<name>.svg and .png; work files go to <out>/_work/.
     Returns the report: errors and warnings (each with a hint), density, parity, the build manifest, and the paths
     published (None when the build has errors; then `preview` names the unpublished files in _work/). `changed` names
@@ -242,7 +248,7 @@ def build(spec_path: str | Path, out: str | Path, *, deliver: bool = True, scale
                     shot = review_crops(browser, plate["layout"], spec, svg, work, name, refused, every=review == "all")
                     report.update(review=shot["crops"], review_unchanged=shot["unchanged"])
                 if deliver:
-                    staged = deliverables(browser, spec, report["build"], svg["svg"], plate["fit"], scale, work, name, refused)
+                    staged = deliverables(browser, spec, report["build"], svg["svg"], plate["fit"], scale, work, name, refused, pdf)
             finally:
                 browser.close()
         issues += plate["issues"] + page_findings(refused, par)
@@ -254,7 +260,7 @@ def build(spec_path: str | Path, out: str | Path, *, deliver: bool = True, scale
                       parity={"pixels": par["count"], "regions": par["regions"], "detail": par["detail"]},
                       flow_problems=[dict(flow=spec["flows"][x["i"]], check=x["check"], problem=x["problem"])
                                      for x in plate["flows"]["problems"]])
-    report.update(grouped(issues))
+    report.update(grouped(locate.annotate(issues, read_spec(spec_path)[0], spec_path)))
     report.update(readiness(report))
     if "manifest" in staged:
         # The plate goes out with the warnings its author chose to leave: the build file keeps them, so anyone can count them.

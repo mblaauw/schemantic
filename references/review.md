@@ -1,12 +1,14 @@
 # Review: defect questions
 
-Answer each question with the review crops in front of you (`build --review`), yes or no. A "yes" is a defect:
+Answer each question with the review images in front of you (`build --review`), yes or no. A "yes" is a defect:
 change the spec and build again. Stop after three rounds and report what is left.
 
-The first round lists the whole plate and a crop of every part. Later rounds list the whole plate and the parts that
-changed since; `review_unchanged` lists the others, whose crops are still there, so read those too if you rebuilt
-before reading them. Ask the whole-plate questions (1, 2, 5) of the overview each round, and the others of the crops
-you have not read yet. `--review all` lists every part again.
+The first round lists the whole plate, then sheets that hold the title block, every panel and the footer, each piece
+under a strip that names it. Later rounds list the whole plate and the parts that changed since; `review_unchanged`
+lists the crops of the others, still on disk, so read those too if you rebuilt before reading them. Ask the
+whole-plate questions (1, 2, 5) of the overview each round, and the others of the pieces you have not read yet.
+`--review all` lists every part again. A harness that cannot read images answers 2, 3, 7, 8, 9 and 10 from the spec
+and the outline, and says that the plate itself went unseen.
 
 Lint has already measured what it can, so a clean build answers part of these; each question says which part is
 left to you.
@@ -36,4 +38,4 @@ left to you.
 9. **Open ends.** Is any warning a question the sources already settle or never raise (a hedge such as "by our estimate"
    is no question), or any principle a slogan nobody could check? (No check can.)
 10. **Series.** If this is one part of a series, does anything carry a different name than on the other parts?
-    `plate.py series` checks the language, the arrows' meaning and one colour per thing.
+    `plate series` checks the language, the arrows' meaning and one colour per thing.

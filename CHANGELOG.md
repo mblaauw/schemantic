@@ -5,6 +5,14 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- `build --pdf` writes a one-page vector PDF: the exact sheet for a paper plate, text that can be searched and copied.
+- Every finding names the spec `line` it is about and a `name` a reader knows (a card, an arrow's ends). Schema
+  findings give the limit and how far over, list the allowed keys with the nearest one for a typo, and never echo a
+  long value; an arrow to a missing id suggests the nearest id; a quote not in its source comes with the nearest line.
+- One build names every mistake when the spec's shape is right: a value the schema refuses no longer hides the
+  semantic findings until the next round.
+- Review crops are packed on labelled sheets: a first round of 11 to 13 images is now 4 to 6 reads.
+- The doctor prints `plate`, the one command every step starts with, quoted for the shell.
 - `arrow-crowding` also finds routes that crowd a gutter as a chain: one beside the next within two lanes, though no
   stretch holds all three. An eval plate the judge faulted for three routes running together had exactly this.
 - A build that is not ready because a warning stays now also asks for the crops: in an eval round, no run that kept a
@@ -57,6 +65,13 @@ All notable changes to this project. The format follows [Keep a Changelog](https
   and `void` names the space beside it. Judges faulted stretched cards with an empty lower half on most column-flow plates.
 - Cards joined inside their panel get the arrow-sized gap only in the direction the arrows run: two rows joined only
   sideways keep the ordinary gap between them (was 46 px, which read as a hole).
+- SKILL.md is rewritten for any harness and model: about 4,000 words to read before the first spec instead of 11,300.
+  It says which section of each reference to read, states what the first setup downloads, turns the audit into a
+  seven-line checklist, and says what to do in a harness that cannot read images.
+- `build` and `lint` print a short report (what to do, then what was made); the whole one is written to
+  `_work/<name>.report.json`. Without `--out`, the plate goes to `out/` beside the spec.
+- An output folder that cannot be written is the `output` check, not "a Schemantic bug".
+- `arrow-crowding` holds back `ready`, like the other warnings the judges fault.
 - The type floor is 12 px (was 11): tags, field types, arrow labels and legend entries were about 10 px on a projected
   slide. Body text is 13 px, connector labels 12.5 px; lint's `type-floor` follows.
 - Comparison verdicts are tinted by meaning (green, amber, red) as well as shaped, so a column scans at a glance.

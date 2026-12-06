@@ -104,6 +104,21 @@ def rasterise_svg(browser, svg_path: Path, png_path: Path, scale: float = 2, ref
     img.save(png_path, dpi=(96 * scale, 96 * scale))
 
 
+def print_pdf(browser, svg_path: Path, pdf_path: Path, refused: list[str] | None = None) -> None:
+    """The SVG as a one-page vector PDF of its own size: the exact sheet for a paper plate (its SVG is sized in mm), the
+    plate's size in CSS px otherwise. Text stays text, so it can be searched and copied."""
+    head = svg_path.read_text(encoding="utf-8")[:600]
+    w, h = (re.search(rf'{k}="([\d.]+)(mm)?"', head) for k in ("width", "height"))
+    unit = "mm" if w.group(2) else "px"
+    page = browser.new_page()
+    offline(page, refused)
+    page.goto(svg_path.resolve().as_uri())
+    page.evaluate(fonts_ready())
+    page.pdf(path=str(pdf_path), width=f"{w.group(1)}{unit}", height=f"{h.group(1)}{unit}",
+             print_background=True, margin={"top": "0", "right": "0", "bottom": "0", "left": "0"}, page_ranges="1")
+    page.close()
+
+
 def on_sheet(plate_png: Path, fit: dict, dpi: float) -> None:
     """Put a plate raster (made at fit['scale'] * dpi / 96) on a white sheet of exactly the paper's size at dpi."""
     px = lambda mm: round(mm / 25.4 * dpi)  # noqa: E731
