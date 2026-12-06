@@ -19,9 +19,29 @@ SNAPSHOTS = ROOT / "tests" / "snapshots"
 
 
 def run(cmd: str, *args) -> tuple[int, dict]:
-    """Run `python -m schemantic <cmd> ...` and parse its JSON."""
+    """Run `python -m schemantic <cmd> ...` and parse its JSON. A build prints a short report and writes the whole one,
+    which tests read; the printed one is under `printed`."""
     proc = subprocess.run([sys.executable, "-m", "schemantic", cmd, *map(str, args)], capture_output=True, text=True, cwd=ROOT)
-    return proc.returncode, json.loads(proc.stdout)
+    printed = json.loads(proc.stdout)
+    if cmd in ("build", "lint") and "report" in printed:
+        return proc.returncode, {**json.loads(Path(printed["report"]).read_text(encoding="utf-8")), "printed": printed}
+    return proc.returncode, printed
+
+
+def test_without_out_the_plate_goes_beside_the_spec(tmp_path):
+    spec = tmp_path / "plates" / "mine.yaml"
+    spec.parent.mkdir()
+    spec.write_text((ROOT / "examples" / "orderplatform-eventbus.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+    proc = subprocess.run([sys.executable, "-m", "schemantic", "build", str(spec)], capture_output=True, text=True, cwd=tmp_path)
+    assert proc.returncode == 0 and (spec.parent / "out" / "mine.png").exists() and not (tmp_path / "out").exists()
+
+
+def test_the_printed_report_leads_with_what_to_do(tmp_path):
+    code, report = run("build", ROOT / "examples" / "orderplatform-eventbus.yaml", "--out", tmp_path)
+    printed = report["printed"]
+    assert code == 0 and list(printed)[:2] == ["ready", "next"] and printed["ready"] is True
+    assert not {"build", "density", "voids", "fonts", "parity", "errors"} & set(printed) and len(json.dumps(printed)) < 1200
+    assert report["build"] and report["parity"]["pixels"] == 0  # all of it is still in the report on disk
 
 
 @pytest.fixture(scope="module")
@@ -629,3 +649,13 @@ def test_a_font_subset_is_made_once_per_set_of_characters():
     first = subset_font_css({"Inter|400": "Gateway", "Inter|600": "Orders"})
     again = subset_font_css({"Inter|400": "yawetaG", "Inter|600": "Orders"})  # the same characters, in another order
     assert first == again and subset_face.cache_info().hits == 2
+
+
+def test_a_pdf_is_one_vector_page_of_the_plates_size(tmp_path):
+    code, report = run("build", ROOT / "examples" / "orderplatform-eventbus.yaml", "--out", tmp_path, "--pdf", "--dpi", 96)
+    data = Path(report["pdf"]).read_bytes()
+    assert code == 0 and data.startswith(b"%PDF-") and data.count(b"/Type /Page\n") + data.count(b"/Type /Page/") <= 1
+    w, h = (float(v) for v in re.search(rb"/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]", data).groups())
+    svg_w, svg_h = (float(v) for v in re.search(r'width="([\d.]+)" height="([\d.]+)"', Path(report["svg"]).read_text(encoding="utf-8")).groups())
+    assert (w, h) == pytest.approx((svg_w * 0.75, svg_h * 0.75), abs=1)  # CSS px to points
+    assert b"/Font" in data  # text stays text

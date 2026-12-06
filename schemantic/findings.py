@@ -207,6 +207,9 @@ CHECKS: dict[str, Check] = {
     "browser": Check("layout", "Chromium did not start, or did not answer in time (a busy or sleeping machine, or a "
                      "missing browser)", "build again; if it fails twice, run `schemantic doctor`, which says what is "
                      "missing; it is not a spec problem", "Build again; if it fails twice, run the doctor. It is not a spec problem."),
+    "output": Check("layout", "a file could not be written: the output folder is read-only, not yours, or the disk is full",
+                    "give `--out` a folder you can write to, outside the skill's folder; it is not a spec problem",
+                    "Give --out a folder you can write to; it is not a spec problem."),
     "internal": Check("layout", "Schemantic itself failed", "not a spec problem: report the detail and the spec",
                       "Report the detail and the spec; it is not a spec problem."),
 }
@@ -220,7 +223,7 @@ def with_hint(finding: dict) -> dict:
 
 # Warnings that name a real defect of the plate (SKILL.md step 5): a plate is not ready to deliver while one is open,
 # unless the reply tells the user why it stays.
-REAL_WARNINGS = ("void", "traceability", "route-end", "story", "brief-only", "role-fit")
+REAL_WARNINGS = ("void", "traceability", "route-end", "story", "brief-only", "role-fit", "arrow-crowding")
 
 
 def readiness(report: dict) -> dict:
@@ -233,12 +236,17 @@ def readiness(report: dict) -> dict:
             open_.setdefault(w["check"], []).append(w["id"])
     if open_:
         named = "; ".join(f"{check} on {', '.join(dict.fromkeys(ids))}" for check, ids in open_.items())
-        crops = " Either way, read every crop under `review` before delivering." if report.get("review") else ""
+        shown = [c["path"] for c in report.get("review") or []]
+        crops = f" Either way, open the review crops before delivering: {' '.join(shown)}" if shown else ""
         return {"ready": False, "next": f"Not ready to deliver: fix {named}; or, if one cannot be fixed in the spec, tell the "
                                         f"user in your reply which one stays and why.{crops}"}
     if report.get("review"):
-        return {"ready": True, "next": "Read every crop under `review`, not only the first, and answer references/review.md "
-                                       "before delivering."}
+        # Eval agents read the overview and delivered; at that size a note is a blur. Name the images to open.
+        rest = [c["path"] for c in report["review"][1:]]
+        if not rest:
+            return {"ready": True, "next": "Read the overview under `review`, answer references/review.md, then deliver."}
+        return {"ready": True, "next": f"Not delivered yet: open these {len(rest)} images too, where the notes are legible (the "
+                                       f"overview is not enough), and answer references/review.md: {' '.join(rest)}"}
     return {"ready": True, "next": "Ready to deliver."}
 
 

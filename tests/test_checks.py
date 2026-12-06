@@ -97,7 +97,8 @@ LAYOUT_TRIGGERS = {
     "void": (lambda s: panel(s, "security").update(cards=[c for c in panel(s, "security")["cards"] if c.get("id") == "policy"],
                                                    chips=[]), "", LAYERS),
 }
-OTHER = {"yaml", "svg-parity", "internal", "browser", "series", "archetype"}  # series: test_series.py; archetype: test_scaffold.py
+# series: test_series.py; archetype: test_scaffold.py; output, browser: test_spec.py
+OTHER = {"yaml", "svg-parity", "internal", "browser", "output", "series", "archetype"}
 
 
 def test_every_check_is_triggered_and_documented():
@@ -282,6 +283,17 @@ def test_a_quote_must_be_in_the_source_it_names(tmp_path):
     assert found() == ["flows/0"]
     spec["sources"][0]["path"] = "missing.md"
     assert found() == ["sources/notes"]
+
+
+def test_a_quote_not_in_the_source_comes_with_the_nearest_line(tmp_path):
+    (tmp_path / "notulen.md").write_text("# Overleg\n\nEen ingest-job in Airflow haalt elke nacht de kassa-exports op.\nVerder niets.\n",
+                                         encoding="utf-8")
+    spec = traced(path="notulen.md")
+    spec["flows"][0]["refs"] = ["notes: Airflow haalt de kassa-exports op"]  # a word left out: not a quote
+    detail = sp.source_quotes(spec, tmp_path)[0]["detail"]
+    assert 'nearest line: "Een ingest-job in Airflow haalt elke nacht de kassa-exports op." (notulen.md:3)' in detail
+    spec["flows"][0]["refs"] = ["notes: something else entirely"]
+    assert "nearest" not in sp.source_quotes(spec, tmp_path)[0]["detail"]
 
 
 def test_a_ref_into_a_folder_may_name_a_file(tmp_path):
@@ -597,7 +609,9 @@ def test_the_report_opens_with_whether_the_plate_may_be_delivered():
     verdict = findings.readiness(holes)
     assert not verdict["ready"] and "void on bron, ingest" in verdict["next"] and "why" in verdict["next"]
     assert not findings.readiness(dict(clean, errors=[{"check": "flow", "id": "flows/0"}]))["ready"]
-    assert "crop" in findings.readiness(dict(clean, review=[{"path": "x.png"}]))["next"]
+    assert "review" in findings.readiness(dict(clean, review=[{"path": "x.png"}]))["next"]
+    sheets = findings.readiness(dict(clean, review=[{"path": "o.png"}, {"path": "/w/s1.png"}, {"path": "/w/s2.png"}]))["next"]
+    assert "these 2 images" in sheets and "/w/s1.png /w/s2.png" in sheets  # named, so none is skipped
     # A warning kept for a reason still leaves crops to read: in an eval round, every run that kept one skipped them
     assert "crop" in findings.readiness(dict(holes, review=[{"path": "x.png"}]))["next"]
 

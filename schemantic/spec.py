@@ -1,6 +1,7 @@
 """Load a spec and check it without a browser: the schema, then what the schema cannot express."""
 from __future__ import annotations
 
+import errno
 import json
 import re
 from functools import cache
@@ -11,7 +12,7 @@ from string import ascii_uppercase
 import jsonschema
 import yaml
 
-from . import archetypes, icons, roles
+from . import archetypes, icons, locate, roles
 from .archetypes import card_id
 from .config import LOCALES, SCHEMA
 from .findings import finding
@@ -79,6 +80,8 @@ def read_spec(path: str | Path) -> tuple[dict | None, list[dict]]:
 def internal_error(exc: Exception) -> dict:
     """An unexpected failure. One from the browser (a launch that fails, a page that times out) is the machine's,
     not Schemantic's: it gets the browser check, which says to retry and run the doctor."""
+    if isinstance(exc, OSError) and exc.errno in (errno.EACCES, errno.EPERM, errno.EROFS, errno.ENOSPC):
+        return finding("output", "(plate)", f"cannot write {exc.filename or 'the output'}: {exc.strerror}")
     if type(exc).__module__.startswith("playwright"):
         first = str(exc).strip().splitlines()[0] if str(exc).strip() else ""
         return finding("browser", "(plate)", f"{type(exc).__name__}: {first[:300]}")
@@ -104,9 +107,35 @@ def schema_errors(spec: dict) -> list[dict]:
         where = "/".join(str(p) for p in err.path) or "(root)"
         # YAML 1.1 reads a bare yes, no, on or off as a boolean: `id: no` is natural for a decision's outcome.
         quote = isinstance(err.instance, bool) or any(isinstance(k, bool) for k in (err.instance if isinstance(err.instance, dict) else ()))
-        out.append(finding("schema", where, err.message, **({"hint": "Quote the value or key ('no', 'yes', 'on', 'off'): "
-                                                                     "YAML reads it as true or false."} if quote else {})))
+        out.append(finding("schema", where, schema_message(err), **({"hint": "Quote the value or key ('no', 'yes', 'on', 'off'): "
+                                                                            "YAML reads it as true or false."} if quote else {})))
     return out
+
+
+def schema_message(err) -> str:
+    """The schema's complaint as a fix: the limit and how far over, the keys allowed and the nearest one, never the
+    whole value echoed back (a too-long list of cards was a kilobyte of report)."""
+    v, inst = err.validator, err.instance
+    if v in ("maxLength", "minLength") and isinstance(inst, str):
+        start = inst[:40] + ("..." if len(inst) > 40 else "")
+        return f"{len(inst)} characters; {'at most' if v == 'maxLength' else 'at least'} {err.validator_value}: '{start}'"
+    if v in ("maxItems", "minItems") and isinstance(inst, list):
+        return f"{len(inst)} items; {'at most' if v == 'maxItems' else 'at least'} {err.validator_value}"
+    if v == "additionalProperties" and isinstance(inst, dict):
+        allowed = sorted((err.schema.get("properties") or {}).keys())
+        extra = [k for k in inst if k not in allowed]
+        return "; ".join(f"unknown key '{k}'{locate.closest(k, allowed)}" for k in extra) + \
+            (f" Allowed here: {', '.join(allowed)}." if allowed else "")
+    if v == "enum" and "propertyNames" in err.schema_path:
+        keys = ", ".join(map(str, err.validator_value))
+        return f"key '{inst}' does not belong here{locate.closest(inst, err.validator_value)} Allowed keys: {keys}."
+    if v == "enum":
+        return f"'{inst}' is not one of {', '.join(map(str, err.validator_value))}{locate.closest(inst, err.validator_value)}"
+    if v == "required":
+        return err.message.replace("is a required property", "is required here")
+    if isinstance(inst, (dict, list)) and len(repr(inst)) > 120:
+        return re.sub(r"^.*? (is|was) ", r"this \1 ", err.message, count=1)[:200]
+    return err.message
 
 
 def id_errors(spec: dict) -> list[dict]:
@@ -228,7 +257,7 @@ def semantic_errors(spec: dict, theme_css: str = "") -> list[dict]:
     for i, f in enumerate(spec.get("flows", [])):
         for end in ("from", "to"):
             if f[end] not in known:
-                out.append(finding("flow", f"flows/{i}", f"endpoint '{f[end]}' does not exist"))
+                out.append(finding("flow", f"flows/{i}", f"{end} '{f[end]}' is no card or panel id{locate.closest(f[end], known)}"))
         if owner.get(f["from"]) == f["to"] or owner.get(f["to"]) == f["from"]:
             out.append(finding("flow", f"flows/{i}", "connects a card to its own panel; connect it to another box"))
         if f["from"] == f["to"] and not arche.self_loops:
@@ -531,6 +560,32 @@ def quote_found(quote: str, source: Path, texts: list[str]) -> bool:
     return any(all(part in f" {text} " for part in parts) for text in texts)
 
 
+def nearest_line(quote: str, source: Path) -> str:
+    """The line of the source closest to a quote that is not in it, to paste instead: most of the quote's words, in
+    a line of about its length. '' when no line shares half of them. Read only for a quote that failed."""
+    words = set(plain(quote).split())
+    if len(words) < 2:
+        return ""
+    files = [source] if source.is_file() else sorted(f for f in source.rglob("*") if f.is_file() and not f.is_symlink())[:SOURCE_FILES_MAX]
+    best, where = 0.0, ""
+    for f in files:
+        try:
+            if f.stat().st_size >= QUOTE_FILE_MAX:
+                continue
+            lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        for n, line in enumerate(lines, 1):
+            have = set(plain(line).split())
+            if not have:
+                continue
+            score = len(words & have) / len(words) - 0.002 * abs(len(have) - len(words))
+            if score > best:
+                name = f.name if source.is_file() else f.relative_to(source).as_posix()
+                best, where = score, f'"{line.strip()[:140]}" ({name}:{n})'
+    return where if best >= 0.5 else ""
+
+
 def source_quotes(spec: dict, base: Path) -> list[dict]:
     """A source with a `path` can be read, so a ref that quotes it can be checked: the words must be there."""
     sources = {s["id"]: base / s["path"] for s in spec.get("sources", []) if s.get("path")}
@@ -550,14 +605,34 @@ def source_quotes(spec: dict, base: Path) -> list[dict]:
             sid, _, quote = ref.partition(":")
             sid = sid.strip()
             if sid in texts and not quote_found(quote, sources[sid], texts[sid]):
-                out.append(finding("traceability", where, f"{what}: '{quote.strip()}' is not in source '{sid}'", level="warning",
+                near = nearest_line(quote, sources[sid])
+                out.append(finding("traceability", where, f"{what}: '{quote.strip()}' is not in source '{sid}'"
+                                   + (f"; nearest line: {near}" if near else ""), level="warning",
                                    hint="Quote the source word for word; if it does not say this, mark it `assumed` with why, or drop it."))
     return out
 
 
+# Schema complaints about a value that leave the spec's shape intact: the semantic checks can still run beside them.
+LEAF = frozenset({"maxLength", "minLength", "maxItems", "minItems", "enum", "pattern", "additionalProperties", "propertyNames",
+                  "maximum", "minimum", "const", "format"})
+
+
 def check(spec: dict, theme_css: str = "") -> list[dict]:
-    """Schema first; semantic checks only on a spec that has the right shape."""
-    return schema_errors(spec) or placeholders(spec) + semantic_errors(spec, theme_css)
+    """Schema first. When every schema finding is about a value (too long, a typo, a key too many), the semantic checks
+    run too, so one build names every mistake instead of one kind per round; a spec of the wrong shape stops at the
+    schema."""
+    found = schema_errors(spec)
+    if not found:
+        return placeholders(spec) + semantic_errors(spec, theme_css)
+    validator = jsonschema.Draft202012Validator(schema())
+    if any(e.validator not in LEAF for e in validator.iter_errors(spec)):
+        return found
+    try:
+        more = semantic_errors(spec, theme_css)
+    except Exception:  # noqa: BLE001 - a value the schema refused can still trip a check; the schema findings stand
+        return found
+    seen = {(f["check"], f["id"], f["detail"]) for f in found}
+    return found + [f for f in more if (f["check"], f["id"], f["detail"]) not in seen]
 
 
 # Characters outside XML 1.0's Char production: an SVG cannot carry them. Text pasted from PDFs and Word brings them.
