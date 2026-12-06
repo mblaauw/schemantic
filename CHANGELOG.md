@@ -52,6 +52,11 @@ All notable changes to this project. The format follows [Keep a Changelog](https
   judges said, so a new check is tried on a hundred judged plates before any agent runs.
 
 ### Changed
+- A panel evened out to its row no longer stretches its cards to fill it: each row of cards grows by at most 30% of its
+  height, and the rest stays under the cards. Where that rest would be more than 32 px, the panel ends with its content
+  and `void` names the space beside it. Judges faulted stretched cards with an empty lower half on most column-flow plates.
+- Cards joined inside their panel get the arrow-sized gap only in the direction the arrows run: two rows joined only
+  sideways keep the ordinary gap between them (was 46 px, which read as a hole).
 - The type floor is 12 px (was 11): tags, field types, arrow labels and legend entries were about 10 px on a projected
   slide. Body text is 13 px, connector labels 12.5 px; lint's `type-floor` follows.
 - Comparison verdicts are tinted by meaning (green, amber, red) as well as shaped, so a column scans at a glance.
