@@ -106,19 +106,19 @@
    822,
    362,
    1114,
-   438
+   436
   ],
   "gateway.card2": [
    822,
-   446,
+   444,
    1114,
-   560
+   556
   ],
   "gateway.card3": [
    822,
-   568,
+   564,
    1114,
-   644
+   638
   ],
   "services": [
    1176,
@@ -518,32 +518,32 @@
   ],
   [
    864,
-   470,
+   468,
    "Routing"
   ],
   [
    864,
-   488,
+   486,
    "per domein naar de juiste service"
   ],
   [
    876,
-   508,
+   504,
    "versie in het pad: /v1, /v2"
   ],
   [
    876,
-   526,
+   522,
    "canary releases per service"
   ],
   [
    864,
-   592,
+   588,
    "Observability"
   ],
   [
    864,
-   610,
+   606,
    "logs en traces per request"
   ],
   [

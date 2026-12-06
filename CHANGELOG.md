@@ -60,6 +60,11 @@ All notable changes to this project. The format follows [Keep a Changelog](https
   judges said, so a new check is tried on a hundred judged plates before any agent runs.
 
 ### Changed
+- A panel evened out to its row no longer stretches its cards to fill it: each row of cards grows by at most 30% of its
+  height, and the rest stays under the cards. Where that rest would be more than 32 px, the panel ends with its content
+  and `void` names the space beside it. Judges faulted stretched cards with an empty lower half on most column-flow plates.
+- Cards joined inside their panel get the arrow-sized gap only in the direction the arrows run: two rows joined only
+  sideways keep the ordinary gap between them (was 46 px, which read as a hole).
 - SKILL.md is rewritten for any harness and model: about 4,000 words to read before the first spec instead of 11,300.
   It says which section of each reference to read, states what the first setup downloads, turns the audit into a
   seven-line checklist, and says what to do in a harness that cannot read images.

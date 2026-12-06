@@ -17,6 +17,7 @@ LAYERS = sp.load_spec(ROOT / "examples" / "ontwikkelplatform-lagen.yaml")
 SKIP = sp.load_spec(ROOT / "tests" / "fixtures" / "skip-connection.yaml")  # its skip arrow must cross a down arrow
 CROWDED = sp.load_spec(ROOT / "tests" / "fixtures" / "lint" / "crowded-gutter.yaml")  # a judged-fail eval plate
 CHAINED = sp.load_spec(ROOT / "tests" / "fixtures" / "lint" / "chained-gutter.yaml")  # another, crowded as a chain
+EVENED = sp.load_spec(ROOT / "tests" / "fixtures" / "lint" / "evened-cards.yaml")  # an eval plate: cards half blank
 ROADMAP = sp.load_spec(ROOT / "examples" / "portal-roadmap.yaml")
 BEFORE_AFTER = sp.load_spec(ROOT / "examples" / "invoicing-before-after.yaml")
 
@@ -184,6 +185,26 @@ def test_theme_path_in_the_spec_is_relative_to_it(tmp_path):
     spec = mutate(lambda s: s["canvas"].update(theme="missing.css"))
     report = pipeline.build(write(tmp_path, spec, "t"), tmp_path, deliver=False)
     assert [(f["check"], f["id"]) for f in report["errors"]] == [("canvas", "canvas.theme")]
+
+
+def test_an_evened_panel_does_not_stretch_its_cards_into_holes(tmp_path):
+    """An eval plate a judge faulted for cards half blank: a panel evened out to its row grows its cards a little, and
+    two rows joined only sideways keep the ordinary gap. Under each card's text, at most 40% of the card is empty."""
+    def cards(items):
+        for it in items:
+            if it.get("type") == "card":
+                yield it
+            yield from cards(it.get("items") or [])
+
+    report = pipeline.build(write(tmp_path, EVENED, "evened"), tmp_path, deliver=False)
+    layout = json.loads((tmp_path / "_work" / "evened.layout.json").read_text(encoding="utf-8"))
+    blank = {}
+    for c in cards(layout["items"]):
+        last = max(i["y"] for i in c["items"] if i["kind"] == "text") + 9  # the last line's descent
+        blank[c["id"]] = round((c["box"][3] - last) / (c["box"][3] - c["box"][1]), 2)
+    assert max(blank.values()) <= 0.4, blank
+    # What the cards no longer hide is a real hole beside the panel, and lint says so
+    assert ("void", "inladen") in [(w["check"], w["id"]) for w in report["warnings"]]
 
 
 # C1 and C2: no holes, a low footer, in both canvas modes

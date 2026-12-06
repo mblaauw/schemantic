@@ -76,6 +76,8 @@ body { background: var(--paper); }
 .body > .panel.evened, .spoke-row > .panel.evened { align-self: stretch !important; }
 .evened .blocks, .evened .blocks > .cards { flex: 1 1 auto; }
 .evened .blocks > .cards { align-content: stretch; }
+/* Rows sized in js/fit.js: the cards and what follows them keep together, and the rest stays at the bottom */
+.evened .blocks:has(> .cards[data-grown]), .evened .blocks > .cards[data-grown] { flex: 0 0 auto; }
 /* What cannot share out the height keeps it inside: the last block grows, and a panel of only a header is all header */
 .evened .blocks:not(.arrange-row, :has(> .cards)) > .blk:last-child { flex: 1 1 auto; }
 #body .panel.evened:not(:has(.blk, [data-kind="chip"])) > .ph { flex: 1 1 auto; }

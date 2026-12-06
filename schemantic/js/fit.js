@@ -3,9 +3,18 @@
 // row gutters and the gap above the footer, capped per gap, and what is left stays under the footer, never inside a
 // panel.
 const EVEN_ROW_PX = 36;
+const CARD_GROW = 0.3;
+const EVEN_LEFT_PX = 32;
 
 schemantic.fit = ({ mode, height, gaps, cap, minHeight, even, level }) => {
   const plate = schemantic.plate();
+  // Cards joined inside their panel get gaps an arrow fits in, but only in the direction the arrows run: rows joined
+  // only sideways keep the ordinary gap between them, which would otherwise read as a hole.
+  for (const grid of plate.querySelectorAll(".cards[data-links]")) {
+    const top = (id) => grid.querySelector(`:scope > [data-id="${CSS.escape(id)}"]`)?.getBoundingClientRect().top;
+    const across = JSON.parse(grid.dataset.links).some(([a, b]) => Math.abs(top(a) - top(b)) > 2);
+    if (!across) grid.style.rowGap = "8px";
+  }
   // A last row that does not fill the grid leaves a hole beside its last card: that card takes the rest of the row. Cards
   // a layout places itself (a column, a row) stay where they are, and so do grids whose rows must line up.
   for (const grid of plate.querySelectorAll(".blk.cards:not([data-keep])")) {
@@ -38,8 +47,32 @@ schemantic.fit = ({ mode, height, gaps, cap, minHeight, even, level }) => {
     }
     const grid = p.querySelector(":scope > .pb > .blocks > .cards");
     if (!grid) return;
-    const rows = getComputedStyle(grid).gridTemplateRows.split(/\s+/).length;
-    if (tallest[i] - box(p).bottom <= EVEN_ROW_PX * rows) p.classList.add("evened");
+    // Each card's row, read before any card changes size (a taller card moves the ones below it).
+    const cards = [...grid.children].filter((el) => el.dataset.kind === "card");
+    const at = cards.map((el) => Math.round(box(el).top));
+    const tops = [...new Set(at)].sort((a, b) => a - b);
+    const rows = tops.map((t) => Math.max(...cards.filter((_, c) => at[c] === t).map((el) => box(el).height)));
+    if (!rows.length) return;
+    const surplus = tallest[i] - box(p).bottom;
+    if (surplus > EVEN_ROW_PX * rows.length) return;
+    // A quadrant's cell fills its row whatever it holds, and centres each card on its text: its cards take it all.
+    // So does a panel already as tall as its row: there is nothing to share out.
+    if (p.classList.contains("cell") || surplus <= 1) {
+      p.classList.add("evened");
+      return;
+    }
+    // The frame ends level with its row; each row of cards grows by at most 30% of its own height, since a card
+    // taller than its text reads as a hole. What is left stays under the cards, inside the frame, when it is little;
+    // else the panel ends with its content, and lint names the space beside it.
+    const grow = surplus / rows.length;
+    const grown = rows.map((h) => Math.min(grow, h * CARD_GROW));
+    if (surplus - grown.reduce((a, b) => a + b, 0) > EVEN_LEFT_PX) return;
+    cards.forEach((el, c) => {
+      const r = tops.indexOf(at[c]);
+      el.style.minHeight = `${rows[r] + grown[r]}px`;
+    });
+    grid.dataset.grown = "";
+    p.classList.add("evened");
   });
   plate.style.height = "auto";
   const natural = plate.getBoundingClientRect().height;
